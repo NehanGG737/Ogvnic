@@ -8,6 +8,7 @@ import {
   creatorProfilesTable,
   socialAccountsTable,
   submissionsTable,
+  brandProfilesTable,
 } from "@workspace/db";
 import { requireAuth } from "../middlewares/auth";
 
@@ -16,6 +17,8 @@ const router: IRouter = Router();
 function formatCampaign(
   campaign: typeof campaignsTable.$inferSelect,
   brandName: string,
+  brandLogoUrl: string | null = null,
+  brandVerified = false,
   applicationCount = 0,
   applicationStatus: string | null = null,
   applicationId: number | null = null,
@@ -24,6 +27,8 @@ function formatCampaign(
     id: campaign.id,
     brandId: campaign.brandId,
     brandName,
+    brandLogoUrl,
+    brandVerified,
     title: campaign.title,
     description: campaign.description,
     platform: campaign.platform,
@@ -67,9 +72,12 @@ router.get("/campaigns", requireAuth, async (req, res): Promise<void> => {
     .select({
       campaign: campaignsTable,
       brandName: usersTable.name,
+      brandLogoUrl: brandProfilesTable.logoUrl,
+      brandVerified: brandProfilesTable.isVerified,
     })
     .from(campaignsTable)
     .innerJoin(usersTable, eq(campaignsTable.brandId, usersTable.id))
+    .leftJoin(brandProfilesTable, eq(brandProfilesTable.userId, campaignsTable.brandId))
     .where(baseWhere)
     .orderBy(desc(campaignsTable.createdAt))
     .limit(limit)
@@ -104,7 +112,7 @@ router.get("/campaigns", requireAuth, async (req, res): Promise<void> => {
   res.json({
     campaigns: campaigns.map(r => {
       const app = appMap.get(r.campaign.id);
-      return formatCampaign(r.campaign, r.brandName, countMap.get(r.campaign.id) ?? 0, app?.status ?? null, app?.id ?? null);
+      return formatCampaign(r.campaign, r.brandName, r.brandLogoUrl ?? null, r.brandVerified ?? false, countMap.get(r.campaign.id) ?? 0, app?.status ?? null, app?.id ?? null);
     }),
     total,
     page,
@@ -122,9 +130,15 @@ router.get("/campaign/:id", requireAuth, async (req, res): Promise<void> => {
   }
 
   const [row] = await db
-    .select({ campaign: campaignsTable, brandName: usersTable.name })
+    .select({
+      campaign: campaignsTable,
+      brandName: usersTable.name,
+      brandLogoUrl: brandProfilesTable.logoUrl,
+      brandVerified: brandProfilesTable.isVerified,
+    })
     .from(campaignsTable)
     .innerJoin(usersTable, eq(campaignsTable.brandId, usersTable.id))
+    .leftJoin(brandProfilesTable, eq(brandProfilesTable.userId, campaignsTable.brandId))
     .where(and(eq(campaignsTable.id, campaignId), eq(campaignsTable.status, "active")));
 
   if (!row) {
@@ -166,7 +180,7 @@ router.get("/campaign/:id", requireAuth, async (req, res): Promise<void> => {
   }
 
   res.json({
-    ...formatCampaign(row.campaign, row.brandName, 0, application?.status ?? null, application?.id ?? null),
+    ...formatCampaign(row.campaign, row.brandName, row.brandLogoUrl ?? null, row.brandVerified ?? false, 0, application?.status ?? null, application?.id ?? null),
     application: application ? {
       id: application.id,
       status: application.status,

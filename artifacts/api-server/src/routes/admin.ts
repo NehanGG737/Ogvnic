@@ -179,6 +179,8 @@ router.get("/admin/brand-verification", requireAuth, requireAdmin, async (req, r
       linkedinUrl: brandProfilesTable.linkedinUrl,
       phone: brandProfilesTable.phone,
       verificationStatus: brandProfilesTable.verificationStatus,
+      isVerified: brandProfilesTable.isVerified,
+      logoUrl: brandProfilesTable.logoUrl,
       createdAt: brandProfilesTable.createdAt,
       userId: usersTable.id,
       brandName: usersTable.name,
@@ -339,6 +341,20 @@ router.post("/admin/campaigns/:id/pause", requireAuth, requireAdmin, async (req,
   const [c] = await db.update(campaignsTable).set({ status: "paused" }).where(eq(campaignsTable.id, id)).returning();
   if (!c) { res.status(404).json({ error: "Not found" }); return; }
   res.json({ id: c.id, status: c.status });
+});
+
+// POST /api/admin/brands/:id/toggle-verify
+router.post("/admin/brands/:id/toggle-verify", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const id = parseInt(req.params.id, 10);
+  if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
+  const [profile] = await db.select().from(brandProfilesTable).where(eq(brandProfilesTable.id, id));
+  if (!profile) { res.status(404).json({ error: "Brand profile not found" }); return; }
+  const [updated] = await db
+    .update(brandProfilesTable)
+    .set({ isVerified: !profile.isVerified })
+    .where(eq(brandProfilesTable.id, id))
+    .returning();
+  res.json({ id: updated.id, isVerified: updated.isVerified });
 });
 
 router.delete("/admin/campaigns/:id", requireAuth, requireAdmin, async (req, res): Promise<void> => {

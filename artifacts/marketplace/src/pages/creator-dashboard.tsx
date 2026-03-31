@@ -67,6 +67,8 @@ type Campaign = {
   title: string;
   description: string;
   brandName: string;
+  brandLogoUrl?: string | null;
+  brandVerified?: boolean;
   platform: string;
   niche: string;
   budget: number;
@@ -126,27 +128,35 @@ function CampaignCard({
         {campaign.bannerUrl && (
           <img src={campaign.bannerUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
         )}
-        <div className={`absolute inset-0 ${campaign.bannerUrl ? "bg-black/40" : ""}`} />
         <div className="relative flex justify-end">
           <PlatformIcons platform={campaign.platform} />
         </div>
         <div className="relative flex items-center gap-2">
-          <div className="h-7 w-7 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white font-bold text-xs border border-white/30">
-            {initial}
-          </div>
-          <div>
-            <p className="text-white/90 text-xs font-semibold leading-none">{campaign.brandName}</p>
+          {campaign.brandLogoUrl ? (
+            <img
+              src={campaign.brandLogoUrl}
+              alt={campaign.brandName}
+              className="h-7 w-7 rounded-full object-cover border-2 border-white/40 shrink-0"
+            />
+          ) : (
+            <div className="h-7 w-7 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white font-bold text-xs border border-white/30 shrink-0">
+              {initial}
+            </div>
+          )}
+          <div className="min-w-0">
+            <div className="flex items-center gap-1">
+              <p className="text-white/90 text-xs font-semibold leading-none truncate">{campaign.brandName}</p>
+              {campaign.brandVerified && (
+                <CheckCircle2 className="h-3 w-3 text-blue-400 shrink-0" />
+              )}
+            </div>
             <p className="text-white/60 text-[10px] mt-0.5 capitalize">{campaign.niche}</p>
           </div>
         </div>
-        {/* Content type badge */}
+        {/* Niche badge bottom-right */}
         <div className="absolute bottom-2 right-2 z-10">
-          <span className={`text-[9px] font-extrabold tracking-wider px-1.5 py-0.5 rounded-full uppercase ${
-            campaign.contentType === "clipping"
-              ? "bg-pink-500 text-white"
-              : "bg-violet-600 text-white"
-          }`}>
-            {campaign.contentType === "clipping" ? "✂ Clipping" : "🎬 UGC"}
+          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-black/40 backdrop-blur-sm text-white capitalize">
+            {campaign.niche}
           </span>
         </div>
 

@@ -1,4 +1,7 @@
+import { useRef, useState } from "react";
 import { useGetBrandDashboard, getGetBrandDashboardQueryKey } from "@workspace/api-client-react";
+import { customFetch } from "@workspace/api-client-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/layout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,8 +15,102 @@ import {
   PlusCircle,
   Activity,
   LayoutList,
+  Camera,
+  BadgeCheck,
 } from "lucide-react";
 import { useLocation } from "wouter";
+import { useToast } from "@/hooks/use-toast";
+
+function BrandIdentityCard() {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const logoInputRef = useRef<HTMLInputElement>(null);
+
+  const { data: profile } = useQuery<{ companyName?: string; logoUrl?: string | null; isVerified?: boolean }>({
+    queryKey: ["brand", "profile"],
+    queryFn: () => customFetch("/api/brand/profile"),
+  });
+
+  const { mutate: uploadLogo, isPending } = useMutation({
+    mutationFn: (logoUrl: string | null) =>
+      customFetch("/api/brand/profile/logo", {
+        method: "PATCH",
+        body: JSON.stringify({ logoUrl }),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["brand", "profile"] });
+      toast({ title: "Logo updated!" });
+    },
+    onError: (err: unknown) => {
+      toast({
+        title: "Upload failed",
+        description: (err as { message?: string })?.message ?? "Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  function handleFile(file: File) {
+    if (file.size > 2 * 1024 * 1024) {
+      toast({ title: "File too large", description: "Logo must be under 2MB.", variant: "destructive" });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => uploadLogo(reader.result as string);
+    reader.readAsDataURL(file);
+  }
+
+  const initial = (profile?.companyName ?? "B").charAt(0).toUpperCase();
+
+  return (
+    <Card className="border-border/50">
+      <CardContent className="p-4">
+        <p className="text-sm font-semibold mb-3">Brand Identity</p>
+        <div className="flex items-center gap-3">
+          <div className="relative group shrink-0">
+            {profile?.logoUrl ? (
+              <img src={profile.logoUrl} alt="Brand logo" className="h-12 w-12 rounded-full object-cover border-2 border-border" />
+            ) : (
+              <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-lg border-2 border-border">
+                {initial}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={() => logoInputRef.current?.click()}
+              disabled={isPending}
+              className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+            >
+              <Camera className="h-4 w-4 text-white" />
+            </button>
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-1.5">
+              <p className="font-semibold text-sm truncate">{profile?.companyName ?? "Your Brand"}</p>
+              {profile?.isVerified && <BadgeCheck className="h-4 w-4 text-blue-500 shrink-0" />}
+            </div>
+            <button
+              type="button"
+              onClick={() => logoInputRef.current?.click()}
+              disabled={isPending}
+              className="text-xs text-primary hover:underline mt-0.5"
+            >
+              {isPending ? "Uploading..." : profile?.logoUrl ? "Change logo" : "Upload logo"}
+            </button>
+          </div>
+        </div>
+        <input
+          ref={logoInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="hidden"
+          onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f); }}
+        />
+        <p className="text-[11px] text-muted-foreground mt-2">Logo appears on your campaign cards · Max 2MB</p>
+      </CardContent>
+    </Card>
+  );
+}
 
 export default function BrandDashboard() {
   const [, navigate] = useLocation();
@@ -193,6 +290,7 @@ export default function BrandDashboard() {
                 </Button>
               </CardContent>
             </Card>
+            <BrandIdentityCard />
           </div>
         </div>
 

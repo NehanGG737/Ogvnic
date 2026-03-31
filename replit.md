@@ -54,7 +54,7 @@ artifacts-monorepo/
 
 - `users` — id, name, email, password_hash, role (creator/brand/admin), created_at
 - `creator_profiles` — id, user_id, niche, created_at
-- `brand_profiles` — id, user_id, business_type, niche, created_at
+- `brand_profiles` — id, user_id, business_type, niche, logo_url (nullable, base64), is_verified (boolean, admin-toggled), created_at
 - `campaigns` — brand campaigns with platform, niche, budget, payout_per_1000_views, deadline
 - `applications` — creator applications to campaigns (applied/approved/rejected)
 - `submissions` — content submissions for approved applications (YouTube/Instagram URL, views tracking)

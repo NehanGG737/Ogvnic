@@ -55,6 +55,8 @@ function getBannerGradient(niche: string, platform: string) {
 type Campaign = {
   id: number;
   brandName: string;
+  brandLogoUrl?: string | null;
+  brandVerified?: boolean;
   title: string;
   description: string;
   platform: string;
@@ -119,10 +121,7 @@ function CampaignCard({ campaign, onApply, applying, onView }: {
       {/* Banner */}
       <div className={`relative h-40 overflow-hidden ${campaign.bannerUrl ? "" : `bg-gradient-to-br ${gradient}`}`}>
         {campaign.bannerUrl ? (
-          <>
-            <img src={campaign.bannerUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
-            <div className="absolute inset-0 bg-black/35" />
-          </>
+          <img src={campaign.bannerUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
         ) : (
           <>
             {/* Abstract pattern overlay */}
@@ -144,14 +143,10 @@ function CampaignCard({ campaign, onApply, applying, onView }: {
           <PlatformIcons platform={campaign.platform} />
         </div>
 
-        {/* Content type badge bottom-right */}
+        {/* Niche badge bottom-right (replaces UGC/Clipping) */}
         <div className="absolute bottom-3 right-3">
-          <span className={`text-[9px] font-extrabold tracking-wider px-2 py-0.5 rounded-full uppercase ${
-            campaign.contentType === "clipping"
-              ? "bg-pink-500 text-white"
-              : "bg-violet-600 text-white"
-          }`}>
-            {campaign.contentType === "clipping" ? "✂ Clipping" : "🎬 UGC"}
+          <span className="text-[9px] font-bold tracking-wide px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-sm text-white capitalize">
+            {campaign.niche}
           </span>
         </div>
 
@@ -194,13 +189,23 @@ function CampaignCard({ campaign, onApply, applying, onView }: {
 
       {/* Card body */}
       <div className="p-3.5 flex flex-col gap-2.5 flex-1">
-        {/* Brand + verified */}
+        {/* Brand identity */}
         <div className="flex items-center gap-2">
-          <div className={`h-6 w-6 rounded-full bg-gradient-to-br ${gradient} flex items-center justify-center text-white font-bold text-xs shrink-0`}>
-            {initial}
-          </div>
-          <span className="text-xs font-semibold text-muted-foreground truncate">{campaign.brandName}</span>
-          <CheckCircle2 className="h-3 w-3 text-blue-500 shrink-0" />
+          {campaign.brandLogoUrl ? (
+            <img
+              src={campaign.brandLogoUrl}
+              alt={campaign.brandName}
+              className="h-6 w-6 rounded-full object-cover border border-border/50 shrink-0"
+            />
+          ) : (
+            <div className={`h-6 w-6 rounded-full bg-gradient-to-br ${gradient} flex items-center justify-center text-white font-bold text-xs shrink-0`}>
+              {initial}
+            </div>
+          )}
+          <span className="text-xs font-semibold truncate">{campaign.brandName}</span>
+          {campaign.brandVerified && (
+            <CheckCircle2 className="h-3.5 w-3.5 text-blue-500 shrink-0" title="Verified brand" />
+          )}
         </div>
 
         {/* Title */}

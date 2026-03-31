@@ -1,0 +1,299 @@
+Fix content submission flow, remove banner overlay, improve campaign cards, and add brand identity + verification system.
+
+---
+
+🎯 GOAL
+
+- Allow multiple content submissions per campaign
+- Remove ugly banner overlay
+- Replace UGC badge with niche
+- Add brand name + profile image
+- Add verified tick system
+
+---
+
+🔥 1. MULTIPLE CONTENT SUBMISSIONS (VERY IMPORTANT)
+
+---
+
+❌ CURRENT ISSUE:
+
+- Creator can submit only once
+- No option to add more videos
+
+---
+
+✅ FIX:
+
+Allow:
+
+👉 Multiple submissions per campaign
+
+---
+
+---
+
+🧠 DATABASE UPDATE:
+
+Remove restriction:
+
+❌ One submission per campaign
+
+---
+
+Add:
+
+👉 submissions table supports multiple entries
+
+Fields:
+
+- id
+- campaign_id
+- creator_id
+- video_url
+- platform (youtube / instagram)
+- created_at
+
+---
+
+---
+
+🎯 UI UPDATE:
+
+Inside campaign page:
+
+👉 Show:
+
+"Your Submissions"
+
+---
+
+Each submission card shows:
+
+- Video link
+- Platform icon
+- Status (Pending / Approved / Rejected)
+- Views (manual)
+
+---
+
+---
+
+➕ ADD BUTTON:
+
+👉 "Submit Another Video"
+
+---
+
+---
+
+⚠️ RULE:
+
+- Allow multiple submissions
+- But prevent duplicate same URL
+
+---
+
+---
+
+🎨 2. REMOVE DARK OVERLAY FROM BANNER
+
+---
+
+❌ CURRENT ISSUE:
+
+- Banner looks dull / dark
+
+---
+
+✅ FIX:
+
+- Remove black/dark overlay
+- Show clean image
+
+---
+
+OPTIONAL:
+
+👉 Add very light gradient only if needed (very subtle)
+
+---
+
+---
+
+🏷️ 3. REPLACE "UGC" BADGE WITH NICHE
+
+---
+
+❌ REMOVE:
+
+- "UGC" badge
+
+---
+
+✅ ADD:
+
+👉 Show niche instead
+
+Examples:
+
+- Tech
+- Fitness
+- Finance
+- Entertainment
+
+---
+
+---
+
+📍 PLACEMENT:
+
+- Below brand name
+OR
+- Top section of card
+
+---
+
+---
+
+👤 4. BRAND IDENTITY SYSTEM (VERY IMPORTANT)
+
+---
+
+Add fields in brand profile:
+
+- brand_name (editable)
+- profile_image (upload)
+
+---
+
+---
+
+🧠 DATABASE:
+
+Add:
+
+- brand_name
+- brand_logo_url
+
+---
+
+---
+
+🎨 CAMPAIGN CARD UPDATE:
+
+Show:
+
+- Brand logo (circle)
+- Brand name (bold)
+
+---
+
+---
+
+✔️ 5. VERIFICATION SYSTEM (TRUST BOOST)
+
+---
+
+After manual admin verification:
+
+👉 Add:
+
+"is_verified" = true
+
+---
+
+---
+
+🎨 UI:
+
+Show:
+
+👉 Verified tick (blue check)
+
+---
+
+📍 Placement:
+
+Next to brand name
+
+---
+
+---
+
+✨ DESIGN:
+
+- Small blue check icon
+- Clean and minimal
+
+---
+
+---
+
+⚙️ ADMIN CONTROL:
+
+In admin panel:
+
+- Toggle verification
+- Approve brand → adds tick
+
+---
+
+---
+
+⚡ 6. CAMPAIGN CARD FINAL STRUCTURE
+
+---
+
+TOP:
+
+- Banner image (clean, no overlay)
+
+---
+
+MIDDLE:
+
+- Brand logo + name + verified tick
+- Niche (small text)
+
+---
+
+BOTTOM:
+
+- Budget
+- Payout per 1K
+- Apply / Submit button
+
+---
+
+---
+
+🎯 FINAL RESULT
+
+Platform should feel:
+
+👉 Clean  
+👉 Trustworthy  
+👉 Real  
+👉 Scalable  
+
+---
+
+Creators should:
+
+- Submit multiple videos
+- See all submissions
+- Trust verified brands
+
+---
+
+This improves:
+
+🔥 Retention  
+🔥 Trust  
+🔥 Engagement  
+🔥 Platform quality  
+
+---
+
+Implement properly — this is core UX

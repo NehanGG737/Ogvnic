@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { CheckCircle2, XCircle, ExternalLink, Rocket, Globe, Linkedin, Phone, ChevronLeft, ChevronRight } from "lucide-react";
+import { CheckCircle2, XCircle, ExternalLink, Rocket, Globe, Linkedin, Phone, ChevronLeft, ChevronRight, BadgeCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { customFetch } from "@workspace/api-client-react";
 
@@ -17,6 +17,8 @@ type BrandProfile = {
   linkedinUrl: string | null;
   phone: string | null;
   verificationStatus: string;
+  isVerified: boolean;
+  logoUrl: string | null;
   createdAt: string;
   userId: number;
   brandName: string;
@@ -70,7 +72,17 @@ export default function AdminBrandVerification() {
     onError: () => toast({ title: "Error rejecting brand", variant: "destructive" }),
   });
 
-  const isBusy = isApproving || isRejecting;
+  const { mutate: toggleVerify, isPending: isTogglingVerify } = useMutation({
+    mutationFn: (id: number) =>
+      customFetch(`/api/admin/brands/${id}/toggle-verify`, { method: "POST" }),
+    onSuccess: (data: { isVerified: boolean }) => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "brand-verification"] });
+      toast({ title: data.isVerified ? "Brand verified ✓" : "Verification removed", description: data.isVerified ? "A verified tick will appear on their campaigns." : "" });
+    },
+    onError: () => toast({ title: "Error updating verification", variant: "destructive" }),
+  });
+
+  const isBusy = isApproving || isRejecting || isTogglingVerify;
   const totalPages = Math.ceil((data?.total ?? 0) / (data?.limit ?? 20));
 
   return (
@@ -111,11 +123,18 @@ export default function AdminBrandVerification() {
                   <div className="flex flex-col sm:flex-row gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-2">
-                        <div className="h-9 w-9 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-600 font-bold shrink-0">
-                          {brand.brandName.charAt(0).toUpperCase()}
-                        </div>
+                        {brand.logoUrl ? (
+                          <img src={brand.logoUrl} alt={brand.brandName} className="h-9 w-9 rounded-lg object-cover border border-border shrink-0" />
+                        ) : (
+                          <div className="h-9 w-9 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-600 font-bold shrink-0">
+                            {brand.brandName.charAt(0).toUpperCase()}
+                          </div>
+                        )}
                         <div>
-                          <p className="font-semibold">{brand.brandName}</p>
+                          <div className="flex items-center gap-1.5">
+                            <p className="font-semibold">{brand.brandName}</p>
+                            {brand.isVerified && <BadgeCheck className="h-4 w-4 text-blue-500" />}
+                          </div>
                           <p className="text-xs text-muted-foreground">{brand.brandEmail}</p>
                         </div>
                         <div className="ml-auto">{statusBadge(brand.verificationStatus)}</div>
@@ -155,29 +174,41 @@ export default function AdminBrandVerification() {
                       </div>
                     </div>
 
-                    {brand.verificationStatus === "pending" && (
-                      <div className="flex gap-2 shrink-0 items-start sm:items-center">
-                        <Button
-                          size="sm"
-                          className="gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white"
-                          disabled={isBusy}
-                          onClick={() => approve(brand.id)}
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          Approve
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="gap-1.5 text-red-600 border-red-200 hover:bg-red-50"
-                          disabled={isBusy}
-                          onClick={() => reject(brand.id)}
-                        >
-                          <XCircle className="h-3.5 w-3.5" />
-                          Reject
-                        </Button>
-                      </div>
-                    )}
+                    <div className="flex flex-col gap-2 shrink-0 items-start sm:items-center">
+                      {brand.verificationStatus === "pending" && (
+                        <div className="flex gap-2">
+                          <Button
+                            size="sm"
+                            className="gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white"
+                            disabled={isBusy}
+                            onClick={() => approve(brand.id)}
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            Approve
+                          </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="gap-1.5 text-red-600 border-red-200 hover:bg-red-50"
+                            disabled={isBusy}
+                            onClick={() => reject(brand.id)}
+                          >
+                            <XCircle className="h-3.5 w-3.5" />
+                            Reject
+                          </Button>
+                        </div>
+                      )}
+                      <Button
+                        size="sm"
+                        variant={brand.isVerified ? "outline" : "default"}
+                        className={`gap-1.5 ${brand.isVerified ? "text-blue-600 border-blue-300 hover:bg-blue-50" : "bg-blue-600 hover:bg-blue-700 text-white"}`}
+                        disabled={isBusy}
+                        onClick={() => toggleVerify(brand.id)}
+                      >
+                        <BadgeCheck className="h-3.5 w-3.5" />
+                        {brand.isVerified ? "Remove Tick" : "Add Verified Tick"}
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>

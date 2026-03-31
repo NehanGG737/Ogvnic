@@ -66,6 +66,38 @@ router.put("/brand/profile", requireAuth, async (req, res): Promise<void> => {
   res.json(profile);
 });
 
+// PATCH /api/brand/profile/logo — upload or remove brand logo (base64 data URL)
+router.patch("/brand/profile/logo", requireAuth, async (req, res): Promise<void> => {
+  const userId = req.user!.userId;
+  const { logoUrl } = req.body;
+
+  // logoUrl must be a data URL starting with data:image/ or null to remove
+  if (logoUrl !== null && logoUrl !== undefined) {
+    if (typeof logoUrl !== "string" || !logoUrl.startsWith("data:image/")) {
+      res.status(400).json({ error: "validation_error", message: "logoUrl must be a base64 image data URL or null" });
+      return;
+    }
+    if (logoUrl.length > 2 * 1024 * 1024) {
+      res.status(400).json({ error: "validation_error", message: "Logo must be under 2MB" });
+      return;
+    }
+  }
+
+  const [existing] = await db.select().from(brandProfilesTable).where(eq(brandProfilesTable.userId, userId));
+  if (!existing) {
+    res.status(404).json({ error: "not_found", message: "Brand profile not found. Complete onboarding first." });
+    return;
+  }
+
+  const [updated] = await db
+    .update(brandProfilesTable)
+    .set({ logoUrl: logoUrl ?? null })
+    .where(eq(brandProfilesTable.userId, userId))
+    .returning();
+
+  res.json({ logoUrl: updated.logoUrl });
+});
+
 // GET /api/brand/campaigns/:id — single campaign with full details
 router.get("/brand/campaigns/:id", requireAuth, async (req, res): Promise<void> => {
   const userId = req.user!.userId;

@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, or } from "drizzle-orm";
 import {
   db,
   applicationsTable,
@@ -112,6 +112,24 @@ router.post("/creator/applications/:id/submit", requireAuth, async (req, res): P
   if (campaignPlatform === "instagram" && !igUrl) {
     res.status(400).json({ error: "validation_error", message: "This campaign requires an Instagram Reel URL" });
     return;
+  }
+
+  // Duplicate URL check — prevent same URL from being submitted twice globally
+  const urlConditions = [];
+  if (igUrl) urlConditions.push(eq(submissionsTable.instagramUrl, igUrl));
+  if (ytUrl) urlConditions.push(eq(submissionsTable.youtubeUrl, ytUrl));
+  if (igUrl) urlConditions.push(eq(submissionsTable.videoUrl, igUrl));
+  if (ytUrl) urlConditions.push(eq(submissionsTable.videoUrl, ytUrl));
+
+  if (urlConditions.length > 0) {
+    const [dupCheck] = await db
+      .select({ id: submissionsTable.id })
+      .from(submissionsTable)
+      .where(or(...urlConditions));
+    if (dupCheck) {
+      res.status(409).json({ error: "duplicate_url", message: "This video URL has already been submitted. Please submit a different video." });
+      return;
+    }
   }
 
   // Derive stored platform from what was actually provided
