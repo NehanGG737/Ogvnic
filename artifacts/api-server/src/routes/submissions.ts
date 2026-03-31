@@ -14,10 +14,12 @@ import { requireAuth } from "../middlewares/auth";
 
 const router: IRouter = Router();
 
-async function getOrCreateWallet(userId: number) {
-  const [wallet] = await db.select().from(walletsTable).where(eq(walletsTable.userId, userId));
+type DbTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+async function getOrCreateWallet(userId: number, tx: DbTx = db as unknown as DbTx) {
+  const [wallet] = await tx.select().from(walletsTable).where(eq(walletsTable.userId, userId));
   if (wallet) return wallet;
-  const [created] = await db.insert(walletsTable).values({
+  const [created] = await tx.insert(walletsTable).values({
     userId,
     balance: "0",
     pendingBalance: "0",
@@ -189,35 +191,39 @@ router.post("/admin/submissions/:id/update-views", requireAuth, async (req, res)
   const newEarnings = (newViewsEarned / 1000) * Number(row.campaign.payoutPer1000Views);
   const earningsDelta = Math.round((newEarnings - oldEarnings) * 100) / 100;
 
-  const [updated] = await db
-    .update(submissionsTable)
-    .set({ currentViews, status: "tracking" })
-    .where(eq(submissionsTable.id, subId))
-    .returning();
+  const updated = await db.transaction(async (tx) => {
+    const [upd] = await tx
+      .update(submissionsTable)
+      .set({ currentViews, status: "tracking" })
+      .where(eq(submissionsTable.id, subId))
+      .returning();
 
-  if (earningsDelta > 0) {
-    const wallet = await getOrCreateWallet(row.sub.creatorId);
-    await db.update(walletsTable).set({
-      balance: String(Math.round((Number(wallet.balance) + earningsDelta) * 100) / 100),
-      totalEarned: String(Math.round((Number(wallet.totalEarned) + earningsDelta) * 100) / 100),
-      updatedAt: new Date(),
-    }).where(eq(walletsTable.userId, row.sub.creatorId));
+    if (earningsDelta > 0) {
+      const wallet = await getOrCreateWallet(row.sub.creatorId, tx);
+      await tx.update(walletsTable).set({
+        balance: String(Math.round((Number(wallet.balance) + earningsDelta) * 100) / 100),
+        totalEarned: String(Math.round((Number(wallet.totalEarned) + earningsDelta) * 100) / 100),
+        updatedAt: new Date(),
+      }).where(eq(walletsTable.userId, row.sub.creatorId));
 
-    await db.insert(transactionsTable).values({
-      userId: row.sub.creatorId,
-      amount: String(earningsDelta),
-      type: "earning",
-      status: "completed",
-      description: `Views earnings for campaign "${row.campaign.title}"`,
-      submissionId: subId,
-    });
+      await tx.insert(transactionsTable).values({
+        userId: row.sub.creatorId,
+        amount: String(earningsDelta),
+        type: "earning",
+        status: "completed",
+        description: `Views earnings for campaign "${row.campaign.title}"`,
+        submissionId: subId,
+      });
 
-    await db.insert(notificationsTable).values({
-      userId: row.sub.creatorId,
-      type: "earning",
-      message: `You earned ₹${earningsDelta} for your submission in "${row.campaign.title}".`,
-    });
-  }
+      await tx.insert(notificationsTable).values({
+        userId: row.sub.creatorId,
+        type: "earning",
+        message: `You earned ₹${earningsDelta} for your submission in "${row.campaign.title}".`,
+      });
+    }
+
+    return upd;
+  });
 
   res.json({
     id: updated.id,

@@ -1,0 +1,234 @@
+Build a complete Admin Panel for the platform with full control over users, campaigns, applications, verification, and payouts.
+
+---
+
+🎯 GOAL
+
+Create a fast, clean, and powerful admin dashboard that allows platform management.
+
+---
+
+🔐 1. ADMIN ACCESS CONTROL
+
+- Only users with role = admin can access /admin
+- Redirect others to dashboard
+
+---
+
+📊 2. ADMIN DASHBOARD (HOME)
+
+Show overview:
+
+- Total users
+- Total creators
+- Total brands
+- Active campaigns
+- Total payouts processed
+
+---
+
+---
+
+👥 3. USER MANAGEMENT
+
+Page: /admin/users
+
+Show:
+
+- Name
+- Email
+- Role (creator / brand)
+- Status (active / blocked)
+
+---
+
+Admin actions:
+
+- Block user
+- Unblock user
+
+---
+
+---
+
+🔐 4. VERIFICATION MANAGEMENT
+
+Page: /admin/verifications
+
+Show:
+
+- User
+- Platform (Instagram / YouTube)
+- Profile link
+- Verification code
+
+---
+
+Actions:
+
+👉 Verify  
+👉 Reject  
+
+---
+
+On verify:
+
+- Mark account verified
+- Update creator profile instantly
+
+---
+
+---
+
+🏢 5. CAMPAIGN MANAGEMENT
+
+Page: /admin/campaigns
+
+Show:
+
+- Campaign title
+- Brand
+- Budget
+- Status
+
+---
+
+Admin can:
+
+- Approve campaign
+- Reject campaign
+- Pause campaign
+
+---
+
+---
+
+📥 6. APPLICATION MANAGEMENT
+
+Page: /admin/applications
+
+Show:
+
+- Creator
+- Campaign
+- Status
+
+---
+
+Admin can:
+
+- View details
+- Monitor misuse
+
+---
+
+---
+
+💰 7. PAYOUT MANAGEMENT (MOST IMPORTANT)
+
+Page: /admin/payouts
+
+Show:
+
+- User
+- Amount
+- Payment method
+- Status
+
+---
+
+Admin actions:
+
+👉 Approve payout  
+👉 Reject payout  
+
+---
+
+On approve:
+
+- status = completed
+
+---
+
+On reject:
+
+- return amount to user wallet
+
+---
+
+---
+
+📊 8. CREATOR PERFORMANCE VIEW
+
+Admin can view:
+
+- Total campaigns completed
+- Total earnings
+- Total views
+- Trust score
+
+---
+
+---
+
+⚠️ 9. FRAUD CONTROL (BASIC)
+
+Admin can:
+
+- Flag suspicious users
+- Review abnormal activity
+
+---
+
+---
+
+🔔 10. SYSTEM LOGS (OPTIONAL)
+
+Show:
+
+- Recent actions
+- Errors
+- Payout logs
+
+---
+
+---
+
+⚡ 11. PERFORMANCE RULES
+
+- Load pages instantly
+- Use pagination (10–20 items)
+- No heavy queries
+- No infinite loading
+
+---
+
+---
+
+🎨 12. UI STRUCTURE
+
+Sidebar menu:
+
+- Dashboard
+- Users
+- Verifications
+- Campaigns
+- Applications
+- Payouts
+
+---
+
+---
+
+🎯 FINAL GOAL
+
+Build an admin system where:
+
+- Everything is controllable
+- Data is visible
+- Actions are instant
+- No lag or bugs
+
+This should feel like:
+
+👉 A professional SaaS admin dashboard

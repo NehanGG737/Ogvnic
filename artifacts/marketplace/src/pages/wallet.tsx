@@ -88,7 +88,7 @@ export default function Wallet() {
     ifscCode: "",
   });
 
-  const { data: wallet, isLoading: walletLoading } = useQuery<WalletData>({
+  const { data: wallet, isLoading: walletLoading, isError: walletError } = useQuery<WalletData>({
     queryKey: ["wallet"],
     queryFn: () => customFetch<WalletData>("/api/wallet"),
     retry: 1,
@@ -185,6 +185,13 @@ export default function Wallet() {
           <div className="flex items-center gap-2 text-sm text-amber-600 bg-amber-500/10 border border-amber-500/20 rounded-lg px-4 py-3">
             <AlertCircle className="h-4 w-4 shrink-0" />
             Minimum withdrawal is ₹500. Keep earning to unlock payouts!
+          </div>
+        )}
+
+        {walletError && (
+          <div className="flex items-center gap-2 text-sm text-red-600 bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3">
+            <XCircle className="h-4 w-4 shrink-0" />
+            Could not load wallet. Please refresh the page.
           </div>
         )}
 

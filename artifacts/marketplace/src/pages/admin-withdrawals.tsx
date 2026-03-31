@@ -65,7 +65,7 @@ export default function AdminWithdrawals() {
   const [rejectId, setRejectId] = useState<number | null>(null);
   const [rejectNote, setRejectNote] = useState("");
 
-  const { data: withdrawals, isLoading } = useQuery<WithdrawalRequest[]>({
+  const { data: withdrawals, isLoading, isError } = useQuery<WithdrawalRequest[]>({
     queryKey: ["admin-withdrawals"],
     queryFn: () => customFetch<WithdrawalRequest[]>("/api/admin/withdrawals"),
     retry: 1,
@@ -115,7 +115,12 @@ export default function AdminWithdrawals() {
           </div>
         </div>
 
-        {isLoading ? (
+        {isError ? (
+          <div className="flex items-center gap-2 text-sm text-red-600 bg-red-500/10 border border-red-500/20 rounded-lg px-4 py-3">
+            <XCircle className="h-4 w-4 shrink-0" />
+            Could not load withdrawal requests. Please refresh the page.
+          </div>
+        ) : isLoading ? (
           <div className="space-y-3">
             {[1, 2, 3].map(i => <Skeleton key={i} className="h-36 rounded-xl" />)}
           </div>

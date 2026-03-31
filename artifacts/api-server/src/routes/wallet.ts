@@ -12,10 +12,12 @@ import { requireAuth } from "../middlewares/auth";
 
 const router: IRouter = Router();
 
-async function getOrCreateWallet(userId: number) {
-  const [wallet] = await db.select().from(walletsTable).where(eq(walletsTable.userId, userId));
+type DbTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+async function getOrCreateWallet(userId: number, tx: DbTx = db as unknown as DbTx) {
+  const [wallet] = await tx.select().from(walletsTable).where(eq(walletsTable.userId, userId));
   if (wallet) return wallet;
-  const [created] = await db.insert(walletsTable).values({
+  const [created] = await tx.insert(walletsTable).values({
     userId,
     balance: "0",
     pendingBalance: "0",
@@ -104,35 +106,39 @@ router.post("/wallet/withdraw", requireAuth, async (req, res): Promise<void> => 
     return;
   }
 
-  const [withdrawal] = await db.insert(withdrawalRequestsTable).values({
-    userId,
-    amount: String(amount),
-    upiId: upiId || null,
-    bankName: bankName || null,
-    accountNumber: accountNumber || null,
-    ifscCode: ifscCode || null,
-    status: "pending",
-  }).returning();
+  const [withdrawal] = await db.transaction(async (tx) => {
+    const [wr] = await tx.insert(withdrawalRequestsTable).values({
+      userId,
+      amount: String(amount),
+      upiId: upiId || null,
+      bankName: bankName || null,
+      accountNumber: accountNumber || null,
+      ifscCode: ifscCode || null,
+      status: "pending",
+    }).returning();
 
-  await db.update(walletsTable).set({
-    balance: String(Math.round((Number(wallet.balance) - Number(amount)) * 100) / 100),
-    pendingBalance: String(Math.round((Number(wallet.pendingBalance) + Number(amount)) * 100) / 100),
-    updatedAt: new Date(),
-  }).where(eq(walletsTable.userId, userId));
+    await tx.update(walletsTable).set({
+      balance: String(Math.round((Number(wallet.balance) - Number(amount)) * 100) / 100),
+      pendingBalance: String(Math.round((Number(wallet.pendingBalance) + Number(amount)) * 100) / 100),
+      updatedAt: new Date(),
+    }).where(eq(walletsTable.userId, userId));
 
-  await db.insert(transactionsTable).values({
-    userId,
-    amount: String(amount),
-    type: "withdrawal",
-    status: "pending",
-    description: `Withdrawal request via ${upiId ? "UPI" : "Bank Transfer"}`,
-    withdrawalRequestId: withdrawal.id,
-  });
+    await tx.insert(transactionsTable).values({
+      userId,
+      amount: String(amount),
+      type: "withdrawal",
+      status: "pending",
+      description: `Withdrawal request via ${upiId ? "UPI" : "Bank Transfer"}`,
+      withdrawalRequestId: wr.id,
+    });
 
-  await db.insert(notificationsTable).values({
-    userId,
-    type: "withdrawal_requested",
-    message: `Withdrawal of ₹${amount} requested. Pending admin approval.`,
+    await tx.insert(notificationsTable).values({
+      userId,
+      type: "withdrawal_requested",
+      message: `Withdrawal of ₹${amount} requested. Pending admin approval.`,
+    });
+
+    return [wr];
   });
 
   res.status(201).json({
@@ -223,26 +229,30 @@ router.post("/admin/withdrawals/:id/reject", requireAuth, async (req, res): Prom
   if (!withdrawal) { res.status(404).json({ error: "not_found", message: "Withdrawal request not found" }); return; }
   if (withdrawal.status !== "pending") { res.status(409).json({ error: "conflict", message: "Withdrawal is not pending" }); return; }
 
-  const [updated] = await db.update(withdrawalRequestsTable)
-    .set({ status: "rejected", adminNote: note || null, updatedAt: new Date() })
-    .where(eq(withdrawalRequestsTable.id, wId))
-    .returning();
+  const updated = await db.transaction(async (tx) => {
+    const [upd] = await tx.update(withdrawalRequestsTable)
+      .set({ status: "rejected", adminNote: note || null, updatedAt: new Date() })
+      .where(eq(withdrawalRequestsTable.id, wId))
+      .returning();
 
-  const wallet = await getOrCreateWallet(withdrawal.userId);
-  await db.update(walletsTable).set({
-    balance: String(Math.round((Number(wallet.balance) + Number(withdrawal.amount)) * 100) / 100),
-    pendingBalance: String(Math.max(0, Math.round((Number(wallet.pendingBalance) - Number(withdrawal.amount)) * 100) / 100)),
-    updatedAt: new Date(),
-  }).where(eq(walletsTable.userId, withdrawal.userId));
+    const wallet = await getOrCreateWallet(withdrawal.userId, tx);
+    await tx.update(walletsTable).set({
+      balance: String(Math.round((Number(wallet.balance) + Number(withdrawal.amount)) * 100) / 100),
+      pendingBalance: String(Math.max(0, Math.round((Number(wallet.pendingBalance) - Number(withdrawal.amount)) * 100) / 100)),
+      updatedAt: new Date(),
+    }).where(eq(walletsTable.userId, withdrawal.userId));
 
-  await db.update(transactionsTable)
-    .set({ status: "failed" })
-    .where(eq(transactionsTable.withdrawalRequestId, wId));
+    await tx.update(transactionsTable)
+      .set({ status: "failed" })
+      .where(eq(transactionsTable.withdrawalRequestId, wId));
 
-  await db.insert(notificationsTable).values({
-    userId: withdrawal.userId,
-    type: "withdrawal_rejected",
-    message: `Your withdrawal of ₹${Number(withdrawal.amount)} was rejected.${note ? ` Reason: ${note}` : " Funds have been returned to your wallet."}`,
+    await tx.insert(notificationsTable).values({
+      userId: withdrawal.userId,
+      type: "withdrawal_rejected",
+      message: `Your withdrawal of ₹${Number(withdrawal.amount)} was rejected.${note ? ` Reason: ${note}` : " Funds have been returned to your wallet."}`,
+    });
+
+    return upd;
   });
 
   res.json({ id: updated.id, status: updated.status });
@@ -263,25 +273,29 @@ router.post("/admin/withdrawals/:id/mark-paid", requireAuth, async (req, res): P
   if (!withdrawal) { res.status(404).json({ error: "not_found", message: "Withdrawal request not found" }); return; }
   if (withdrawal.status !== "approved") { res.status(409).json({ error: "conflict", message: "Withdrawal must be approved before marking paid" }); return; }
 
-  const [updated] = await db.update(withdrawalRequestsTable)
-    .set({ status: "paid", updatedAt: new Date() })
-    .where(eq(withdrawalRequestsTable.id, wId))
-    .returning();
+  const updated = await db.transaction(async (tx) => {
+    const [upd] = await tx.update(withdrawalRequestsTable)
+      .set({ status: "paid", updatedAt: new Date() })
+      .where(eq(withdrawalRequestsTable.id, wId))
+      .returning();
 
-  const wallet = await getOrCreateWallet(withdrawal.userId);
-  await db.update(walletsTable).set({
-    pendingBalance: String(Math.max(0, Math.round((Number(wallet.pendingBalance) - Number(withdrawal.amount)) * 100) / 100)),
-    updatedAt: new Date(),
-  }).where(eq(walletsTable.userId, withdrawal.userId));
+    const wallet = await getOrCreateWallet(withdrawal.userId, tx);
+    await tx.update(walletsTable).set({
+      pendingBalance: String(Math.max(0, Math.round((Number(wallet.pendingBalance) - Number(withdrawal.amount)) * 100) / 100)),
+      updatedAt: new Date(),
+    }).where(eq(walletsTable.userId, withdrawal.userId));
 
-  await db.update(transactionsTable)
-    .set({ status: "completed" })
-    .where(eq(transactionsTable.withdrawalRequestId, wId));
+    await tx.update(transactionsTable)
+      .set({ status: "completed" })
+      .where(eq(transactionsTable.withdrawalRequestId, wId));
 
-  await db.insert(notificationsTable).values({
-    userId: withdrawal.userId,
-    type: "payment_completed",
-    message: `Your withdrawal of ₹${Number(withdrawal.amount)} has been paid successfully! 🎉`,
+    await tx.insert(notificationsTable).values({
+      userId: withdrawal.userId,
+      type: "payment_completed",
+      message: `Your withdrawal of ₹${Number(withdrawal.amount)} has been paid successfully!`,
+    });
+
+    return upd;
   });
 
   res.json({ id: updated.id, status: updated.status });
