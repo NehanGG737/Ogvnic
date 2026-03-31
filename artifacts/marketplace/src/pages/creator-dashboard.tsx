@@ -29,7 +29,6 @@ import {
   BarChart2,
   Link2,
 } from "lucide-react";
-import { motion } from "framer-motion";
 
 export default function CreatorDashboard() {
   const [, navigate] = useLocation();
@@ -117,32 +116,25 @@ export default function CreatorDashboard() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {isLoading
             ? Array(4).fill(0).map((_, i) => <Skeleton key={i} className="h-36 rounded-2xl" />)
-            : stats.map((stat, i) => (
-                <motion.div
-                  key={stat.label}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: i * 0.08 }}
-                >
-                  <Card className="border-border/50 shadow-sm hover:shadow-md transition-shadow">
-                    <CardContent className="p-6">
-                      <div className="flex items-center justify-between mb-4">
-                        <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${stat.color}`}>
-                          {stat.icon}
-                        </div>
-                        {stat.badge && (
-                          <span className="text-xs font-medium text-emerald-500 flex items-center bg-emerald-500/10 px-2 py-1 rounded-full">
-                            <ArrowUpRight className="h-3 w-3 mr-1" /> {stat.badge}
-                          </span>
-                        )}
+            : stats.map((stat) => (
+                <Card key={stat.label} className="border-border/50 shadow-sm hover:shadow-md transition-shadow">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className={`h-10 w-10 rounded-lg flex items-center justify-center ${stat.color}`}>
+                        {stat.icon}
                       </div>
-                      <div className="space-y-1">
-                        <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
-                        <p className="text-3xl font-bold">{stat.value}</p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
+                      {stat.badge && (
+                        <span className="text-xs font-medium text-emerald-500 flex items-center bg-emerald-500/10 px-2 py-1 rounded-full">
+                          <ArrowUpRight className="h-3 w-3 mr-1" /> {stat.badge}
+                        </span>
+                      )}
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
+                      <p className="text-3xl font-bold">{stat.value}</p>
+                    </div>
+                  </CardContent>
+                </Card>
               ))}
         </div>
 

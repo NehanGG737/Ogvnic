@@ -13,7 +13,6 @@ import {
   Activity,
   LayoutList,
 } from "lucide-react";
-import { motion } from "framer-motion";
 import { useLocation } from "wouter";
 
 export default function BrandDashboard() {
@@ -73,72 +72,61 @@ export default function BrandDashboard() {
             ))
           ) : (
             <>
-              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-                <Card className="border-border/50 shadow-sm hover:shadow-md transition-shadow bg-primary/5 border-primary/20">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="h-10 w-10 bg-primary/20 rounded-lg flex items-center justify-center text-primary">
-                        <IndianRupee className="h-5 w-5" />
-                      </div>
+              <Card className="border-border/50 shadow-sm hover:shadow-md transition-shadow bg-primary/5 border-primary/20">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="h-10 w-10 bg-primary/20 rounded-lg flex items-center justify-center text-primary">
+                      <IndianRupee className="h-5 w-5" />
                     </div>
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium text-primary/80">Total Spent</p>
-                      <p className="text-3xl font-bold text-primary">{formatCurrency(data?.totalSpent || 0)}</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-primary/80">Total Spent</p>
+                    <p className="text-3xl font-bold text-primary">{formatCurrency(data?.totalSpent || 0)}</p>
+                  </div>
+                </CardContent>
+              </Card>
 
-              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-                <Card className="border-border/50 shadow-sm hover:shadow-md transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="h-10 w-10 bg-blue-500/10 rounded-lg flex items-center justify-center text-blue-500">
-                        <Eye className="h-5 w-5" />
-                      </div>
-                      <span className="text-xs font-medium text-emerald-500 flex items-center bg-emerald-500/10 px-2 py-1 rounded-full">
-                        <ArrowUpRight className="h-3 w-3 mr-1" /> 8.4%
-                      </span>
+              <Card className="border-border/50 shadow-sm hover:shadow-md transition-shadow">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="h-10 w-10 bg-blue-500/10 rounded-lg flex items-center justify-center text-blue-500">
+                      <Eye className="h-5 w-5" />
                     </div>
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium text-muted-foreground">Views Generated</p>
-                      <p className="text-3xl font-bold">{formatNumber(data?.totalViews || 0)}</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-muted-foreground">Views Generated</p>
+                    <p className="text-3xl font-bold">{formatNumber(data?.totalViews || 0)}</p>
+                  </div>
+                </CardContent>
+              </Card>
 
-              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-                <Card className="border-border/50 shadow-sm hover:shadow-md transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="h-10 w-10 bg-orange-500/10 rounded-lg flex items-center justify-center text-orange-500">
-                        <Users className="h-5 w-5" />
-                      </div>
+              <Card className="border-border/50 shadow-sm hover:shadow-md transition-shadow">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="h-10 w-10 bg-orange-500/10 rounded-lg flex items-center justify-center text-orange-500">
+                      <Users className="h-5 w-5" />
                     </div>
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium text-muted-foreground">Creators Engaged</p>
-                      <p className="text-3xl font-bold">{data?.totalCreators || 0}</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-muted-foreground">Creators Engaged</p>
+                    <p className="text-3xl font-bold">{data?.totalCreators || 0}</p>
+                  </div>
+                </CardContent>
+              </Card>
 
-              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }}>
-                <Card className="border-border/50 shadow-sm hover:shadow-md transition-shadow">
-                  <CardContent className="p-6">
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="h-10 w-10 bg-accent/10 rounded-lg flex items-center justify-center text-accent">
-                        <Megaphone className="h-5 w-5" />
-                      </div>
+              <Card className="border-border/50 shadow-sm hover:shadow-md transition-shadow">
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="h-10 w-10 bg-accent/10 rounded-lg flex items-center justify-center text-accent">
+                      <Megaphone className="h-5 w-5" />
                     </div>
-                    <div className="space-y-1">
-                      <p className="text-sm font-medium text-muted-foreground">Active Campaigns</p>
-                      <p className="text-3xl font-bold">{data?.activeCampaigns || 0}</p>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-muted-foreground">Active Campaigns</p>
+                    <p className="text-3xl font-bold">{data?.activeCampaigns || 0}</p>
+                  </div>
+                </CardContent>
+              </Card>
             </>
           )}
         </div>

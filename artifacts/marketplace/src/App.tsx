@@ -17,6 +17,7 @@ import AdminVerifications from "@/pages/admin-verifications";
 import BrandCreateCampaign from "@/pages/brand-create-campaign";
 import BrandMyCampaigns from "@/pages/brand-my-campaigns";
 import CreatorApplications from "@/pages/creator-applications";
+import AdminWithdrawals from "@/pages/admin-withdrawals";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -45,6 +46,7 @@ function Router() {
       <Route path="/brand/create-campaign" component={BrandCreateCampaign} />
       <Route path="/brand/my-campaigns" component={BrandMyCampaigns} />
       <Route path="/creator/applications" component={CreatorApplications} />
+      <Route path="/admin/withdrawals" component={AdminWithdrawals} />
       <Route component={NotFound} />
     </Switch>
   );

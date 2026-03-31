@@ -4,3 +4,8 @@ export * from "./brand_profiles";
 export * from "./social_accounts";
 export * from "./campaigns";
 export * from "./applications";
+export * from "./submissions";
+export * from "./wallets";
+export * from "./transactions";
+export * from "./withdrawal_requests";
+export * from "./notifications";

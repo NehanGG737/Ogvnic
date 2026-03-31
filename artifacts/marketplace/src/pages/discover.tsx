@@ -19,7 +19,6 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { motion } from "framer-motion";
 
 function PlatformBadge({ platform }: { platform: string }) {
   const config = {
@@ -54,9 +53,8 @@ function CampaignCard({ campaign, onApply, applying }: { campaign: Campaign; onA
     new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 
   return (
-    <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-      <Card className="border-border/60 hover:shadow-md transition-shadow h-full flex flex-col">
-        <CardContent className="p-5 flex flex-col flex-1">
+    <Card className="border-border/60 hover:shadow-md transition-shadow h-full flex flex-col">
+      <CardContent className="p-5 flex flex-col flex-1">
           <div className="flex-1 space-y-3">
             <div className="space-y-1">
               <p className="text-xs text-muted-foreground font-medium">{campaign.brandName}</p>
@@ -106,8 +104,7 @@ function CampaignCard({ campaign, onApply, applying }: { campaign: Campaign; onA
             )}
           </div>
         </CardContent>
-      </Card>
-    </motion.div>
+    </Card>
   );
 }
 

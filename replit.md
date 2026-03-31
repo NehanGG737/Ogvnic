@@ -55,6 +55,13 @@ artifacts-monorepo/
 - `users` — id, name, email, password_hash, role (creator/brand/admin), created_at
 - `creator_profiles` — id, user_id, niche, created_at
 - `brand_profiles` — id, user_id, business_type, niche, created_at
+- `campaigns` — brand campaigns with platform, niche, budget, payout_per_1000_views, deadline
+- `applications` — creator applications to campaigns (applied/approved/rejected)
+- `submissions` — content submissions for approved applications (YouTube/Instagram URL, views tracking)
+- `wallets` — creator wallet (balance, pending_balance, total_earned)
+- `transactions` — wallet transaction ledger (earnings, withdrawals)
+- `withdrawal_requests` — creator payout requests (pending/approved/rejected/paid)
+- `notifications` — in-app notifications for creators
 
 ## Frontend Pages
 
@@ -72,7 +79,9 @@ artifacts-monorepo/
 - `/brand/create-campaign` — Brand campaign creation form (platform, niche, budget, ₹/1K views min ₹30, deadline)
 - `/brand/my-campaigns` — Brand's campaign list with per-campaign applicant panel (approve/reject with reasons)
 - `/discover` — Live campaign grid for creators with apply/already-applied state, paginated lazy load
-- `/creator/applications` — Creator's full applications list grouped by status (Approved/Pending/Rejected)
+- `/creator/applications` — Creator's full applications list grouped by status (Approved/Pending/Rejected), with Submit Content dialog for approved apps
+- `/wallet` — Creator wallet: balance, withdrawal dialog (₹500 min), paginated transaction history
+- `/admin/withdrawals` — Admin panel for approving/rejecting/marking paid creator withdrawals
 
 ## TypeScript & Composite Projects
 
