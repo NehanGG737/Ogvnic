@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, and, desc, count } from "drizzle-orm";
+import { eq, and, desc, count, sum } from "drizzle-orm";
 import {
   db,
   walletsTable,
@@ -7,6 +7,8 @@ import {
   withdrawalRequestsTable,
   notificationsTable,
   usersTable,
+  submissionsTable,
+  campaignsTable,
 } from "@workspace/db";
 import { requireAuth } from "../middlewares/auth";
 
@@ -30,10 +32,20 @@ async function getOrCreateWallet(userId: number, tx: DbTx = db as unknown as DbT
 router.get("/wallet", requireAuth, async (req, res): Promise<void> => {
   const userId = req.user!.userId;
   const wallet = await getOrCreateWallet(userId);
+
+  const [pendingWithdrawal] = await db
+    .select({ total: sum(withdrawalRequestsTable.amount) })
+    .from(withdrawalRequestsTable)
+    .where(and(
+      eq(withdrawalRequestsTable.userId, userId),
+      eq(withdrawalRequestsTable.status, "pending"),
+    ));
+
   res.json({
     balance: Number(wallet.balance),
     pendingBalance: Number(wallet.pendingBalance),
     totalEarned: Number(wallet.totalEarned),
+    pendingWithdrawal: Number(pendingWithdrawal?.total ?? 0),
     updatedAt: wallet.updatedAt,
   });
 });

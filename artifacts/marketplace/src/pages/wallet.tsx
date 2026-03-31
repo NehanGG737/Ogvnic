@@ -31,6 +31,7 @@ type WalletData = {
   balance: number;
   pendingBalance: number;
   totalEarned: number;
+  pendingWithdrawal: number;
   updatedAt: string;
 };
 
@@ -205,6 +206,18 @@ export default function Wallet() {
             </>
           ) : (
             <>
+              <Card className="border-primary/20 bg-primary/5">
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="h-9 w-9 rounded-lg bg-primary/20 flex items-center justify-center text-primary">
+                      <TrendingUp className="h-5 w-5" />
+                    </div>
+                    <p className="text-sm font-medium text-primary/80">Total Earnings</p>
+                  </div>
+                  <p className="text-3xl font-bold text-primary">{fmt(wallet?.totalEarned ?? 0)}</p>
+                </CardContent>
+              </Card>
+
               <Card className="border-emerald-500/20 bg-emerald-500/5">
                 <CardContent className="p-6">
                   <div className="flex items-center gap-2 mb-3">
@@ -223,21 +236,9 @@ export default function Wallet() {
                     <div className="h-9 w-9 rounded-lg bg-amber-500/20 flex items-center justify-center text-amber-600">
                       <Clock className="h-5 w-5" />
                     </div>
-                    <p className="text-sm font-medium text-amber-700">Pending Payout</p>
+                    <p className="text-sm font-medium text-amber-700">Pending Earnings</p>
                   </div>
                   <p className="text-3xl font-bold text-amber-700">{fmt(wallet?.pendingBalance ?? 0)}</p>
-                </CardContent>
-              </Card>
-
-              <Card className="border-primary/20 bg-primary/5">
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="h-9 w-9 rounded-lg bg-primary/20 flex items-center justify-center text-primary">
-                      <TrendingUp className="h-5 w-5" />
-                    </div>
-                    <p className="text-sm font-medium text-primary/80">Total Earned</p>
-                  </div>
-                  <p className="text-3xl font-bold text-primary">{fmt(wallet?.totalEarned ?? 0)}</p>
                 </CardContent>
               </Card>
             </>
