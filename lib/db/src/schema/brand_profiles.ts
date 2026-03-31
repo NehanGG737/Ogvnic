@@ -8,6 +8,10 @@ export const brandProfilesTable = pgTable("brand_profiles", {
   userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }).unique(),
   businessType: text("business_type"),
   niche: text("niche"),
+  website: text("website"),
+  linkedinUrl: text("linkedin_url"),
+  phone: text("phone"),
+  verificationStatus: text("verification_status").notNull().default("pending"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

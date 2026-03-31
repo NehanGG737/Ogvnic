@@ -13,12 +13,14 @@ import Discover from "@/pages/discover";
 import Wallet from "@/pages/wallet";
 import Analytics from "@/pages/analytics";
 import Accounts from "@/pages/accounts";
-import AdminVerifications from "@/pages/admin-verifications";
 import AdminWithdrawals from "@/pages/admin-withdrawals";
 import AdminDashboard from "@/pages/admin-dashboard";
 import AdminUsers from "@/pages/admin-users";
 import AdminCampaigns from "@/pages/admin-campaigns";
 import AdminApplications from "@/pages/admin-applications";
+import AdminCreatorVerification from "@/pages/admin-creator-verification";
+import AdminBrandVerification from "@/pages/admin-brand-verification";
+import AdminCampaignApproval from "@/pages/admin-campaign-approval";
 import BrandCreateCampaign from "@/pages/brand-create-campaign";
 import BrandMyCampaigns from "@/pages/brand-my-campaigns";
 import CreatorApplications from "@/pages/creator-applications";
@@ -48,9 +50,12 @@ function Router() {
       <Route path="/accounts" component={Accounts} />
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/admin/users" component={AdminUsers} />
-      <Route path="/admin/verifications" component={AdminVerifications} />
+      <Route path="/admin/creator-verification" component={AdminCreatorVerification} />
+      <Route path="/admin/brand-verification" component={AdminBrandVerification} />
+      <Route path="/admin/campaign-approval" component={AdminCampaignApproval} />
       <Route path="/admin/campaigns" component={AdminCampaigns} />
       <Route path="/admin/applications" component={AdminApplications} />
+      <Route path="/admin/payouts" component={AdminWithdrawals} />
       <Route path="/admin/withdrawals" component={AdminWithdrawals} />
       <Route path="/brand/create-campaign" component={BrandCreateCampaign} />
       <Route path="/brand/my-campaigns" component={BrandMyCampaigns} />

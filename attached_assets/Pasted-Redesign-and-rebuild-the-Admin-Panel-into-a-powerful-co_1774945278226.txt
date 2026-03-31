@@ -1,0 +1,302 @@
+Redesign and rebuild the Admin Panel into a powerful control system with full moderation capabilities.
+
+---
+
+🎯 GOAL
+
+Convert the admin panel from a simple dashboard into a real control center where admins can:
+
+- Verify creators and brands
+- Approve/reject campaigns
+- Control payouts
+- Monitor platform activity
+
+---
+
+🎨 1. COMPLETE UI REDESIGN (VERY IMPORTANT)
+
+Replace current layout with:
+
+👉 Left Sidebar (fixed)
+
+Sections:
+
+- Dashboard
+- Users
+- Creator Verification
+- Brand Verification
+- Campaign Approval
+- Applications Monitor
+- Payout Control
+- Reports / Logs
+
+---
+
+Top bar:
+
+- Admin profile
+- Notifications
+- Quick search
+
+---
+
+---
+
+📊 2. ADMIN DASHBOARD (OVERVIEW)
+
+Show real metrics:
+
+- Total Users
+- Verified Creators
+- Verified Brands
+- Active Campaigns
+- Pending Verifications
+- Pending Payouts
+
+---
+
+Add:
+
+👉 “Action Required” section:
+
+- Pending verifications
+- Pending payouts
+- Campaign approvals
+
+---
+
+---
+
+👥 3. USERS MANAGEMENT (IMPORTANT)
+
+Page: /admin/users
+
+---
+
+Table:
+
+- Name
+- Email
+- Role
+- Status
+- Joined Date
+
+---
+
+Actions:
+
+- View details
+- Block / Unblock
+- View creator profile
+
+---
+
+---
+
+🔐 4. CREATOR VERIFICATION SYSTEM
+
+Page: /admin/creator-verification
+
+---
+
+Show:
+
+- Creator name
+- Instagram / YouTube link
+- Verification code
+- Status
+
+---
+
+Actions:
+
+👉 Verify  
+👉 Reject  
+
+---
+
+On verify:
+
+- Mark social account verified
+- Update UI instantly
+
+---
+
+---
+
+🏢 5. BRAND VERIFICATION SYSTEM (VERY IMPORTANT)
+
+Page: /admin/brand-verification
+
+---
+
+Show:
+
+- Brand name
+- Business type
+- Website / Instagram
+- Founder LinkedIn
+- Phone number
+
+---
+
+Actions:
+
+👉 Approve Brand  
+👉 Reject Brand  
+
+---
+
+Only verified brands can:
+
+👉 Create campaigns
+
+---
+
+---
+
+📢 6. CAMPAIGN APPROVAL SYSTEM
+
+Page: /admin/campaign-approval
+
+---
+
+Show:
+
+- Campaign title
+- Brand
+- Budget
+- ₹ per 1K views
+- Platform
+
+---
+
+Actions:
+
+👉 Approve campaign  
+👉 Reject campaign  
+
+---
+
+Only approved campaigns appear in discover
+
+---
+
+---
+
+📥 7. APPLICATION MONITOR
+
+Page: /admin/applications
+
+---
+
+Show:
+
+- Creator
+- Campaign
+- Status
+
+---
+
+Admin can:
+
+- View suspicious patterns
+- Flag users
+
+---
+
+---
+
+💰 8. PAYOUT CONTROL (CRITICAL)
+
+Page: /admin/payouts
+
+---
+
+Show:
+
+- Creator
+- Amount
+- UPI / Bank
+- Status
+
+---
+
+Actions:
+
+👉 Approve → mark completed  
+👉 Reject → refund wallet  
+
+---
+
+---
+
+📊 9. CREATOR PERFORMANCE VIEW
+
+Click any creator →
+
+Show:
+
+- Total earnings
+- Total views
+- Campaign history
+- Trust score
+
+---
+
+---
+
+🚨 10. FRAUD DETECTION (BASIC)
+
+Add flags:
+
+- Sudden view spikes
+- Low engagement ratio
+- Multiple accounts
+
+---
+
+Admin can:
+
+👉 Flag user  
+👉 Review later  
+
+---
+
+---
+
+🔔 11. NOTIFICATIONS PANEL
+
+Show:
+
+- New verifications
+- New campaigns
+- Withdrawal requests
+
+---
+
+---
+
+⚡ 12. PERFORMANCE RULES
+
+- Use pagination (10–20 rows)
+- Load data per page
+- No heavy queries
+- No full database loads
+
+---
+
+---
+
+🎯 FINAL GOAL
+
+After this:
+
+- Admin controls EVERYTHING
+- No fake users pass
+- No campaigns go live without approval
+- No payout happens without admin approval
+
+This should feel like:
+
+👉 A real SaaS control panel (not a dashboard clone)

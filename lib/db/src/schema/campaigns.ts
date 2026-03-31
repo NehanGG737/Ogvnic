@@ -11,7 +11,7 @@ export const campaignsTable = pgTable("campaigns", {
   budget: numeric("budget", { precision: 12, scale: 2 }).notNull(),
   payoutPer1000Views: numeric("payout_per_1000_views", { precision: 10, scale: 2 }).notNull(),
   deadlineDays: integer("deadline_days").notNull(),
-  status: text("status").notNull().default("active"),
+  status: text("status").notNull().default("pending"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

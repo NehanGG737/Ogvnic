@@ -1,11 +1,14 @@
 import { Router, type IRouter } from "express";
-import { eq, count, sum, desc, ne } from "drizzle-orm";
+import { eq, count, sum, desc, ne, and } from "drizzle-orm";
 import {
   db,
   usersTable,
   campaignsTable,
   applicationsTable,
   withdrawalRequestsTable,
+  socialAccountsTable,
+  brandProfilesTable,
+  creatorProfilesTable,
 } from "@workspace/db";
 import { requireAuth } from "../middlewares/auth";
 
@@ -21,12 +24,26 @@ function requireAdmin(req: any, res: any, next: any) {
 
 // GET /api/admin/stats
 router.get("/admin/stats", requireAuth, requireAdmin, async (req, res): Promise<void> => {
-  const [[{ total: totalUsers }], [{ total: totalCreators }], [{ total: totalBrands }], [{ total: activeCampaigns }], [{ total: totalPayouts }]] = await Promise.all([
+  const [
+    [{ total: totalUsers }],
+    [{ total: totalCreators }],
+    [{ total: totalBrands }],
+    [{ total: activeCampaigns }],
+    [{ total: pendingCampaigns }],
+    [{ total: totalPayouts }],
+    [{ total: pendingPayouts }],
+    [{ total: pendingVerifications }],
+    [{ total: pendingBrandVerifications }],
+  ] = await Promise.all([
     db.select({ total: count() }).from(usersTable).where(ne(usersTable.role, "admin")),
     db.select({ total: count() }).from(usersTable).where(eq(usersTable.role, "creator")),
     db.select({ total: count() }).from(usersTable).where(eq(usersTable.role, "brand")),
     db.select({ total: count() }).from(campaignsTable).where(eq(campaignsTable.status, "active")),
+    db.select({ total: count() }).from(campaignsTable).where(eq(campaignsTable.status, "pending")),
     db.select({ total: sum(withdrawalRequestsTable.amount) }).from(withdrawalRequestsTable).where(eq(withdrawalRequestsTable.status, "paid")),
+    db.select({ total: count() }).from(withdrawalRequestsTable).where(eq(withdrawalRequestsTable.status, "pending")),
+    db.select({ total: count() }).from(socialAccountsTable).where(eq(socialAccountsTable.verified, false)),
+    db.select({ total: count() }).from(brandProfilesTable).where(eq(brandProfilesTable.verificationStatus, "pending")),
   ]);
 
   res.json({
@@ -34,7 +51,11 @@ router.get("/admin/stats", requireAuth, requireAdmin, async (req, res): Promise<
     totalCreators,
     totalBrands,
     activeCampaigns,
+    pendingCampaigns,
     totalPayouts: Number(totalPayouts ?? 0),
+    pendingPayouts,
+    pendingVerifications,
+    pendingBrandVerifications,
   });
 });
 
@@ -70,11 +91,7 @@ router.get("/admin/users", requireAuth, requireAdmin, async (req, res): Promise<
 // POST /api/admin/users/:id/block
 router.post("/admin/users/:id/block", requireAuth, requireAdmin, async (req, res): Promise<void> => {
   const userId = parseInt(req.params.id, 10);
-  const [user] = await db
-    .update(usersTable)
-    .set({ status: "blocked" })
-    .where(eq(usersTable.id, userId))
-    .returning();
+  const [user] = await db.update(usersTable).set({ status: "blocked" }).where(eq(usersTable.id, userId)).returning();
   if (!user) { res.status(404).json({ error: "User not found" }); return; }
   res.json({ id: user.id, status: user.status });
 });
@@ -82,22 +99,134 @@ router.post("/admin/users/:id/block", requireAuth, requireAdmin, async (req, res
 // POST /api/admin/users/:id/unblock
 router.post("/admin/users/:id/unblock", requireAuth, requireAdmin, async (req, res): Promise<void> => {
   const userId = parseInt(req.params.id, 10);
-  const [user] = await db
-    .update(usersTable)
-    .set({ status: "active" })
-    .where(eq(usersTable.id, userId))
-    .returning();
+  const [user] = await db.update(usersTable).set({ status: "active" }).where(eq(usersTable.id, userId)).returning();
   if (!user) { res.status(404).json({ error: "User not found" }); return; }
   res.json({ id: user.id, status: user.status });
 });
 
-// GET /api/admin/campaigns
-router.get("/admin/campaigns", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+// GET /api/admin/creator-verification — unverified social accounts
+router.get("/admin/creator-verification", requireAuth, requireAdmin, async (req, res): Promise<void> => {
   const page = Math.max(1, parseInt(String(req.query.page ?? "1"), 10));
   const limit = 20;
   const offset = (page - 1) * limit;
 
-  const [{ total }] = await db.select({ total: count() }).from(campaignsTable);
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(socialAccountsTable)
+    .where(eq(socialAccountsTable.verified, false));
+
+  const rows = await db
+    .select({
+      id: socialAccountsTable.id,
+      platform: socialAccountsTable.platform,
+      username: socialAccountsTable.username,
+      profileLink: socialAccountsTable.profileLink,
+      verificationCode: socialAccountsTable.verificationCode,
+      verified: socialAccountsTable.verified,
+      createdAt: socialAccountsTable.createdAt,
+      userId: usersTable.id,
+      creatorName: usersTable.name,
+      creatorEmail: usersTable.email,
+    })
+    .from(socialAccountsTable)
+    .innerJoin(usersTable, eq(socialAccountsTable.userId, usersTable.id))
+    .where(eq(socialAccountsTable.verified, false))
+    .orderBy(desc(socialAccountsTable.createdAt))
+    .limit(limit)
+    .offset(offset);
+
+  res.json({ accounts: rows, total, page, limit });
+});
+
+// POST /api/admin/creator-verification/:id/verify
+router.post("/admin/creator-verification/:id/verify", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const id = parseInt(req.params.id, 10);
+  const [account] = await db
+    .update(socialAccountsTable)
+    .set({ verified: true })
+    .where(eq(socialAccountsTable.id, id))
+    .returning();
+  if (!account) { res.status(404).json({ error: "Account not found" }); return; }
+  res.json(account);
+});
+
+// POST /api/admin/creator-verification/:id/reject
+router.post("/admin/creator-verification/:id/reject", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const id = parseInt(req.params.id, 10);
+  const [account] = await db
+    .delete(socialAccountsTable)
+    .where(eq(socialAccountsTable.id, id))
+    .returning();
+  if (!account) { res.status(404).json({ error: "Account not found" }); return; }
+  res.json({ deleted: true, id });
+});
+
+// GET /api/admin/brand-verification
+router.get("/admin/brand-verification", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const page = Math.max(1, parseInt(String(req.query.page ?? "1"), 10));
+  const limit = 20;
+  const offset = (page - 1) * limit;
+
+  const [{ total }] = await db.select({ total: count() }).from(brandProfilesTable);
+
+  const rows = await db
+    .select({
+      id: brandProfilesTable.id,
+      businessType: brandProfilesTable.businessType,
+      niche: brandProfilesTable.niche,
+      website: brandProfilesTable.website,
+      linkedinUrl: brandProfilesTable.linkedinUrl,
+      phone: brandProfilesTable.phone,
+      verificationStatus: brandProfilesTable.verificationStatus,
+      createdAt: brandProfilesTable.createdAt,
+      userId: usersTable.id,
+      brandName: usersTable.name,
+      brandEmail: usersTable.email,
+    })
+    .from(brandProfilesTable)
+    .innerJoin(usersTable, eq(brandProfilesTable.userId, usersTable.id))
+    .orderBy(desc(brandProfilesTable.createdAt))
+    .limit(limit)
+    .offset(offset);
+
+  res.json({ brands: rows, total, page, limit });
+});
+
+// POST /api/admin/brand-verification/:id/approve
+router.post("/admin/brand-verification/:id/approve", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const id = parseInt(req.params.id, 10);
+  const [brand] = await db
+    .update(brandProfilesTable)
+    .set({ verificationStatus: "approved" })
+    .where(eq(brandProfilesTable.id, id))
+    .returning();
+  if (!brand) { res.status(404).json({ error: "Brand not found" }); return; }
+  res.json({ id: brand.id, verificationStatus: brand.verificationStatus });
+});
+
+// POST /api/admin/brand-verification/:id/reject
+router.post("/admin/brand-verification/:id/reject", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const id = parseInt(req.params.id, 10);
+  const [brand] = await db
+    .update(brandProfilesTable)
+    .set({ verificationStatus: "rejected" })
+    .where(eq(brandProfilesTable.id, id))
+    .returning();
+  if (!brand) { res.status(404).json({ error: "Brand not found" }); return; }
+  res.json({ id: brand.id, verificationStatus: brand.verificationStatus });
+});
+
+// GET /api/admin/campaign-approval
+router.get("/admin/campaign-approval", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const page = Math.max(1, parseInt(String(req.query.page ?? "1"), 10));
+  const limit = 20;
+  const offset = (page - 1) * limit;
+  const status = String(req.query.status ?? "pending");
+
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(campaignsTable)
+    .where(eq(campaignsTable.status, status));
 
   const rows = await db
     .select({
@@ -109,6 +238,7 @@ router.get("/admin/campaigns", requireAuth, requireAdmin, async (req, res): Prom
     .from(campaignsTable)
     .innerJoin(usersTable, eq(campaignsTable.brandId, usersTable.id))
     .leftJoin(applicationsTable, eq(applicationsTable.campaignId, campaignsTable.id))
+    .where(eq(campaignsTable.status, status))
     .groupBy(campaignsTable.id, usersTable.name, usersTable.email)
     .orderBy(desc(campaignsTable.createdAt))
     .limit(limit)
@@ -121,6 +251,7 @@ router.get("/admin/campaigns", requireAuth, requireAdmin, async (req, res): Prom
     niche: campaign.niche,
     budget: Number(campaign.budget),
     payoutPer1000Views: Number(campaign.payoutPer1000Views),
+    deadlineDays: campaign.deadlineDays,
     status: campaign.status,
     createdAt: campaign.createdAt,
     brandName,
@@ -131,24 +262,24 @@ router.get("/admin/campaigns", requireAuth, requireAdmin, async (req, res): Prom
   res.json({ campaigns, total, page, limit });
 });
 
-// POST /api/admin/campaigns/:id/approve
-router.post("/admin/campaigns/:id/approve", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+// POST /api/admin/campaign-approval/:id/approve
+router.post("/admin/campaign-approval/:id/approve", requireAuth, requireAdmin, async (req, res): Promise<void> => {
   const id = parseInt(req.params.id, 10);
   const [c] = await db.update(campaignsTable).set({ status: "active" }).where(eq(campaignsTable.id, id)).returning();
   if (!c) { res.status(404).json({ error: "Campaign not found" }); return; }
   res.json({ id: c.id, status: c.status });
 });
 
-// POST /api/admin/campaigns/:id/reject
-router.post("/admin/campaigns/:id/reject", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+// POST /api/admin/campaign-approval/:id/reject
+router.post("/admin/campaign-approval/:id/reject", requireAuth, requireAdmin, async (req, res): Promise<void> => {
   const id = parseInt(req.params.id, 10);
   const [c] = await db.update(campaignsTable).set({ status: "rejected" }).where(eq(campaignsTable.id, id)).returning();
   if (!c) { res.status(404).json({ error: "Campaign not found" }); return; }
   res.json({ id: c.id, status: c.status });
 });
 
-// POST /api/admin/campaigns/:id/pause
-router.post("/admin/campaigns/:id/pause", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+// POST /api/admin/campaign-approval/:id/pause
+router.post("/admin/campaign-approval/:id/pause", requireAuth, requireAdmin, async (req, res): Promise<void> => {
   const id = parseInt(req.params.id, 10);
   const [c] = await db.update(campaignsTable).set({ status: "paused" }).where(eq(campaignsTable.id, id)).returning();
   if (!c) { res.status(404).json({ error: "Campaign not found" }); return; }
@@ -162,10 +293,6 @@ router.get("/admin/applications", requireAuth, requireAdmin, async (req, res): P
   const offset = (page - 1) * limit;
 
   const [{ total }] = await db.select({ total: count() }).from(applicationsTable);
-
-  const creatorAlias = db.$with("creator").as(
-    db.select({ id: usersTable.id, name: usersTable.name, email: usersTable.email }).from(usersTable)
-  );
 
   const rows = await db
     .select({
@@ -188,6 +315,29 @@ router.get("/admin/applications", requireAuth, requireAdmin, async (req, res): P
     .offset(offset);
 
   res.json({ applications: rows, total, page, limit });
+});
+
+// Legacy alias endpoints so old admin pages still work
+router.get("/admin/campaigns", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  res.redirect("/api/admin/campaign-approval?" + new URLSearchParams(req.query as any).toString());
+});
+router.post("/admin/campaigns/:id/approve", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const id = parseInt(req.params.id, 10);
+  const [c] = await db.update(campaignsTable).set({ status: "active" }).where(eq(campaignsTable.id, id)).returning();
+  if (!c) { res.status(404).json({ error: "Not found" }); return; }
+  res.json({ id: c.id, status: c.status });
+});
+router.post("/admin/campaigns/:id/reject", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const id = parseInt(req.params.id, 10);
+  const [c] = await db.update(campaignsTable).set({ status: "rejected" }).where(eq(campaignsTable.id, id)).returning();
+  if (!c) { res.status(404).json({ error: "Not found" }); return; }
+  res.json({ id: c.id, status: c.status });
+});
+router.post("/admin/campaigns/:id/pause", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const id = parseInt(req.params.id, 10);
+  const [c] = await db.update(campaignsTable).set({ status: "paused" }).where(eq(campaignsTable.id, id)).returning();
+  if (!c) { res.status(404).json({ error: "Not found" }); return; }
+  res.json({ id: c.id, status: c.status });
 });
 
 export default router;

@@ -153,10 +153,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 const ADMIN_NAV = [
   { href: "/admin", label: "Dashboard", icon: BarChart3 },
   { href: "/admin/users", label: "Users", icon: Users },
-  { href: "/admin/verifications", label: "Verifications", icon: ShieldCheck },
-  { href: "/admin/campaigns", label: "Campaigns", icon: Megaphone },
+  { href: "/admin/creator-verification", label: "Creator Verify", icon: ShieldCheck },
+  { href: "/admin/brand-verification", label: "Brand Verify", icon: Rocket },
+  { href: "/admin/campaign-approval", label: "Campaign Approval", icon: Megaphone },
   { href: "/admin/applications", label: "Applications", icon: FileText },
-  { href: "/admin/withdrawals", label: "Payouts", icon: Banknote },
+  { href: "/admin/payouts", label: "Payout Control", icon: Banknote },
 ];
 
 export function AdminLayout({ children }: { children: React.ReactNode }) {
