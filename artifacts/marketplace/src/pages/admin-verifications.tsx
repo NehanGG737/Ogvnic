@@ -4,7 +4,7 @@ import {
   getGetAdminVerificationsQueryKey,
   useAdminVerifyAccount,
 } from "@workspace/api-client-react";
-import { DashboardLayout } from "@/components/layout";
+import { AdminLayout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle2, ExternalLink, Instagram, Youtube } from "lucide-react";
@@ -41,19 +41,19 @@ export default function AdminVerifications() {
 
   if (error) {
     return (
-      <DashboardLayout>
+      <AdminLayout>
         <div className="max-w-3xl mx-auto">
           <div className="text-center py-16 text-destructive">
             <p className="text-lg font-semibold">Access Denied</p>
             <p className="text-sm text-muted-foreground mt-1">Admin access required to view this page.</p>
           </div>
         </div>
-      </DashboardLayout>
+      </AdminLayout>
     );
   }
 
   return (
-    <DashboardLayout>
+    <AdminLayout>
       <div className="max-w-3xl mx-auto space-y-6">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Verification Panel</h1>
@@ -131,6 +131,6 @@ export default function AdminVerifications() {
           </div>
         )}
       </div>
-    </DashboardLayout>
+    </AdminLayout>
   );
 }

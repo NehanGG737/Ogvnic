@@ -5,7 +5,7 @@ import { useGetMe, getGetMeQueryKey } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, Rocket, LayoutDashboard, Menu, X } from "lucide-react";
+import { LogOut, Rocket, LayoutDashboard, Menu, X, Users, ShieldCheck, Megaphone, FileText, Banknote, BarChart3 } from "lucide-react";
 
 export function PublicLayout({ children }: { children: React.ReactNode }) {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
@@ -146,6 +146,129 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       <main className="flex-1 container mx-auto px-4 md:px-6 py-8 pb-20">
         {children}
       </main>
+    </div>
+  );
+}
+
+const ADMIN_NAV = [
+  { href: "/admin", label: "Dashboard", icon: BarChart3 },
+  { href: "/admin/users", label: "Users", icon: Users },
+  { href: "/admin/verifications", label: "Verifications", icon: ShieldCheck },
+  { href: "/admin/campaigns", label: "Campaigns", icon: Megaphone },
+  { href: "/admin/applications", label: "Applications", icon: FileText },
+  { href: "/admin/withdrawals", label: "Payouts", icon: Banknote },
+];
+
+export function AdminLayout({ children }: { children: React.ReactNode }) {
+  const [location, setLocation] = useLocation();
+  const [sidebarOpen, setSidebarOpen] = React.useState(false);
+  const queryClient = useQueryClient();
+  const { data: user, isLoading } = useGetMe({
+    query: { queryKey: getGetMeQueryKey(), retry: false },
+  });
+
+  const handleLogout = () => {
+    removeToken();
+    queryClient.clear();
+    setLocation("/");
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-[100dvh] flex">
+        <div className="w-64 border-r bg-card hidden md:flex flex-col gap-2 p-4">
+          {[1,2,3,4,5,6].map(i => <Skeleton key={i} className="h-10 rounded-lg" />)}
+        </div>
+        <div className="flex-1 p-8 space-y-6">
+          <Skeleton className="h-10 w-48" />
+          <div className="grid grid-cols-3 gap-4">
+            {[1,2,3].map(i => <Skeleton key={i} className="h-28 rounded-xl" />)}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    setTimeout(() => setLocation("/login"), 0);
+    return null;
+  }
+
+  if (user.role !== "admin") {
+    setTimeout(() => setLocation("/dashboard/creator"), 0);
+    return null;
+  }
+
+  return (
+    <div className="min-h-[100dvh] flex bg-background">
+      {/* Mobile sidebar overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/40 md:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Sidebar */}
+      <aside className={`fixed md:static inset-y-0 left-0 z-40 w-64 bg-card border-r flex flex-col transition-transform duration-200 ${sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}>
+        <div className="h-16 flex items-center gap-2 px-5 border-b shrink-0">
+          <Rocket className="h-6 w-6 text-primary" />
+          <span className="font-bold text-xl text-primary tracking-tight">Kriya</span>
+          <span className="ml-auto text-xs font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full">Admin</span>
+        </div>
+
+        <nav className="flex-1 overflow-y-auto p-3 space-y-1">
+          {ADMIN_NAV.map(({ href, label, icon: Icon }) => {
+            const active = location === href || (href !== "/admin" && location.startsWith(href));
+            return (
+              <Link
+                key={href}
+                href={href}
+                onClick={() => setSidebarOpen(false)}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                  active
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="p-4 border-t shrink-0">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold border border-primary/20 shrink-0">
+              {user.name.charAt(0).toUpperCase()}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold truncate">{user.name}</p>
+              <p className="text-xs text-muted-foreground">Administrator</p>
+            </div>
+          </div>
+          <Button variant="outline" size="sm" className="w-full gap-2 text-muted-foreground hover:text-destructive" onClick={handleLogout}>
+            <LogOut className="h-4 w-4" />
+            Sign out
+          </Button>
+        </div>
+      </aside>
+
+      {/* Main */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="h-16 border-b bg-card/80 backdrop-blur-md flex items-center gap-4 px-4 md:px-6 md:hidden sticky top-0 z-20">
+          <button className="p-2 -ml-2" onClick={() => setSidebarOpen(true)}>
+            <Menu className="h-5 w-5" />
+          </button>
+          <Rocket className="h-5 w-5 text-primary" />
+          <span className="font-bold text-primary">Kriya Admin</span>
+        </header>
+
+        <main className="flex-1 overflow-y-auto p-4 md:p-8 pb-20">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

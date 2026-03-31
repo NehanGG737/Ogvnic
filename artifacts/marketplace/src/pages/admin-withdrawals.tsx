@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { DashboardLayout } from "@/components/layout";
+import { AdminLayout } from "@/components/layout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -103,7 +103,7 @@ export default function AdminWithdrawals() {
   });
 
   return (
-    <DashboardLayout>
+    <AdminLayout>
       <div className="max-w-3xl mx-auto space-y-6">
         <div className="flex items-center gap-3">
           <button onClick={() => navigate("/admin/verifications")} className="text-muted-foreground hover:text-foreground transition-colors">
@@ -243,6 +243,6 @@ export default function AdminWithdrawals() {
           </div>
         </DialogContent>
       </Dialog>
-    </DashboardLayout>
+    </AdminLayout>
   );
 }

@@ -14,10 +14,14 @@ import Wallet from "@/pages/wallet";
 import Analytics from "@/pages/analytics";
 import Accounts from "@/pages/accounts";
 import AdminVerifications from "@/pages/admin-verifications";
+import AdminWithdrawals from "@/pages/admin-withdrawals";
+import AdminDashboard from "@/pages/admin-dashboard";
+import AdminUsers from "@/pages/admin-users";
+import AdminCampaigns from "@/pages/admin-campaigns";
+import AdminApplications from "@/pages/admin-applications";
 import BrandCreateCampaign from "@/pages/brand-create-campaign";
 import BrandMyCampaigns from "@/pages/brand-my-campaigns";
 import CreatorApplications from "@/pages/creator-applications";
-import AdminWithdrawals from "@/pages/admin-withdrawals";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -42,11 +46,15 @@ function Router() {
       <Route path="/wallet" component={Wallet} />
       <Route path="/analytics" component={Analytics} />
       <Route path="/accounts" component={Accounts} />
+      <Route path="/admin" component={AdminDashboard} />
+      <Route path="/admin/users" component={AdminUsers} />
       <Route path="/admin/verifications" component={AdminVerifications} />
+      <Route path="/admin/campaigns" component={AdminCampaigns} />
+      <Route path="/admin/applications" component={AdminApplications} />
+      <Route path="/admin/withdrawals" component={AdminWithdrawals} />
       <Route path="/brand/create-campaign" component={BrandCreateCampaign} />
       <Route path="/brand/my-campaigns" component={BrandMyCampaigns} />
       <Route path="/creator/applications" component={CreatorApplications} />
-      <Route path="/admin/withdrawals" component={AdminWithdrawals} />
       <Route component={NotFound} />
     </Switch>
   );
