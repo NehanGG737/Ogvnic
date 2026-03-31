@@ -68,10 +68,12 @@ export default function CreatorDashboard() {
   });
 
   // Fetch available campaigns
-  const { data: campaigns, isLoading: campaignsLoading } = useQuery<Campaign[]>({
+  const { data: campaignsData, isLoading: campaignsLoading } = useQuery<Campaign[]>({
     queryKey: ["campaigns"],
     queryFn: () => customFetch("/api/campaigns"),
   });
+  
+  const campaigns = Array.isArray(campaignsData) ? campaignsData : [];
 
   const isLoading = profileLoading || dashLoading;
 
@@ -118,7 +120,7 @@ export default function CreatorDashboard() {
     },
   ];
 
-  const availableCampaigns = (campaigns || []).slice(0, 6).filter(c => !c.applicationStatus);
+  const availableCampaigns = campaigns.slice(0, 6).filter(c => !c.applicationStatus);
 
   const PlatformBadge = ({ platform }: { platform: string }) => {
     const config = {
