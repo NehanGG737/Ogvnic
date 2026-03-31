@@ -282,7 +282,7 @@ export default function BrandMyCampaigns() {
               <Card
                 key={campaign.id}
                 className="border-border/60 hover:shadow-md transition-shadow cursor-pointer"
-                onClick={() => setSelectedCampaign({ id: campaign.id, title: campaign.title })}
+                onClick={() => navigate(`/brand/campaigns/${campaign.id}`)}
               >
                 <CardContent className="p-5">
                   <div className="flex items-start justify-between gap-3">

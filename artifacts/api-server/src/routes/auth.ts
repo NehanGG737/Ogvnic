@@ -125,6 +125,7 @@ router.get("/auth/me", requireAuth, async (req, res): Promise<void> => {
 
   let niche: string | null = null;
   let businessType: string | null = null;
+  let brandOnboardingCompleted = false;
 
   if (user.role === "creator") {
     const [profile] = await db.select().from(creatorProfilesTable).where(eq(creatorProfilesTable.userId, user.id));
@@ -132,6 +133,7 @@ router.get("/auth/me", requireAuth, async (req, res): Promise<void> => {
   } else if (user.role === "brand") {
     const [profile] = await db.select().from(brandProfilesTable).where(eq(brandProfilesTable.userId, user.id));
     businessType = profile?.businessType ?? null;
+    brandOnboardingCompleted = profile?.onboardingCompleted === "true";
   }
 
   res.json({
@@ -142,6 +144,7 @@ router.get("/auth/me", requireAuth, async (req, res): Promise<void> => {
     createdAt: user.createdAt,
     niche,
     businessType,
+    brandOnboardingCompleted,
   });
 });
 

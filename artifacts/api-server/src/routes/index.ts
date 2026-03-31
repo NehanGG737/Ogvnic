@@ -8,6 +8,7 @@ import campaignsRouter from "./campaigns";
 import submissionsRouter from "./submissions";
 import walletRouter from "./wallet";
 import adminRouter from "./admin";
+import brandRouter from "./brand";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use(campaignsRouter);
 router.use(submissionsRouter);
 router.use(walletRouter);
 router.use(adminRouter);
+router.use(brandRouter);
 
 export default router;

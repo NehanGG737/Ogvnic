@@ -110,8 +110,13 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   }
 
   if (!user) {
-    // Render nothing while redirecting
     setTimeout(() => setLocation("/login"), 0);
+    return null;
+  }
+
+  const userData = user as typeof user & { brandOnboardingCompleted?: boolean };
+  if (userData.role === "brand" && userData.brandOnboardingCompleted === false) {
+    setTimeout(() => setLocation("/onboarding/brand"), 0);
     return null;
   }
 

@@ -1,0 +1,270 @@
+Build a complete Brand Dashboard and Brand System with onboarding, campaign control, creator insights, and performance tracking.
+
+---
+
+🎯 GOAL
+
+Create a powerful brand experience where:
+
+- Brands can create campaigns
+- Track performance
+- View creators
+- Control spending
+
+This should feel like a real marketing platform.
+
+---
+
+🏢 1. BRAND ONBOARDING (AFTER SIGNUP)
+
+If brand profile not completed → show onboarding
+
+---
+
+📋 FORM:
+
+- Business Name
+- Business Type:
+  - Product
+  - Service
+  - Agency
+  - Other (min 5 chars)
+
+- Industry:
+  - Tech
+  - Fashion
+  - Finance
+  - Education
+  - Other (min 5 chars)
+
+- Website OR Instagram (required)
+- Founder Name
+- Founder LinkedIn (required, must be linkedin.com)
+- Phone Number (required)
+
+---
+
+Save in brand_profiles
+
+Add:
+
+- verified (false by default)
+
+---
+
+🚫 IMPORTANT:
+
+Brand CANNOT create campaign unless verified
+
+---
+
+---
+
+📊 2. BRAND DASHBOARD (COMPLETE REDESIGN)
+
+Replace current UI with:
+
+---
+
+📈 TOP METRICS:
+
+- Total Spend (₹)
+- Total Views Generated
+- Active Campaigns
+- Creators Engaged
+
+---
+
+---
+
+📦 3. CAMPAIGN CONTROL PANEL
+
+Section: “My Campaigns”
+
+---
+
+Show list:
+
+- Campaign title
+- Status
+- Budget used
+- Views generated
+
+---
+
+Click campaign → open detailed view
+
+---
+
+---
+
+📊 4. CAMPAIGN DETAILS PAGE
+
+---
+
+Show:
+
+- Campaign info
+- Budget
+- ₹ per 1K views
+- Deadline
+
+---
+
+👥 APPLICANTS SECTION:
+
+For each creator:
+
+- Name
+- Verified accounts
+- Trust score
+- Past campaigns
+- Total views
+
+---
+
+---
+
+👉 ACTIONS:
+
+- Approve creator
+- Reject creator
+
+---
+
+If rejected → MUST select reason
+
+---
+
+---
+
+🎥 5. CONTENT TRACKING VIEW
+
+---
+
+After creator submits:
+
+Show:
+
+- Video link
+- Platform
+- Current views
+- Views gained
+- Earnings generated
+
+---
+
+---
+
+📈 6. PERFORMANCE ANALYTICS
+
+---
+
+Show:
+
+- Total views
+- Cost per view
+- Top creators
+- ROI estimate
+
+---
+
+---
+
+🔍 7. FIND CREATORS (NEW FEATURE)
+
+Page: /brand/find-creators
+
+---
+
+Show list of creators:
+
+- Name
+- Niche
+- Followers
+- Engagement rate
+- Trust score
+
+---
+
+Filter by:
+
+- niche
+- platform
+- performance
+
+---
+
+---
+
+💰 8. BUDGET CONTROL
+
+---
+
+While creating campaign:
+
+- Set total budget
+- Set ₹ per 1000 views
+
+---
+
+System must:
+
+- Track spending in real-time
+- Stop campaign when budget exhausted
+
+---
+
+---
+
+🔔 9. NOTIFICATIONS
+
+---
+
+Brand gets:
+
+- New applications
+- Content submitted
+- Campaign performance updates
+
+---
+
+---
+
+⚡ 10. PERFORMANCE RULES
+
+---
+
+- Load campaigns instantly
+- Use pagination
+- No heavy queries
+- No infinite loading
+
+---
+
+---
+
+🚫 11. FIX CURRENT ISSUES
+
+---
+
+- Remove empty sections
+- Remove non-working buttons
+- Replace placeholders with real data
+
+---
+
+---
+
+🎯 FINAL GOAL
+
+After this step:
+
+- Brands can fully control campaigns
+- Brands trust the platform
+- Brands see real performance
+- Brands are ready to spend money
+
+This should feel like:
+
+👉 A real ads manager (Meta Ads / Google Ads style)

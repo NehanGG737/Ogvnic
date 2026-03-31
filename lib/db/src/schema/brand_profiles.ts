@@ -6,11 +6,16 @@ import { usersTable } from "./users";
 export const brandProfilesTable = pgTable("brand_profiles", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }).unique(),
+  companyName: text("company_name"),
   businessType: text("business_type"),
+  industry: text("industry"),
   niche: text("niche"),
   website: text("website"),
+  instagram: text("instagram"),
   linkedinUrl: text("linkedin_url"),
+  founderName: text("founder_name"),
   phone: text("phone"),
+  onboardingCompleted: text("onboarding_completed").notNull().default("false"),
   verificationStatus: text("verification_status").notNull().default("pending"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

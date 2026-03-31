@@ -187,7 +187,7 @@ export default function BrandDashboard() {
                   <LayoutList className="mr-2 h-4 w-4 text-blue-500" />
                   My Campaigns
                 </Button>
-                <Button variant="outline" className="w-full justify-start h-12">
+                <Button variant="outline" className="w-full justify-start h-12" onClick={() => navigate("/brand/find-creators")}>
                   <Users className="mr-2 h-4 w-4 text-orange-500" />
                   Find Creators
                 </Button>

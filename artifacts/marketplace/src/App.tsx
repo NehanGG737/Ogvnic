@@ -23,6 +23,9 @@ import AdminBrandVerification from "@/pages/admin-brand-verification";
 import AdminCampaignApproval from "@/pages/admin-campaign-approval";
 import BrandCreateCampaign from "@/pages/brand-create-campaign";
 import BrandMyCampaigns from "@/pages/brand-my-campaigns";
+import BrandCampaignDetail from "@/pages/brand-campaign-detail";
+import BrandFindCreators from "@/pages/brand-find-creators";
+import BrandOnboarding from "@/pages/brand-onboarding";
 import CreatorApplications from "@/pages/creator-applications";
 import AdminLogin from "@/pages/admin-login";
 import NotFound from "@/pages/not-found";
@@ -59,8 +62,11 @@ function Router() {
       <Route path="/admin/applications" component={AdminApplications} />
       <Route path="/admin/payouts" component={AdminWithdrawals} />
       <Route path="/admin/withdrawals" component={AdminWithdrawals} />
+      <Route path="/onboarding/brand" component={BrandOnboarding} />
       <Route path="/brand/create-campaign" component={BrandCreateCampaign} />
       <Route path="/brand/my-campaigns" component={BrandMyCampaigns} />
+      <Route path="/brand/campaigns/:id" component={BrandCampaignDetail} />
+      <Route path="/brand/find-creators" component={BrandFindCreators} />
       <Route path="/creator/applications" component={CreatorApplications} />
       <Route component={NotFound} />
     </Switch>
