@@ -1,0 +1,273 @@
+Build the core earning system including content submission, view tracking, wallet system, and performance optimization.
+
+---
+
+🎯 GOAL
+
+Make the platform fully functional where:
+
+- Creators submit content
+- Views are tracked
+- Earnings are calculated
+- Users can withdraw money
+- App runs fast and smoothly
+
+---
+
+🎥 1. CONTENT SUBMISSION SYSTEM
+
+---
+
+When creator is APPROVED in a campaign:
+
+Show:
+
+👉 “Submit Content” button
+
+---
+
+📋 SUBMISSION FORM:
+
+- Platform (auto-filled, locked)
+- Video URL (required)
+
+---
+
+VALIDATION:
+
+- YouTube → must include youtube.com
+- Instagram → must include instagram.com
+
+---
+
+🚫 RULES:
+
+- Only 1 submission per campaign
+- Cannot edit after submission
+
+---
+
+Save in table:
+
+submissions:
+
+- id
+- campaign_id
+- creator_id
+- video_url
+- platform
+- submitted_at
+- initial_views (default 0)
+- current_views (default 0)
+- status (submitted / tracking / completed)
+
+---
+
+---
+
+📊 2. VIEW TRACKING SYSTEM
+
+---
+
+🧠 LOGIC:
+
+When submitted:
+
+- Fetch initial views
+- Store as initial_views
+
+---
+
+Every few hours:
+
+- Fetch latest views
+- Update current_views
+
+---
+
+📈 CALCULATION:
+
+views_earned = current_views - initial_views
+
+---
+
+---
+
+💰 3. EARNINGS SYSTEM
+
+---
+
+earnings = (views_earned / 1000) × payout_per_1000_views
+
+---
+
+Store earnings per submission
+
+---
+
+Update:
+
+- creator wallet
+- campaign performance
+
+---
+
+---
+
+💰 4. WALLET SYSTEM
+
+Create:
+
+👉 /wallet
+
+---
+
+📊 SHOW:
+
+- Total Earnings
+- Available Balance
+- Pending Earnings
+
+---
+
+---
+
+💸 5. WITHDRAWAL SYSTEM
+
+---
+
+Add button:
+
+👉 “Withdraw Funds”
+
+---
+
+⚠️ RULE:
+
+- Minimum withdrawal = ₹500
+
+---
+
+If less:
+
+→ Disable button  
+→ Show message
+
+---
+
+📋 FORM:
+
+- Amount
+- UPI ID OR Bank Details
+
+---
+
+---
+
+📜 6. TRANSACTION HISTORY
+
+---
+
+Show:
+
+- Date
+- Amount
+- Type (earning / withdrawal)
+- Status (pending / completed)
+
+---
+
+---
+
+🏢 7. ADMIN PAYOUT CONTROL
+
+---
+
+Admin can:
+
+- View withdrawal requests
+- Approve / Reject
+- Mark as paid
+
+---
+
+---
+
+🔔 8. NOTIFICATIONS
+
+---
+
+Trigger:
+
+- Submission done
+- Tracking started
+- Earnings updated
+- Withdrawal requested
+- Payment completed
+
+---
+
+---
+
+⚡ 9. PERFORMANCE FIX (CRITICAL)
+
+---
+
+🚫 REMOVE:
+
+- heavy animations
+- unnecessary API calls
+- infinite loaders
+
+---
+
+⚡ APPLY:
+
+- Load UI instantly
+- Fetch data in background
+- Add 2-second timeout
+
+---
+
+---
+
+📦 10. OPTIMIZED LOADING
+
+---
+
+- Load only required data
+- Use pagination
+- Lazy load images
+
+---
+
+---
+
+🚫 11. NO INFINITE LOADING
+
+---
+
+Loader must stop ALWAYS:
+
+- success
+- error
+- timeout
+
+---
+
+---
+
+🎯 FINAL GOAL
+
+After this step:
+
+- Creators can submit content
+- Views are tracked
+- Earnings are calculated
+- Wallet works
+- Withdrawals work
+- App feels fast and smooth
+
+This should feel like:
+
+👉 A real earning platform (production-ready)
