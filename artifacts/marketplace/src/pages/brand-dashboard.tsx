@@ -10,11 +10,14 @@ import {
   Megaphone, 
   ArrowUpRight,
   PlusCircle,
-  Activity
+  Activity,
+  LayoutList,
 } from "lucide-react";
 import { motion } from "framer-motion";
+import { useLocation } from "wouter";
 
 export default function BrandDashboard() {
+  const [, navigate] = useLocation();
   const { data, isLoading, error } = useGetBrandDashboard({
     query: {
       queryKey: getGetBrandDashboardQueryKey()
@@ -56,7 +59,7 @@ export default function BrandDashboard() {
             <h1 className="text-3xl font-extrabold tracking-tight">Campaign Control</h1>
             <p className="text-muted-foreground mt-1">Manage your spend and track ROI in real-time.</p>
           </div>
-          <Button className="rounded-full shadow-md font-bold px-6 gap-2">
+          <Button className="rounded-full shadow-md font-bold px-6 gap-2" onClick={() => navigate("/brand/create-campaign")}>
             <PlusCircle className="h-5 w-5" />
             New Campaign
           </Button>
@@ -188,17 +191,17 @@ export default function BrandDashboard() {
             <h2 className="text-xl font-bold">Quick Actions</h2>
             <Card className="border-border/50">
               <CardContent className="p-4 grid gap-2">
-                <Button variant="outline" className="w-full justify-start h-12">
-                  <IndianRupee className="mr-2 h-4 w-4 text-emerald-500" />
-                  Add Funds to Wallet
+                <Button variant="outline" className="w-full justify-start h-12" onClick={() => navigate("/brand/create-campaign")}>
+                  <PlusCircle className="mr-2 h-4 w-4 text-primary" />
+                  New Campaign
+                </Button>
+                <Button variant="outline" className="w-full justify-start h-12" onClick={() => navigate("/brand/my-campaigns")}>
+                  <LayoutList className="mr-2 h-4 w-4 text-blue-500" />
+                  My Campaigns
                 </Button>
                 <Button variant="outline" className="w-full justify-start h-12">
                   <Users className="mr-2 h-4 w-4 text-orange-500" />
                   Find Creators
-                </Button>
-                <Button variant="outline" className="w-full justify-start h-12">
-                  <Activity className="mr-2 h-4 w-4 text-blue-500" />
-                  Campaign Reports
                 </Button>
               </CardContent>
             </Card>

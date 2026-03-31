@@ -180,6 +180,190 @@ export const AdminVerifyAccountResponse = zod.object({
 });
 
 /**
+ * @summary List active campaigns for discover page
+ */
+export const listCampaignsQueryPageDefault = 1;
+export const listCampaignsQueryLimitDefault = 8;
+
+export const ListCampaignsQueryParams = zod.object({
+  page: zod.coerce.number().default(listCampaignsQueryPageDefault),
+  limit: zod.coerce.number().default(listCampaignsQueryLimitDefault),
+});
+
+export const ListCampaignsResponse = zod.object({
+  campaigns: zod.array(
+    zod
+      .object({
+        id: zod.number(),
+        brandId: zod.number(),
+        brandName: zod.string(),
+        title: zod.string(),
+        description: zod.string(),
+        platform: zod.enum(["youtube", "instagram", "both"]),
+        niche: zod.string(),
+        budget: zod.number(),
+        payoutPer1000Views: zod.number(),
+        deadlineDays: zod.number(),
+        status: zod.enum(["active", "paused", "completed"]),
+        createdAt: zod.coerce.date(),
+      })
+      .and(
+        zod.object({
+          hasApplied: zod.boolean(),
+        }),
+      ),
+  ),
+  total: zod.number(),
+  page: zod.number(),
+  limit: zod.number(),
+});
+
+/**
+ * @summary Creator applies to a campaign
+ */
+export const ApplyToCampaignParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary Get all campaigns for the logged-in brand
+ */
+export const GetBrandCampaignsResponseItem = zod
+  .object({
+    id: zod.number(),
+    brandId: zod.number(),
+    brandName: zod.string(),
+    title: zod.string(),
+    description: zod.string(),
+    platform: zod.enum(["youtube", "instagram", "both"]),
+    niche: zod.string(),
+    budget: zod.number(),
+    payoutPer1000Views: zod.number(),
+    deadlineDays: zod.number(),
+    status: zod.enum(["active", "paused", "completed"]),
+    createdAt: zod.coerce.date(),
+  })
+  .and(
+    zod.object({
+      applicationCount: zod.number(),
+    }),
+  );
+export const GetBrandCampaignsResponse = zod.array(
+  GetBrandCampaignsResponseItem,
+);
+
+/**
+ * @summary Create a new campaign
+ */
+export const CreateCampaignBody = zod.object({
+  title: zod.string(),
+  description: zod.string(),
+  platform: zod.enum(["youtube", "instagram", "both"]),
+  niche: zod.string(),
+  budget: zod.number(),
+  payoutPer1000Views: zod.number(),
+  deadlineDays: zod.union([zod.literal(3), zod.literal(5), zod.literal(7)]),
+});
+
+/**
+ * @summary Get all applications for a brand's campaign
+ */
+export const GetCampaignApplicationsParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetCampaignApplicationsResponseItem = zod
+  .object({
+    id: zod.number(),
+    campaignId: zod.number(),
+    creatorId: zod.number(),
+    status: zod.enum(["applied", "approved", "rejected"]),
+    rejectionReason: zod.string().nullish(),
+    createdAt: zod.coerce.date(),
+  })
+  .and(
+    zod.object({
+      creatorName: zod.string(),
+      creatorNiche: zod.string().nullish(),
+      creatorPlatform: zod.string().nullish(),
+      verifiedAccounts: zod.number(),
+    }),
+  );
+export const GetCampaignApplicationsResponse = zod.array(
+  GetCampaignApplicationsResponseItem,
+);
+
+/**
+ * @summary Approve a creator application
+ */
+export const ApproveApplicationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const ApproveApplicationResponse = zod.object({
+  id: zod.number(),
+  campaignId: zod.number(),
+  creatorId: zod.number(),
+  status: zod.enum(["applied", "approved", "rejected"]),
+  rejectionReason: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Reject a creator application with reason
+ */
+export const RejectApplicationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const RejectApplicationBody = zod.object({
+  reason: zod.string(),
+});
+
+export const RejectApplicationResponse = zod.object({
+  id: zod.number(),
+  campaignId: zod.number(),
+  creatorId: zod.number(),
+  status: zod.enum(["applied", "approved", "rejected"]),
+  rejectionReason: zod.string().nullish(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Get all applications for the logged-in creator
+ */
+export const GetCreatorApplicationsResponseItem = zod
+  .object({
+    id: zod.number(),
+    campaignId: zod.number(),
+    creatorId: zod.number(),
+    status: zod.enum(["applied", "approved", "rejected"]),
+    rejectionReason: zod.string().nullish(),
+    createdAt: zod.coerce.date(),
+  })
+  .and(
+    zod.object({
+      campaign: zod.object({
+        id: zod.number(),
+        brandId: zod.number(),
+        brandName: zod.string(),
+        title: zod.string(),
+        description: zod.string(),
+        platform: zod.enum(["youtube", "instagram", "both"]),
+        niche: zod.string(),
+        budget: zod.number(),
+        payoutPer1000Views: zod.number(),
+        deadlineDays: zod.number(),
+        status: zod.enum(["active", "paused", "completed"]),
+        createdAt: zod.coerce.date(),
+      }),
+    }),
+  );
+export const GetCreatorApplicationsResponse = zod.array(
+  GetCreatorApplicationsResponseItem,
+);
+
+/**
  * @summary Complete creator onboarding
  */
 export const CompleteCreatorOnboardingBody = zod.object({

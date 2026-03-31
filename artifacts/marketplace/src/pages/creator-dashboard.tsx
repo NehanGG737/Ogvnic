@@ -228,6 +228,14 @@ export default function CreatorDashboard() {
                   <Link2 className="mr-2 h-4 w-4 text-purple-500" />
                   Social Accounts
                 </Button>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start h-12"
+                  onClick={() => navigate("/creator/applications")}
+                >
+                  <TrendingUp className="mr-2 h-4 w-4 text-primary" />
+                  My Applications
+                </Button>
               </CardContent>
             </Card>
           </div>

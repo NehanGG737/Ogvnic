@@ -1,0 +1,280 @@
+Build a complete campaign system with brand creation, creator discovery, and application flow.
+
+---
+
+🎯 GOAL
+
+Create a working marketplace where:
+
+- Brands create campaigns
+- Creators discover and apply
+- Brands accept or reject creators
+- Approved campaigns appear in creator dashboard
+
+---
+
+📊 1. DATABASE STRUCTURE
+
+Create tables:
+
+---
+
+campaigns:
+
+- id
+- brand_id (user_id)
+- title
+- description
+- platform (youtube / instagram / both)
+- niche
+- budget (₹)
+- payout_per_1000_views (₹)
+- deadline_days (3 / 5 / 7)
+- status (active / paused / completed)
+- created_at
+
+---
+
+applications:
+
+- id
+- campaign_id
+- creator_id (user_id)
+- status (applied / approved / rejected)
+- rejection_reason (optional)
+- created_at
+
+---
+
+---
+
+🏢 2. BRAND SIDE — CREATE CAMPAIGN
+
+Create page:
+
+👉 /brand/create-campaign
+
+---
+
+FORM FIELDS:
+
+- Campaign Title
+- Description
+- Platform:
+  - YouTube Shorts
+  - Instagram Reels
+  - Both
+
+- Niche
+- Budget (₹)
+
+---
+
+💰 PAYOUT MODEL:
+
+Ask:
+
+“How much will you pay per 1000 views?”
+
+Validation:
+
+- Minimum ₹30 per 1K views
+- Maximum no limit
+
+---
+
+⏳ DEADLINE:
+
+Options:
+
+- 3 days
+- 5 days
+- 7 days
+
+---
+
+After submit:
+
+→ Save campaign  
+→ status = active  
+
+---
+
+---
+
+🔍 3. DISCOVER PAGE (CREATOR SIDE)
+
+Create page:
+
+👉 /discover
+
+---
+
+SHOW:
+
+- All active campaigns
+
+---
+
+📦 CAMPAIGN CARD:
+
+- Title
+- Brand name
+- Budget
+- ₹ per 1K views
+- Platform
+- Apply button
+
+---
+
+⚡ PERFORMANCE:
+
+- Load only 6–8 campaigns initially
+- Lazy load more
+
+---
+
+---
+
+🙋 4. CREATOR APPLY SYSTEM
+
+When creator clicks “Apply”:
+
+- Create entry in applications table
+- status = applied
+
+---
+
+🚫 RULE:
+
+- Cannot apply twice
+
+---
+
+---
+
+🏢 5. BRAND — VIEW APPLICATIONS
+
+In:
+
+👉 /brand/my-campaigns
+
+Click campaign → show applicants
+
+---
+
+SHOW:
+
+For each creator:
+
+- Name
+- Profile
+- Verified accounts
+- Apply date
+
+---
+
+---
+
+✅ 6. APPROVE / REJECT SYSTEM
+
+Brand can:
+
+👉 Approve  
+👉 Reject  
+
+---
+
+IF APPROVED:
+
+- status = approved
+
+---
+
+IF REJECTED:
+
+- Must select reason:
+
+Options:
+
+- Low engagement
+- Not relevant
+- Poor content
+- Other (text input)
+
+---
+
+Save rejection_reason
+
+---
+
+---
+
+🔔 7. NOTIFICATIONS
+
+Creator gets:
+
+- “Application accepted 🎉”
+- “Application rejected: [reason]”
+
+---
+
+---
+
+📊 8. CREATOR DASHBOARD FIX (IMPORTANT)
+
+Show:
+
+---
+
+1. Pending Applications  
+2. Approved Campaigns  
+3. Rejected  
+
+---
+
+🔥 CRITICAL FIX:
+
+Fetch:
+
+WHERE creator_id = current_user  
+AND status IN (applied, approved, rejected)
+
+---
+
+---
+
+🎯 9. APPROVED CAMPAIGN VIEW
+
+If status = approved:
+
+Show:
+
+👉 “Submit Content” button (next step)
+
+---
+
+---
+
+⚡ 10. PERFORMANCE RULES
+
+- Do NOT load everything at once
+- No infinite loaders
+- Show fallback if empty
+
+---
+
+---
+
+🎯 FINAL GOAL
+
+After this step:
+
+- Brands can create campaigns
+- Creators can apply
+- Brands can approve/reject
+- Approved campaigns show correctly
+
+This should feel like:
+
+👉 A real creator marketplace (like Fiverr/Upwork for content)

@@ -19,6 +19,8 @@ tags:
     description: Social account management
   - name: admin
     description: Admin operations
+  - name: campaigns
+    description: Campaign management
 
 paths:
   /healthz:
@@ -300,6 +302,189 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+
+  /campaigns:
+    get:
+      operationId: listCampaigns
+      tags: [campaigns]
+      summary: List active campaigns for discover page
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 8
+      responses:
+        "200":
+          description: Paginated list of campaigns
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CampaignListResponse"
+
+  /campaigns/{id}/apply:
+    post:
+      operationId: applyToCampaign
+      tags: [campaigns]
+      summary: Creator applies to a campaign
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "201":
+          description: Application created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+        "409":
+          description: Already applied
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /brand/campaigns:
+    get:
+      operationId: getBrandCampaigns
+      tags: [campaigns]
+      summary: Get all campaigns for the logged-in brand
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Brand's campaigns
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CampaignWithCount"
+    post:
+      operationId: createCampaign
+      tags: [campaigns]
+      summary: Create a new campaign
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCampaignRequest"
+      responses:
+        "201":
+          description: Campaign created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CampaignWithCount"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /brand/campaigns/{id}/applications:
+    get:
+      operationId: getCampaignApplications
+      tags: [campaigns]
+      summary: Get all applications for a brand's campaign
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of applications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ApplicationWithCreator"
+
+  /brand/applications/{id}/approve:
+    post:
+      operationId: approveApplication
+      tags: [campaigns]
+      summary: Approve a creator application
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Application approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+
+  /brand/applications/{id}/reject:
+    post:
+      operationId: rejectApplication
+      tags: [campaigns]
+      summary: Reject a creator application with reason
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RejectApplicationRequest"
+      responses:
+        "200":
+          description: Application rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+
+  /creator/applications:
+    get:
+      operationId: getCreatorApplications
+      tags: [campaigns]
+      summary: Get all applications for the logged-in creator
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Creator's applications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ApplicationWithCampaign"
 
   /creator/onboarding:
     post:
@@ -590,6 +775,179 @@ components:
       required:
         - platform
         - profileLink
+
+    Campaign:
+      type: object
+      properties:
+        id:
+          type: integer
+        brandId:
+          type: integer
+        brandName:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        platform:
+          type: string
+          enum: [youtube, instagram, both]
+        niche:
+          type: string
+        budget:
+          type: number
+        payoutPer1000Views:
+          type: number
+        deadlineDays:
+          type: integer
+        status:
+          type: string
+          enum: [active, paused, completed]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - brandId
+        - brandName
+        - title
+        - description
+        - platform
+        - niche
+        - budget
+        - payoutPer1000Views
+        - deadlineDays
+        - status
+        - createdAt
+
+    CampaignWithCount:
+      allOf:
+        - $ref: "#/components/schemas/Campaign"
+        - type: object
+          properties:
+            applicationCount:
+              type: integer
+          required:
+            - applicationCount
+
+    CampaignListResponse:
+      type: object
+      properties:
+        campaigns:
+          type: array
+          items:
+            $ref: "#/components/schemas/CampaignWithApplied"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - campaigns
+        - total
+        - page
+        - limit
+
+    CampaignWithApplied:
+      allOf:
+        - $ref: "#/components/schemas/Campaign"
+        - type: object
+          properties:
+            hasApplied:
+              type: boolean
+          required:
+            - hasApplied
+
+    Application:
+      type: object
+      properties:
+        id:
+          type: integer
+        campaignId:
+          type: integer
+        creatorId:
+          type: integer
+        status:
+          type: string
+          enum: [applied, approved, rejected]
+        rejectionReason:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - campaignId
+        - creatorId
+        - status
+        - createdAt
+
+    ApplicationWithCreator:
+      allOf:
+        - $ref: "#/components/schemas/Application"
+        - type: object
+          properties:
+            creatorName:
+              type: string
+            creatorNiche:
+              type: string
+              nullable: true
+            creatorPlatform:
+              type: string
+              nullable: true
+            verifiedAccounts:
+              type: integer
+          required:
+            - creatorName
+            - verifiedAccounts
+
+    ApplicationWithCampaign:
+      allOf:
+        - $ref: "#/components/schemas/Application"
+        - type: object
+          properties:
+            campaign:
+              $ref: "#/components/schemas/Campaign"
+          required:
+            - campaign
+
+    CreateCampaignRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        platform:
+          type: string
+          enum: [youtube, instagram, both]
+        niche:
+          type: string
+        budget:
+          type: number
+        payoutPer1000Views:
+          type: number
+        deadlineDays:
+          type: integer
+          enum: [3, 5, 7]
+      required:
+        - title
+        - description
+        - platform
+        - niche
+        - budget
+        - payoutPer1000Views
+        - deadlineDays
+
+    RejectApplicationRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+      required:
+        - reason
 
     AdminVerificationItem:
       type: object

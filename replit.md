@@ -69,6 +69,10 @@ artifacts-monorepo/
 - `/analytics` — Analytics report (placeholder)
 - `/accounts` — Social account connection + verification (Instagram / YouTube, max 5 each)
 - `/admin/verifications` — Admin panel to manually verify creator social accounts
+- `/brand/create-campaign` — Brand campaign creation form (platform, niche, budget, ₹/1K views min ₹30, deadline)
+- `/brand/my-campaigns` — Brand's campaign list with per-campaign applicant panel (approve/reject with reasons)
+- `/discover` — Live campaign grid for creators with apply/already-applied state, paginated lazy load
+- `/creator/applications` — Creator's full applications list grouped by status (Approved/Pending/Rejected)
 
 ## TypeScript & Composite Projects
 

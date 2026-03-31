@@ -152,6 +152,115 @@ export interface AddSocialAccountRequest {
   profileLink: string;
 }
 
+export type CampaignPlatform =
+  (typeof CampaignPlatform)[keyof typeof CampaignPlatform];
+
+export const CampaignPlatform = {
+  youtube: "youtube",
+  instagram: "instagram",
+  both: "both",
+} as const;
+
+export type CampaignStatus =
+  (typeof CampaignStatus)[keyof typeof CampaignStatus];
+
+export const CampaignStatus = {
+  active: "active",
+  paused: "paused",
+  completed: "completed",
+} as const;
+
+export interface Campaign {
+  id: number;
+  brandId: number;
+  brandName: string;
+  title: string;
+  description: string;
+  platform: CampaignPlatform;
+  niche: string;
+  budget: number;
+  payoutPer1000Views: number;
+  deadlineDays: number;
+  status: CampaignStatus;
+  createdAt: string;
+}
+
+export type CampaignWithCount = Campaign & {
+  applicationCount: number;
+};
+
+export type CampaignWithApplied = Campaign & {
+  hasApplied: boolean;
+};
+
+export interface CampaignListResponse {
+  campaigns: CampaignWithApplied[];
+  total: number;
+  page: number;
+  limit: number;
+}
+
+export type ApplicationStatus =
+  (typeof ApplicationStatus)[keyof typeof ApplicationStatus];
+
+export const ApplicationStatus = {
+  applied: "applied",
+  approved: "approved",
+  rejected: "rejected",
+} as const;
+
+export interface Application {
+  id: number;
+  campaignId: number;
+  creatorId: number;
+  status: ApplicationStatus;
+  rejectionReason?: string | null;
+  createdAt: string;
+}
+
+export type ApplicationWithCreator = Application & {
+  creatorName: string;
+  creatorNiche?: string | null;
+  creatorPlatform?: string | null;
+  verifiedAccounts: number;
+};
+
+export type ApplicationWithCampaign = Application & {
+  campaign: Campaign;
+};
+
+export type CreateCampaignRequestPlatform =
+  (typeof CreateCampaignRequestPlatform)[keyof typeof CreateCampaignRequestPlatform];
+
+export const CreateCampaignRequestPlatform = {
+  youtube: "youtube",
+  instagram: "instagram",
+  both: "both",
+} as const;
+
+export type CreateCampaignRequestDeadlineDays =
+  (typeof CreateCampaignRequestDeadlineDays)[keyof typeof CreateCampaignRequestDeadlineDays];
+
+export const CreateCampaignRequestDeadlineDays = {
+  NUMBER_3: 3,
+  NUMBER_5: 5,
+  NUMBER_7: 7,
+} as const;
+
+export interface CreateCampaignRequest {
+  title: string;
+  description: string;
+  platform: CreateCampaignRequestPlatform;
+  niche: string;
+  budget: number;
+  payoutPer1000Views: number;
+  deadlineDays: CreateCampaignRequestDeadlineDays;
+}
+
+export interface RejectApplicationRequest {
+  reason: string;
+}
+
 export interface AdminVerificationItem {
   id: number;
   userId: number;
@@ -163,3 +272,8 @@ export interface AdminVerificationItem {
   verified: boolean;
   createdAt: string;
 }
+
+export type ListCampaignsParams = {
+  page?: number;
+  limit?: number;
+};

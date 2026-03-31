@@ -19,14 +19,22 @@ import type {
 import type {
   AddSocialAccountRequest,
   AdminVerificationItem,
+  Application,
+  ApplicationWithCampaign,
+  ApplicationWithCreator,
   AuthResponse,
   BrandDashboard,
+  CampaignListResponse,
+  CampaignWithCount,
+  CreateCampaignRequest,
   CreatorDashboard,
   CreatorProfile,
   ErrorResponse,
   HealthStatus,
+  ListCampaignsParams,
   LoginRequest,
   OnboardingRequest,
+  RejectApplicationRequest,
   SignupRequest,
   SocialAccount,
   UserProfile,
@@ -979,6 +987,687 @@ export const useAdminVerifyAccount = <
 > => {
   return useMutation(getAdminVerifyAccountMutationOptions(options));
 };
+
+/**
+ * @summary List active campaigns for discover page
+ */
+export const getListCampaignsUrl = (params?: ListCampaignsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/campaigns?${stringifiedParams}`
+    : `/api/campaigns`;
+};
+
+export const listCampaigns = async (
+  params?: ListCampaignsParams,
+  options?: RequestInit,
+): Promise<CampaignListResponse> => {
+  return customFetch<CampaignListResponse>(getListCampaignsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListCampaignsQueryKey = (params?: ListCampaignsParams) => {
+  return [`/api/campaigns`, ...(params ? [params] : [])] as const;
+};
+
+export const getListCampaignsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCampaigns>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListCampaignsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listCampaigns>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListCampaignsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listCampaigns>>> = ({
+    signal,
+  }) => listCampaigns(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCampaigns>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListCampaignsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCampaigns>>
+>;
+export type ListCampaignsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List active campaigns for discover page
+ */
+
+export function useListCampaigns<
+  TData = Awaited<ReturnType<typeof listCampaigns>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListCampaignsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listCampaigns>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListCampaignsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Creator applies to a campaign
+ */
+export const getApplyToCampaignUrl = (id: number) => {
+  return `/api/campaigns/${id}/apply`;
+};
+
+export const applyToCampaign = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Application> => {
+  return customFetch<Application>(getApplyToCampaignUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getApplyToCampaignMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof applyToCampaign>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof applyToCampaign>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["applyToCampaign"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof applyToCampaign>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return applyToCampaign(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ApplyToCampaignMutationResult = NonNullable<
+  Awaited<ReturnType<typeof applyToCampaign>>
+>;
+
+export type ApplyToCampaignMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Creator applies to a campaign
+ */
+export const useApplyToCampaign = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof applyToCampaign>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof applyToCampaign>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getApplyToCampaignMutationOptions(options));
+};
+
+/**
+ * @summary Get all campaigns for the logged-in brand
+ */
+export const getGetBrandCampaignsUrl = () => {
+  return `/api/brand/campaigns`;
+};
+
+export const getBrandCampaigns = async (
+  options?: RequestInit,
+): Promise<CampaignWithCount[]> => {
+  return customFetch<CampaignWithCount[]>(getGetBrandCampaignsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetBrandCampaignsQueryKey = () => {
+  return [`/api/brand/campaigns`] as const;
+};
+
+export const getGetBrandCampaignsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getBrandCampaigns>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getBrandCampaigns>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetBrandCampaignsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getBrandCampaigns>>
+  > = ({ signal }) => getBrandCampaigns({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getBrandCampaigns>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetBrandCampaignsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getBrandCampaigns>>
+>;
+export type GetBrandCampaignsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get all campaigns for the logged-in brand
+ */
+
+export function useGetBrandCampaigns<
+  TData = Awaited<ReturnType<typeof getBrandCampaigns>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getBrandCampaigns>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetBrandCampaignsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a new campaign
+ */
+export const getCreateCampaignUrl = () => {
+  return `/api/brand/campaigns`;
+};
+
+export const createCampaign = async (
+  createCampaignRequest: CreateCampaignRequest,
+  options?: RequestInit,
+): Promise<CampaignWithCount> => {
+  return customFetch<CampaignWithCount>(getCreateCampaignUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createCampaignRequest),
+  });
+};
+
+export const getCreateCampaignMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCampaign>>,
+    TError,
+    { data: BodyType<CreateCampaignRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createCampaign>>,
+  TError,
+  { data: BodyType<CreateCampaignRequest> },
+  TContext
+> => {
+  const mutationKey = ["createCampaign"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createCampaign>>,
+    { data: BodyType<CreateCampaignRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createCampaign(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateCampaignMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createCampaign>>
+>;
+export type CreateCampaignMutationBody = BodyType<CreateCampaignRequest>;
+export type CreateCampaignMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Create a new campaign
+ */
+export const useCreateCampaign = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createCampaign>>,
+    TError,
+    { data: BodyType<CreateCampaignRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createCampaign>>,
+  TError,
+  { data: BodyType<CreateCampaignRequest> },
+  TContext
+> => {
+  return useMutation(getCreateCampaignMutationOptions(options));
+};
+
+/**
+ * @summary Get all applications for a brand's campaign
+ */
+export const getGetCampaignApplicationsUrl = (id: number) => {
+  return `/api/brand/campaigns/${id}/applications`;
+};
+
+export const getCampaignApplications = async (
+  id: number,
+  options?: RequestInit,
+): Promise<ApplicationWithCreator[]> => {
+  return customFetch<ApplicationWithCreator[]>(
+    getGetCampaignApplicationsUrl(id),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetCampaignApplicationsQueryKey = (id: number) => {
+  return [`/api/brand/campaigns/${id}/applications`] as const;
+};
+
+export const getGetCampaignApplicationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCampaignApplications>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCampaignApplications>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetCampaignApplicationsQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCampaignApplications>>
+  > = ({ signal }) =>
+    getCampaignApplications(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCampaignApplications>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCampaignApplicationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCampaignApplications>>
+>;
+export type GetCampaignApplicationsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get all applications for a brand's campaign
+ */
+
+export function useGetCampaignApplications<
+  TData = Awaited<ReturnType<typeof getCampaignApplications>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getCampaignApplications>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCampaignApplicationsQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Approve a creator application
+ */
+export const getApproveApplicationUrl = (id: number) => {
+  return `/api/brand/applications/${id}/approve`;
+};
+
+export const approveApplication = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Application> => {
+  return customFetch<Application>(getApproveApplicationUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getApproveApplicationMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof approveApplication>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof approveApplication>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["approveApplication"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof approveApplication>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return approveApplication(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ApproveApplicationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof approveApplication>>
+>;
+
+export type ApproveApplicationMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Approve a creator application
+ */
+export const useApproveApplication = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof approveApplication>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof approveApplication>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getApproveApplicationMutationOptions(options));
+};
+
+/**
+ * @summary Reject a creator application with reason
+ */
+export const getRejectApplicationUrl = (id: number) => {
+  return `/api/brand/applications/${id}/reject`;
+};
+
+export const rejectApplication = async (
+  id: number,
+  rejectApplicationRequest: RejectApplicationRequest,
+  options?: RequestInit,
+): Promise<Application> => {
+  return customFetch<Application>(getRejectApplicationUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(rejectApplicationRequest),
+  });
+};
+
+export const getRejectApplicationMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof rejectApplication>>,
+    TError,
+    { id: number; data: BodyType<RejectApplicationRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof rejectApplication>>,
+  TError,
+  { id: number; data: BodyType<RejectApplicationRequest> },
+  TContext
+> => {
+  const mutationKey = ["rejectApplication"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof rejectApplication>>,
+    { id: number; data: BodyType<RejectApplicationRequest> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return rejectApplication(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RejectApplicationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof rejectApplication>>
+>;
+export type RejectApplicationMutationBody = BodyType<RejectApplicationRequest>;
+export type RejectApplicationMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Reject a creator application with reason
+ */
+export const useRejectApplication = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof rejectApplication>>,
+    TError,
+    { id: number; data: BodyType<RejectApplicationRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof rejectApplication>>,
+  TError,
+  { id: number; data: BodyType<RejectApplicationRequest> },
+  TContext
+> => {
+  return useMutation(getRejectApplicationMutationOptions(options));
+};
+
+/**
+ * @summary Get all applications for the logged-in creator
+ */
+export const getGetCreatorApplicationsUrl = () => {
+  return `/api/creator/applications`;
+};
+
+export const getCreatorApplications = async (
+  options?: RequestInit,
+): Promise<ApplicationWithCampaign[]> => {
+  return customFetch<ApplicationWithCampaign[]>(
+    getGetCreatorApplicationsUrl(),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetCreatorApplicationsQueryKey = () => {
+  return [`/api/creator/applications`] as const;
+};
+
+export const getGetCreatorApplicationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCreatorApplications>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCreatorApplications>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetCreatorApplicationsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCreatorApplications>>
+  > = ({ signal }) => getCreatorApplications({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCreatorApplications>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCreatorApplicationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCreatorApplications>>
+>;
+export type GetCreatorApplicationsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get all applications for the logged-in creator
+ */
+
+export function useGetCreatorApplications<
+  TData = Awaited<ReturnType<typeof getCreatorApplications>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCreatorApplications>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCreatorApplicationsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary Complete creator onboarding
