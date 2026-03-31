@@ -26,6 +26,7 @@ import BrandMyCampaigns from "@/pages/brand-my-campaigns";
 import BrandCampaignDetail from "@/pages/brand-campaign-detail";
 import BrandFindCreators from "@/pages/brand-find-creators";
 import BrandOnboarding from "@/pages/brand-onboarding";
+import CreatorCampaignDetail from "@/pages/creator-campaign-detail";
 import CreatorApplications from "@/pages/creator-applications";
 import AdminLogin from "@/pages/admin-login";
 import NotFound from "@/pages/not-found";
@@ -67,6 +68,7 @@ function Router() {
       <Route path="/brand/my-campaigns" component={BrandMyCampaigns} />
       <Route path="/brand/campaigns/:id" component={BrandCampaignDetail} />
       <Route path="/brand/find-creators" component={BrandFindCreators} />
+      <Route path="/campaign/:id" component={CreatorCampaignDetail} />
       <Route path="/creator/applications" component={CreatorApplications} />
       <Route component={NotFound} />
     </Switch>

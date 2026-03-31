@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import {
   useListCampaigns,
   useApplyToCampaign,
@@ -17,6 +18,9 @@ import {
   CheckCircle2,
   Megaphone,
   ChevronDown,
+  Clock3,
+  XCircle,
+  ChevronRight,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -46,64 +50,120 @@ type Campaign = {
   payoutPer1000Views: number;
   deadlineDays: number;
   hasApplied: boolean;
+  applicationStatus: string | null;
 };
 
-function CampaignCard({ campaign, onApply, applying }: { campaign: Campaign; onApply: (id: number) => void; applying: boolean }) {
+function ApplyButton({ campaign, onApply, applying, onView }: {
+  campaign: Campaign;
+  onApply: (id: number) => void;
+  applying: boolean;
+  onView: (id: number) => void;
+}) {
+  const status = campaign.applicationStatus;
+
+  if (status === "approved") {
+    return (
+      <Button
+        className="w-full gap-2 bg-green-600 hover:bg-green-700 text-white font-bold"
+        onClick={(e) => { e.stopPropagation(); onView(campaign.id); }}
+      >
+        <CheckCircle2 className="h-4 w-4" />
+        Approved — Submit Content
+      </Button>
+    );
+  }
+
+  if (status === "applied") {
+    return (
+      <Button
+        disabled
+        variant="outline"
+        className="w-full gap-2 border-yellow-500/30 text-yellow-600 bg-yellow-500/5"
+      >
+        <Clock3 className="h-4 w-4" />
+        Under Review
+      </Button>
+    );
+  }
+
+  if (status === "rejected") {
+    return (
+      <Button
+        disabled
+        variant="outline"
+        className="w-full gap-2 border-red-500/30 text-red-500 bg-red-500/5"
+      >
+        <XCircle className="h-4 w-4" />
+        Not Selected
+      </Button>
+    );
+  }
+
+  return (
+    <Button
+      className="w-full font-bold"
+      onClick={(e) => { e.stopPropagation(); onApply(campaign.id); }}
+      disabled={applying}
+    >
+      {applying ? "Applying..." : "Apply Now"}
+    </Button>
+  );
+}
+
+function CampaignCard({ campaign, onApply, applying, onView }: {
+  campaign: Campaign;
+  onApply: (id: number) => void;
+  applying: boolean;
+  onView: (id: number) => void;
+}) {
   const fmt = (n: number) =>
     new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 
   return (
-    <Card className="border-border/60 hover:shadow-md transition-shadow h-full flex flex-col">
+    <Card
+      className="border-border/60 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 h-full flex flex-col cursor-pointer"
+      onClick={() => onView(campaign.id)}
+    >
       <CardContent className="p-5 flex flex-col flex-1">
-          <div className="flex-1 space-y-3">
-            <div className="space-y-1">
-              <p className="text-xs text-muted-foreground font-medium">{campaign.brandName}</p>
+        <div className="flex-1 space-y-3">
+          <div className="space-y-1">
+            <p className="text-xs text-muted-foreground font-medium">{campaign.brandName}</p>
+            <div className="flex items-start justify-between gap-2">
               <h3 className="font-bold text-base leading-snug">{campaign.title}</h3>
-              <p className="text-sm text-muted-foreground line-clamp-2">{campaign.description}</p>
+              <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
             </div>
-
-            <div className="flex flex-wrap gap-2">
-              <PlatformBadge platform={campaign.platform} />
-              <Badge variant="outline" className="text-xs capitalize">{campaign.niche}</Badge>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 pt-1">
-              <div className="bg-muted/50 rounded-lg p-3">
-                <p className="text-xs text-muted-foreground mb-1">Total Budget</p>
-                <p className="font-bold text-sm flex items-center gap-1">
-                  <IndianRupee className="h-3.5 w-3.5 text-emerald-500" />
-                  {fmt(campaign.budget)}
-                </p>
-              </div>
-              <div className="bg-muted/50 rounded-lg p-3">
-                <p className="text-xs text-muted-foreground mb-1">Per 1K Views</p>
-                <p className="font-bold text-sm">₹{campaign.payoutPer1000Views}</p>
-              </div>
-            </div>
-
-            <p className="text-xs text-muted-foreground flex items-center gap-1">
-              <Clock className="h-3.5 w-3.5" />
-              Content due in {campaign.deadlineDays} days
-            </p>
+            <p className="text-sm text-muted-foreground line-clamp-2">{campaign.description}</p>
           </div>
 
-          <div className="mt-4">
-            {campaign.hasApplied ? (
-              <Button disabled className="w-full gap-2 bg-green-500/10 text-green-600 border border-green-500/20 hover:bg-green-500/10" variant="outline">
-                <CheckCircle2 className="h-4 w-4" />
-                Applied
-              </Button>
-            ) : (
-              <Button
-                className="w-full font-bold"
-                onClick={() => onApply(campaign.id)}
-                disabled={applying}
-              >
-                {applying ? "Applying..." : "Apply Now"}
-              </Button>
-            )}
+          <div className="flex flex-wrap gap-2">
+            <PlatformBadge platform={campaign.platform} />
+            <Badge variant="outline" className="text-xs capitalize">{campaign.niche}</Badge>
           </div>
-        </CardContent>
+
+          <div className="grid grid-cols-2 gap-3 pt-1">
+            <div className="bg-muted/50 rounded-lg p-3">
+              <p className="text-xs text-muted-foreground mb-1">Total Budget</p>
+              <p className="font-bold text-sm flex items-center gap-1">
+                <IndianRupee className="h-3.5 w-3.5 text-emerald-500" />
+                {fmt(campaign.budget)}
+              </p>
+            </div>
+            <div className="bg-muted/50 rounded-lg p-3">
+              <p className="text-xs text-muted-foreground mb-1">Per 1K Views</p>
+              <p className="font-bold text-sm">₹{campaign.payoutPer1000Views}</p>
+            </div>
+          </div>
+
+          <p className="text-xs text-muted-foreground flex items-center gap-1">
+            <Clock className="h-3.5 w-3.5" />
+            Content due in {campaign.deadlineDays} days
+          </p>
+        </div>
+
+        <div className="mt-4">
+          <ApplyButton campaign={campaign} onApply={onApply} applying={applying} onView={onView} />
+        </div>
+      </CardContent>
     </Card>
   );
 }
@@ -111,6 +171,7 @@ function CampaignCard({ campaign, onApply, applying }: { campaign: Campaign; onA
 export default function Discover() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const [, navigate] = useLocation();
   const [page, setPage] = useState(1);
   const [allCampaigns, setAllCampaigns] = useState<Campaign[]>([]);
   const [applyingId, setApplyingId] = useState<number | null>(null);
@@ -138,7 +199,7 @@ export default function Discover() {
       onSuccess: (_, { id }) => {
         setApplyingId(null);
         setAllCampaigns(prev =>
-          prev.map(c => c.id === id ? { ...c, hasApplied: true } : c)
+          prev.map(c => c.id === id ? { ...c, hasApplied: true, applicationStatus: "applied" } : c)
         );
         toast({ title: "Application submitted! 🎉", description: "The brand will review your profile." });
       },
@@ -151,10 +212,7 @@ export default function Discover() {
   });
 
   const hasMore = data ? allCampaigns.length < data.total : false;
-
-  const displayCampaigns = allCampaigns.length > 0
-    ? allCampaigns
-    : (data?.campaigns ?? []);
+  const displayCampaigns = allCampaigns.length > 0 ? allCampaigns : (data?.campaigns ?? []);
 
   return (
     <DashboardLayout>
@@ -193,6 +251,7 @@ export default function Discover() {
                   campaign={campaign}
                   onApply={(id) => applyMutate({ id })}
                   applying={applyingId === campaign.id}
+                  onView={(id) => navigate(`/campaign/${id}`)}
                 />
               ))}
             </div>

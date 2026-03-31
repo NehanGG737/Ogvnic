@@ -1,0 +1,235 @@
+Fix the application state system, campaign detail view, and submission flow for creators.
+
+---
+
+🎯 GOAL
+
+- Apply button updates correctly
+- Creator sees campaign after approval
+- Creator can submit content inside campaign page
+
+---
+
+🔁 1. FIX APPLY BUTTON STATE (CRITICAL)
+
+---
+
+When creator clicks “Apply”:
+
+- Create application record:
+  status = "applied"
+
+---
+
+🚨 FRONTEND FIX:
+
+After applying:
+
+- Immediately update UI
+- Change button:
+
+👉 “Apply Now” → “Under Review”
+
+---
+
+🧠 LOGIC:
+
+On page load:
+
+Check:
+
+IF application exists:
+
+- status = applied → show “Under Review”
+- status = approved → show “Approved”
+- status = rejected → show “Rejected”
+
+---
+
+🚫 IMPORTANT:
+
+Do NOT rely only on click state  
+ALWAYS fetch from database
+
+---
+
+---
+
+📊 2. FIX CREATOR CAMPAIGN VISIBILITY
+
+---
+
+Currently issue:
+
+Approved campaign not showing ❌
+
+---
+
+Fix query:
+
+Fetch campaigns where:
+
+creator_id = current user  
+AND application.status = approved
+
+---
+
+---
+
+📂 3. CAMPAIGN DETAIL PAGE (VERY IMPORTANT)
+
+---
+
+Create page:
+
+👉 /campaign/:id
+
+---
+
+When creator clicks campaign:
+
+Show full details:
+
+---
+
+📄 CAMPAIGN INFO:
+
+- Title
+- Description
+- Platform
+- ₹ per 1000 views
+- Deadline
+
+---
+
+📌 REQUIREMENTS SECTION (NEW):
+
+Add fields in campaign:
+
+- script (text)
+- content_guidelines (text)
+- required_assets (text or links)
+
+---
+
+Display:
+
+- What creator must do
+- What to include in video
+
+---
+
+---
+
+🎥 4. SUBMISSION SECTION (ONLY IF APPROVED)
+
+---
+
+If application.status = approved:
+
+Show:
+
+👉 “Submit Content” section
+
+---
+
+FORM:
+
+- Video URL (required)
+
+---
+
+VALIDATION:
+
+- Must match platform (YouTube / Instagram)
+
+---
+
+---
+
+📥 5. SAVE SUBMISSION
+
+---
+
+Create or update submission:
+
+status = submitted
+
+---
+
+After submit:
+
+- Disable form
+- Show:
+
+👉 “Submitted ✅”
+
+---
+
+---
+
+📊 6. SHOW SUBMISSION STATUS
+
+---
+
+Inside campaign page:
+
+Show:
+
+- Submitted video link
+- Current views
+- Earnings (if available)
+
+---
+
+---
+
+🔔 7. NOTIFICATIONS
+
+---
+
+Trigger:
+
+- Applied → “Application submitted”
+- Approved → “You’ve been accepted 🎉”
+- Submitted → “Content submitted successfully”
+
+---
+
+---
+
+⚡ 8. PERFORMANCE FIX
+
+---
+
+- Do NOT reload full page
+- Update UI instantly
+- Fetch minimal data
+
+---
+
+---
+
+🚫 9. PREVENT DUPLICATES
+
+---
+
+- Cannot apply twice
+- Cannot submit twice
+
+---
+
+---
+
+🎯 FINAL GOAL
+
+After this:
+
+- Apply button updates correctly
+- Creator sees approved campaigns
+- Creator opens campaign → sees full details
+- Creator submits content inside campaign
+
+This should feel like:
+
+👉 A real workflow (Apply → Approved → Submit → Earn)

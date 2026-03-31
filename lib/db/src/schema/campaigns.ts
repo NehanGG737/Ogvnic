@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, numeric, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, numeric, timestamp, boolean } from "drizzle-orm/pg-core";
 import { usersTable } from "./users";
 
 export const campaignsTable = pgTable("campaigns", {
@@ -12,6 +12,9 @@ export const campaignsTable = pgTable("campaigns", {
   payoutPer1000Views: numeric("payout_per_1000_views", { precision: 10, scale: 2 }).notNull(),
   deadlineDays: integer("deadline_days").notNull(),
   status: text("status").notNull().default("pending"),
+  script: text("script"),
+  contentGuidelines: text("content_guidelines"),
+  requiredAssets: text("required_assets"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

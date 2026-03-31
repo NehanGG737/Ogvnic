@@ -7,6 +7,7 @@ import {
   usersTable,
   creatorProfilesTable,
   socialAccountsTable,
+  submissionsTable,
 } from "@workspace/db";
 import { requireAuth } from "../middlewares/auth";
 
@@ -16,7 +17,8 @@ function formatCampaign(
   campaign: typeof campaignsTable.$inferSelect,
   brandName: string,
   applicationCount = 0,
-  hasApplied = false,
+  applicationStatus: string | null = null,
+  applicationId: number | null = null,
 ) {
   return {
     id: campaign.id,
@@ -30,9 +32,14 @@ function formatCampaign(
     payoutPer1000Views: Number(campaign.payoutPer1000Views),
     deadlineDays: campaign.deadlineDays,
     status: campaign.status,
+    script: campaign.script ?? null,
+    contentGuidelines: campaign.contentGuidelines ?? null,
+    requiredAssets: campaign.requiredAssets ?? null,
     createdAt: campaign.createdAt,
     applicationCount,
-    hasApplied,
+    hasApplied: applicationStatus !== null,
+    applicationStatus,
+    applicationId,
   };
 }
 
@@ -60,25 +67,88 @@ router.get("/campaigns", requireAuth, async (req, res): Promise<void> => {
     .limit(limit)
     .offset(offset);
 
-  // Check which campaigns this creator has applied to
+  // Check which campaigns this creator has applied to (with status + id)
   const campaignIds = campaigns.map(r => r.campaign.id);
-  let appliedSet = new Set<number>();
+  const appMap = new Map<number, { status: string; id: number }>();
   if (campaignIds.length > 0) {
     const applied = await db
-      .select({ campaignId: applicationsTable.campaignId })
+      .select({ campaignId: applicationsTable.campaignId, status: applicationsTable.status, id: applicationsTable.id })
       .from(applicationsTable)
       .where(and(
         eq(applicationsTable.creatorId, userId),
         inArray(applicationsTable.campaignId, campaignIds),
       ));
-    appliedSet = new Set(applied.map(a => a.campaignId));
+    for (const a of applied) appMap.set(a.campaignId, { status: a.status, id: a.id });
   }
 
   res.json({
-    campaigns: campaigns.map(r => formatCampaign(r.campaign, r.brandName, 0, appliedSet.has(r.campaign.id))),
+    campaigns: campaigns.map(r => {
+      const app = appMap.get(r.campaign.id);
+      return formatCampaign(r.campaign, r.brandName, 0, app?.status ?? null, app?.id ?? null);
+    }),
     total,
     page,
     limit,
+  });
+});
+
+// GET /api/campaign/:id — single campaign detail for creator
+router.get("/campaign/:id", requireAuth, async (req, res): Promise<void> => {
+  const userId = req.user!.userId;
+  const campaignId = parseInt(req.params.id, 10);
+  if (isNaN(campaignId)) {
+    res.status(400).json({ error: "validation_error", message: "Invalid campaign id" });
+    return;
+  }
+
+  const [row] = await db
+    .select({ campaign: campaignsTable, brandName: usersTable.name })
+    .from(campaignsTable)
+    .innerJoin(usersTable, eq(campaignsTable.brandId, usersTable.id))
+    .where(and(eq(campaignsTable.id, campaignId), eq(campaignsTable.status, "active")));
+
+  if (!row) {
+    res.status(404).json({ error: "not_found", message: "Campaign not found" });
+    return;
+  }
+
+  const [application] = await db
+    .select()
+    .from(applicationsTable)
+    .where(and(eq(applicationsTable.campaignId, campaignId), eq(applicationsTable.creatorId, userId)));
+
+  let submission = null;
+  if (application?.status === "approved") {
+    const [sub] = await db
+      .select()
+      .from(submissionsTable)
+      .where(eq(submissionsTable.applicationId, application.id));
+    if (sub) {
+      const viewsGained = Math.max(0, sub.currentViews - sub.initialViews);
+      const earnings = Math.round((viewsGained / 1000) * Number(row.campaign.payoutPer1000Views) * 100) / 100;
+      submission = {
+        id: sub.id,
+        videoUrl: sub.videoUrl,
+        platform: sub.platform,
+        initialViews: sub.initialViews,
+        currentViews: sub.currentViews,
+        viewsGained,
+        earnings,
+        status: sub.status,
+        submittedAt: sub.submittedAt,
+      };
+    }
+  }
+
+  res.json({
+    ...formatCampaign(row.campaign, row.brandName, 0, application?.status ?? null, application?.id ?? null),
+    application: application ? {
+      id: application.id,
+      status: application.status,
+      rejectionReason: application.rejectionReason ?? null,
+      createdAt: application.createdAt,
+    } : null,
+    submission,
   });
 });
 
@@ -157,7 +227,7 @@ router.get("/brand/campaigns", requireAuth, async (req, res): Promise<void> => {
 // POST /api/brand/campaigns
 router.post("/brand/campaigns", requireAuth, async (req, res): Promise<void> => {
   const userId = req.user!.userId;
-  const { title, description, platform, niche, budget, payoutPer1000Views, deadlineDays } = req.body;
+  const { title, description, platform, niche, budget, payoutPer1000Views, deadlineDays, script, contentGuidelines, requiredAssets } = req.body;
 
   if (!title || !description || !platform || !niche || !budget || !payoutPer1000Views || !deadlineDays) {
     res.status(400).json({ error: "validation_error", message: "All fields are required" });
@@ -194,6 +264,9 @@ router.post("/brand/campaigns", requireAuth, async (req, res): Promise<void> => 
       payoutPer1000Views: String(payoutPer1000Views),
       deadlineDays: Number(deadlineDays),
       status: "active",
+      script: script?.trim() || null,
+      contentGuidelines: contentGuidelines?.trim() || null,
+      requiredAssets: requiredAssets?.trim() || null,
     })
     .returning();
 

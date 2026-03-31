@@ -39,6 +39,9 @@ export default function BrandCreateCampaign() {
   const [budget, setBudget] = useState("");
   const [payout, setPayout] = useState("");
   const [deadline, setDeadline] = useState<number | null>(null);
+  const [script, setScript] = useState("");
+  const [contentGuidelines, setContentGuidelines] = useState("");
+  const [requiredAssets, setRequiredAssets] = useState("");
   const [error, setError] = useState("");
 
   const { mutate, isPending } = useCreateCampaign({
@@ -74,7 +77,10 @@ export default function BrandCreateCampaign() {
         budget: Number(budget),
         payoutPer1000Views: Number(payout),
         deadlineDays: deadline,
-      },
+        script: script.trim() || undefined,
+        contentGuidelines: contentGuidelines.trim() || undefined,
+        requiredAssets: requiredAssets.trim() || undefined,
+      } as Parameters<typeof mutate>[0]["data"],
     });
   }
 
@@ -214,6 +220,50 @@ export default function BrandCreateCampaign() {
                         {d.label}
                       </button>
                     ))}
+                  </div>
+                </div>
+
+                {/* Content Requirements (optional) */}
+                <div className="border-t pt-5 space-y-4">
+                  <div>
+                    <h3 className="text-sm font-bold text-foreground">Content Requirements <span className="text-muted-foreground font-normal">(optional)</span></h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">Help creators understand exactly what you need.</p>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="script">Script / Talking Points</Label>
+                    <Textarea
+                      id="script"
+                      placeholder="e.g. Start with 'This summer, I've been using...' Mention 3 key benefits: fast delivery, quality, and price."
+                      value={script}
+                      onChange={e => setScript(e.target.value)}
+                      disabled={isPending}
+                      rows={3}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="contentGuidelines">Content Guidelines</Label>
+                    <Textarea
+                      id="contentGuidelines"
+                      placeholder="e.g. Video must be at least 30 seconds. Show the product in use. Don't mention competitors. Use trending audio."
+                      value={contentGuidelines}
+                      onChange={e => setContentGuidelines(e.target.value)}
+                      disabled={isPending}
+                      rows={3}
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="requiredAssets">Required Assets / Links</Label>
+                    <Textarea
+                      id="requiredAssets"
+                      placeholder="e.g. Product photos: https://drive.google.com/... | Brand kit: https://figma.com/..."
+                      value={requiredAssets}
+                      onChange={e => setRequiredAssets(e.target.value)}
+                      disabled={isPending}
+                      rows={2}
+                    />
                   </div>
                 </div>
 
