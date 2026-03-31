@@ -6,10 +6,13 @@ import {
   useGetCreatorProfile,
   getGetCreatorProfileQueryKey,
 } from "@workspace/api-client-react";
+import { customFetch } from "@workspace/api-client-react";
+import { useQuery } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/layout";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
@@ -24,11 +27,27 @@ import {
   TrendingUp,
   ArrowUpRight,
   PlusCircle,
-  Activity,
   Search,
   BarChart2,
   Link2,
+  Clock,
+  Layers,
+  Youtube,
+  Instagram,
 } from "lucide-react";
+
+type Campaign = {
+  id: number;
+  title: string;
+  description: string;
+  brandName: string;
+  platform: string;
+  niche: string;
+  budget: number;
+  payoutPer1000Views: number;
+  deadlineDays: number;
+  applicationStatus?: string | null;
+};
 
 export default function CreatorDashboard() {
   const [, navigate] = useLocation();
@@ -46,6 +65,12 @@ export default function CreatorDashboard() {
       queryKey: getGetCreatorDashboardQueryKey(),
       retry: 1,
     },
+  });
+
+  // Fetch available campaigns
+  const { data: campaigns, isLoading: campaignsLoading } = useQuery<Campaign[]>({
+    queryKey: ["campaigns"],
+    queryFn: () => customFetch("/api/campaigns"),
   });
 
   const isLoading = profileLoading || dashLoading;
@@ -93,6 +118,21 @@ export default function CreatorDashboard() {
     },
   ];
 
+  const availableCampaigns = (campaigns || []).slice(0, 6).filter(c => !c.applicationStatus);
+
+  const PlatformBadge = ({ platform }: { platform: string }) => {
+    const config = {
+      youtube: { icon: <Youtube className="h-3.5 w-3.5" />, label: "YouTube Shorts", cls: "bg-red-500/10 text-red-600 border-red-500/20" },
+      instagram: { icon: <Instagram className="h-3.5 w-3.5" />, label: "Instagram Reels", cls: "bg-pink-500/10 text-pink-600 border-pink-500/20" },
+      both: { icon: <Layers className="h-3.5 w-3.5" />, label: "Both Platforms", cls: "bg-primary/10 text-primary border-primary/20" },
+    }[platform] ?? { icon: null, label: platform, cls: "" };
+    return (
+      <Badge variant="outline" className={`gap-1.5 ${config.cls}`}>
+        {config.icon} {config.label}
+      </Badge>
+    );
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-8">
@@ -138,99 +178,133 @@ export default function CreatorDashboard() {
               ))}
         </div>
 
-        {/* Activity + Quick Actions */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Activity Feed */}
-          <div className="lg:col-span-2 space-y-4">
+        {/* Available Campaigns */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold flex items-center gap-2">
-              <Activity className="h-5 w-5 text-primary" /> Recent Activity
+              <Video className="h-5 w-5 text-primary" /> Available Campaigns
             </h2>
-            <Card className="border-border/50 overflow-hidden">
-              {isLoading ? (
-                <div className="p-6 space-y-4">
-                  {[1, 2, 3].map((i) => <Skeleton key={i} className="h-16 w-full" />)}
-                </div>
-              ) : !data?.recentActivity?.length ? (
-                <div className="p-12 text-center text-muted-foreground">
-                  <p className="font-medium">No activity yet</p>
-                  <p className="text-sm mt-1">Connect a video or join a campaign to get started.</p>
-                </div>
-              ) : (
-                <div className="divide-y">
-                  {data.recentActivity.map((activity) => (
-                    <div key={activity.id} className="p-4 hover:bg-muted/50 transition-colors flex items-start gap-4">
-                      <div className={`h-10 w-10 rounded-full flex items-center justify-center shrink-0 ${
-                        activity.type === "payment" ? "bg-emerald-500/10 text-emerald-500" :
-                        activity.type === "campaign" ? "bg-primary/10 text-primary" :
-                        "bg-blue-500/10 text-blue-500"
-                      }`}>
-                        {activity.type === "payment" ? <IndianRupee className="h-5 w-5" /> :
-                         activity.type === "campaign" ? <TrendingUp className="h-5 w-5" /> :
-                         <Video className="h-5 w-5" />}
-                      </div>
-                      <div className="flex-1 space-y-1">
-                        <p className="text-sm font-medium leading-none">{activity.description}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {new Date(activity.timestamp).toLocaleDateString("en-IN", {
-                            day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
-                          })}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </Card>
+            {availableCampaigns.length > 6 && (
+              <Button variant="ghost" size="sm" onClick={() => navigate("/discover")}>
+                View All →
+              </Button>
+            )}
           </div>
 
-          {/* Quick Actions */}
-          <div className="space-y-4">
-            <h2 className="text-xl font-bold">Quick Actions</h2>
-            <Card className="border-border/50">
-              <CardContent className="p-4 grid gap-2">
-                <Button
-                  variant="outline"
-                  className="w-full justify-start h-12"
-                  onClick={() => navigate("/discover")}
-                >
-                  <Search className="mr-2 h-4 w-4 text-primary" />
-                  Browse Campaigns
+          {campaignsLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {Array(6).fill(0).map((_, i) => <Skeleton key={i} className="h-64 rounded-2xl" />)}
+            </div>
+          ) : availableCampaigns.length === 0 ? (
+            <Card className="border-border/50 py-16">
+              <div className="text-center text-muted-foreground">
+                <p className="font-medium text-lg">No campaigns available right now</p>
+                <p className="text-sm mt-1">Check back soon or explore more campaigns →</p>
+                <Button variant="outline" className="mt-4" onClick={() => navigate("/discover")}>
+                  Browse All Campaigns
                 </Button>
-                <Button
-                  variant="outline"
-                  className="w-full justify-start h-12"
-                  onClick={() => navigate("/wallet")}
-                >
-                  <IndianRupee className="mr-2 h-4 w-4 text-emerald-500" />
-                  Withdraw Funds
-                </Button>
-                <Button
-                  variant="outline"
-                  className="w-full justify-start h-12"
-                  onClick={() => navigate("/analytics")}
-                >
-                  <BarChart2 className="mr-2 h-4 w-4 text-blue-500" />
-                  Analytics Report
-                </Button>
-                <Button
-                  variant="outline"
-                  className="w-full justify-start h-12"
-                  onClick={() => navigate("/accounts")}
-                >
-                  <Link2 className="mr-2 h-4 w-4 text-purple-500" />
-                  Social Accounts
-                </Button>
-                <Button
-                  variant="outline"
-                  className="w-full justify-start h-12"
-                  onClick={() => navigate("/creator/applications")}
-                >
-                  <TrendingUp className="mr-2 h-4 w-4 text-primary" />
-                  My Applications
-                </Button>
-              </CardContent>
+              </div>
             </Card>
-          </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {availableCampaigns.map((campaign) => (
+                <Card
+                  key={campaign.id}
+                  className="border-border/50 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 flex flex-col"
+                >
+                  <CardHeader className="pb-3">
+                    <div className="space-y-2">
+                      <p className="text-xs text-muted-foreground font-medium">{campaign.brandName}</p>
+                      <CardTitle className="text-base line-clamp-2">{campaign.title}</CardTitle>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="flex-1 space-y-4">
+                    {/* Platform & Niche */}
+                    <div className="flex flex-wrap gap-2">
+                      <PlatformBadge platform={campaign.platform} />
+                      <Badge variant="outline" className="capitalize text-xs">{campaign.niche}</Badge>
+                    </div>
+
+                    {/* Payout + Budget */}
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="bg-primary/5 rounded-lg p-2">
+                        <p className="text-xs text-muted-foreground">₹ per 1K</p>
+                        <p className="font-bold text-sm">₹{campaign.payoutPer1000Views}</p>
+                      </div>
+                      <div className="bg-muted/50 rounded-lg p-2">
+                        <p className="text-xs text-muted-foreground">Budget</p>
+                        <p className="font-bold text-sm">{formatCurrency(campaign.budget)}</p>
+                      </div>
+                    </div>
+
+                    {/* Deadline */}
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                      <Clock className="h-3.5 w-3.5" />
+                      {campaign.deadlineDays}-day deadline
+                    </div>
+
+                    {/* Apply Button */}
+                    <Button
+                      className="w-full mt-auto"
+                      size="sm"
+                      onClick={() => navigate(`/campaign/${campaign.id}`)}
+                    >
+                      View Campaign →
+                    </Button>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Quick Actions */}
+        <div className="space-y-4">
+          <h2 className="text-xl font-bold">Quick Actions</h2>
+          <Card className="border-border/50">
+            <CardContent className="p-4 grid gap-2">
+              <Button
+                variant="outline"
+                className="w-full justify-start h-12"
+                onClick={() => navigate("/creator/applications")}
+              >
+                <TrendingUp className="mr-2 h-4 w-4 text-primary" />
+                My Campaigns
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full justify-start h-12"
+                onClick={() => navigate("/wallet")}
+              >
+                <IndianRupee className="mr-2 h-4 w-4 text-emerald-500" />
+                Withdraw Funds
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full justify-start h-12"
+                onClick={() => navigate("/analytics")}
+              >
+                <BarChart2 className="mr-2 h-4 w-4 text-blue-500" />
+                Analytics Report
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full justify-start h-12"
+                onClick={() => navigate("/accounts")}
+              >
+                <Link2 className="mr-2 h-4 w-4 text-purple-500" />
+                Social Accounts
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full justify-start h-12"
+                onClick={() => navigate("/discover")}
+              >
+                <Search className="mr-2 h-4 w-4 text-primary" />
+                Browse All Campaigns
+              </Button>
+            </CardContent>
+          </Card>
         </div>
 
       </div>

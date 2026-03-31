@@ -1,0 +1,172 @@
+Redesign the Creator Dashboard to make it more useful, modern, and action-driven.
+
+---
+
+🎯 GOAL
+
+- Remove unnecessary empty sections
+- Show real, useful data (campaigns)
+- Improve clarity and UX
+
+---
+
+🗑️ 1. REMOVE SECTION
+
+---
+
+❌ Completely REMOVE:
+
+- "Recent Activity" section
+
+(Delete UI + backend dependency if any)
+
+---
+
+---
+
+🆕 2. ADD NEW SECTION: AVAILABLE CAMPAIGNS
+
+---
+
+Replace "Recent Activity" with:
+
+### Section Title:
+"Available Campaigns"
+
+---
+
+📦 DISPLAY FORMAT:
+
+- Show campaign cards (grid layout)
+- Each card should include:
+
+  - Campaign title
+  - Brand name
+  - Platform (Instagram / YouTube / Both)
+  - Payout per 1000 views (₹)
+  - Total budget
+  - Deadline
+  - Apply button
+
+---
+
+🎨 UI STYLE:
+
+- Card-based layout (like modern marketplaces)
+- 2–3 columns (responsive)
+- Hover effect (slight lift + glow)
+
+---
+
+⚡ PERFORMANCE:
+
+- Fetch only 6–8 campaigns initially
+- Add "View All" button → redirect to Discover page
+
+---
+
+---
+
+🔄 3. UPDATE QUICK ACTIONS SECTION
+
+---
+
+❌ REMOVE:
+
+- "Browse Campaigns"
+
+---
+
+✅ ADD:
+
+- "My Campaigns"
+
+---
+
+📦 FUNCTIONALITY:
+
+When user clicks "My Campaigns":
+
+→ Navigate to page showing:
+
+- Applied campaigns
+- Accepted campaigns
+- Rejected campaigns
+
+---
+
+📊 EACH CAMPAIGN SHOULD SHOW:
+
+- Status (Applied / Accepted / Rejected)
+- Submitted video (if any)
+- Views generated
+- Earnings
+
+---
+
+---
+
+📌 4. IMPROVE LAYOUT STRUCTURE
+
+---
+
+NEW STRUCTURE:
+
+1. Overview cards (Top stats) ✅ keep
+
+2. Available Campaigns (NEW main section)
+
+3. Quick Actions (Right side)
+
+---
+
+---
+
+🎯 5. EMPTY STATE IMPROVEMENT
+
+---
+
+If no campaigns available:
+
+Show message:
+
+"No campaigns available right now — check back soon 👀"
+
+---
+
+---
+
+⚡ 6. PERFORMANCE OPTIMIZATION
+
+---
+
+- Lazy load campaign images
+- Avoid unnecessary API calls
+- Cache campaign list for few seconds
+
+---
+
+---
+
+🎯 FINAL RESULT
+
+Dashboard should feel:
+
+- Clean
+- Useful
+- Marketplace-driven
+- Not empty or boring
+
+Users should immediately:
+
+👉 See campaigns  
+👉 Take action  
+👉 Start earning  
+
+---
+
+This is NOT just UI — this improves:
+
+🔥 Engagement  
+🔥 Conversion  
+🔥 Retention  
