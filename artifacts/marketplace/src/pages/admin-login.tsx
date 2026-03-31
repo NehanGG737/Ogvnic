@@ -3,8 +3,7 @@ import { useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { setToken } from "@/lib/auth";
-import { getGetMeQueryKey } from "@workspace/api-client-react";
-import { customFetch } from "@workspace/api-client-react";
+import { getGetMeQueryKey, useLogin } from "@workspace/api-client-react";
 import { Shield, Eye, EyeOff, Lock, Mail, AlertTriangle } from "lucide-react";
 
 export default function AdminLogin() {
@@ -15,59 +14,49 @@ export default function AdminLogin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [attempts, setAttempts] = useState(0);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const { mutate: login, isPending } = useLogin({
+    mutation: {
+      onSuccess: (data) => {
+        if (data.user?.role !== "admin") {
+          setAttempts(a => a + 1);
+          setError("This portal is restricted to system administrators only.");
+          return;
+        }
+        setToken(data.token);
+        queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
+        toast({ title: "Access granted", description: "Welcome to the Admin Control Panel." });
+        setLocation("/admin");
+      },
+      onError: () => {
+        const newAttempts = attempts + 1;
+        setAttempts(newAttempts);
+        setError(
+          newAttempts >= 3
+            ? "Multiple failed attempts detected. Verify your credentials."
+            : "Invalid credentials. Access denied."
+        );
+      },
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) return;
     setError("");
-    setLoading(true);
-
-    try {
-      const res = await customFetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-
-      if (!res.ok) {
-        const newAttempts = attempts + 1;
-        setAttempts(newAttempts);
-        setError(newAttempts >= 3
-          ? "Multiple failed attempts detected. Verify your credentials."
-          : "Invalid credentials. Access denied."
-        );
-        setLoading(false);
-        return;
-      }
-
-      const data = await res.json();
-
-      if (data.user?.role !== "admin") {
-        setAttempts(a => a + 1);
-        setError("This portal is restricted to system administrators only.");
-        setLoading(false);
-        return;
-      }
-
-      setToken(data.token);
-      queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
-      setLocation("/admin");
-    } catch {
-      setError("Connection error. Please try again.");
-      setLoading(false);
-    }
+    login({ data: { email, password } });
   };
 
   return (
     <div className="min-h-screen bg-[#0a0a0f] flex items-center justify-center p-4 relative overflow-hidden">
-      {/* Background grid pattern */}
+      {/* Background grid */}
       <div
         className="absolute inset-0 opacity-[0.03]"
         style={{
-          backgroundImage: "linear-gradient(#6d28d9 1px, transparent 1px), linear-gradient(90deg, #6d28d9 1px, transparent 1px)",
+          backgroundImage:
+            "linear-gradient(#6d28d9 1px, transparent 1px), linear-gradient(90deg, #6d28d9 1px, transparent 1px)",
           backgroundSize: "40px 40px",
         }}
       />
@@ -77,7 +66,7 @@ export default function AdminLogin() {
       <div className="absolute bottom-1/4 right-1/3 w-64 h-64 bg-indigo-900/15 rounded-full blur-3xl pointer-events-none" />
 
       <div className="relative z-10 w-full max-w-md">
-        {/* Header badge */}
+        {/* Badge */}
         <div className="flex justify-center mb-8">
           <div className="flex items-center gap-2 px-4 py-1.5 rounded-full border border-violet-500/30 bg-violet-500/10 text-violet-400 text-xs font-semibold tracking-widest uppercase">
             <span className="h-1.5 w-1.5 rounded-full bg-violet-400 animate-pulse" />
@@ -87,7 +76,7 @@ export default function AdminLogin() {
 
         {/* Card */}
         <div className="bg-[#0f0f18] border border-white/[0.06] rounded-2xl shadow-2xl shadow-black/60 p-8">
-          {/* Shield icon */}
+          {/* Icon */}
           <div className="flex justify-center mb-6">
             <div className="h-16 w-16 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-700 flex items-center justify-center shadow-lg shadow-violet-900/40">
               <Shield className="h-8 w-8 text-white" />
@@ -158,16 +147,16 @@ export default function AdminLogin() {
             {/* Submit */}
             <button
               type="submit"
-              disabled={loading || !email || !password}
-              className="w-full mt-2 py-3 rounded-xl font-semibold text-sm text-white transition-all relative overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={isPending || !email || !password}
+              className="w-full mt-2 py-3 rounded-xl font-semibold text-sm text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               style={{
-                background: loading
+                background: isPending
                   ? "linear-gradient(135deg, #4c1d95, #312e81)"
                   : "linear-gradient(135deg, #7c3aed, #4f46e5)",
-                boxShadow: loading ? "none" : "0 0 24px rgba(124,58,237,0.35)",
+                boxShadow: isPending ? "none" : "0 0 24px rgba(124,58,237,0.35)",
               }}
             >
-              {loading ? (
+              {isPending ? (
                 <span className="flex items-center justify-center gap-2">
                   <span className="h-4 w-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                   Authenticating...
@@ -178,7 +167,7 @@ export default function AdminLogin() {
             </button>
           </form>
 
-          {/* Footer note */}
+          {/* Footer */}
           <div className="mt-6 pt-5 border-t border-white/[0.05] text-center">
             <p className="text-slate-600 text-xs">
               Unauthorized access attempts are monitored and reported.
@@ -186,7 +175,6 @@ export default function AdminLogin() {
           </div>
         </div>
 
-        {/* Bottom label */}
         <p className="text-center text-slate-700 text-xs mt-5 font-mono">
           KRIYA PLATFORM · ADMIN PORTAL · {new Date().getFullYear()}
         </p>
