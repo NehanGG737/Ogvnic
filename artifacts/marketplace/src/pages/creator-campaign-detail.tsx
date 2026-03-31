@@ -29,6 +29,7 @@ import {
   AlertCircle,
   ScrollText,
   Image,
+  RefreshCw,
 } from "lucide-react";
 
 type CampaignDetail = {
@@ -175,6 +176,22 @@ export default function CreatorCampaignDetail() {
     },
   });
 
+  const syncMutation = useMutation({
+    mutationFn: () =>
+      // Pass a 120s signal to override the default 2s customFetch timeout —
+      // Apify actor runs can take up to 90s to return
+      customFetch(`/api/creator/submissions/${data?.submission?.id}/sync-views`, {
+        method: "POST",
+        signal: AbortSignal.timeout(120_000),
+      }),
+    onSuccess: (result: { totalViews: number; earningsDelta: number }) => {
+      queryClient.invalidateQueries({ queryKey: ["creator-campaign", campaignId] });
+      const earned = result.earningsDelta > 0 ? ` +₹${result.earningsDelta} added to wallet!` : "";
+      toast({ title: "Views updated! 📊", description: `${result.totalViews.toLocaleString("en-IN")} total views.${earned}` });
+    },
+    onError: (err: Error) => toast({ title: "Sync failed", description: err.message, variant: "destructive" }),
+  });
+
   const fmtCurrency = (n: number) =>
     new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
   const fmtCompact = (n: number) =>
@@ -315,48 +332,62 @@ export default function CreatorCampaignDetail() {
             {hasSubmitted && data.submission && (
               <Card className="border-green-500/20 bg-green-500/5">
                 <CardHeader className="pb-3">
-                  <CardTitle className="flex items-center gap-2 text-base text-green-700">
-                    <CheckCircle2 className="h-5 w-5" /> Content Submitted ✅
-                  </CardTitle>
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="flex items-center gap-2 text-base text-green-700">
+                      <CheckCircle2 className="h-5 w-5" /> Content Submitted ✅
+                    </CardTitle>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => syncMutation.mutate()}
+                      disabled={syncMutation.isPending}
+                      className="h-8 gap-1.5 text-xs border-green-500/30 hover:bg-green-500/10 hover:text-green-700"
+                    >
+                      <RefreshCw className={`h-3.5 w-3.5 ${syncMutation.isPending ? "animate-spin" : ""}`} />
+                      {syncMutation.isPending ? "Syncing…" : "Refresh Views"}
+                    </Button>
+                  </div>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {/* URLs */}
                   <div className="space-y-2">
-                    {data.submission.instagramUrl && (
-                      <a href={data.submission.instagramUrl} target="_blank" rel="noopener noreferrer"
+                    {(data.submission.instagramUrl || (!data.submission.youtubeUrl && data.submission.videoUrl?.includes("instagram.com"))) && (
+                      <a href={data.submission.instagramUrl ?? data.submission.videoUrl ?? "#"} target="_blank" rel="noopener noreferrer"
                         className="text-sm text-pink-600 flex items-center gap-1.5 hover:underline truncate">
                         <Instagram className="h-4 w-4 shrink-0" />
-                        {data.submission.instagramUrl}
+                        {data.submission.instagramUrl ?? data.submission.videoUrl}
                       </a>
                     )}
-                    {data.submission.youtubeUrl && (
-                      <a href={data.submission.youtubeUrl} target="_blank" rel="noopener noreferrer"
+                    {(data.submission.youtubeUrl || (!data.submission.instagramUrl && data.submission.videoUrl?.includes("youtube"))) && (
+                      <a href={data.submission.youtubeUrl ?? data.submission.videoUrl ?? "#"} target="_blank" rel="noopener noreferrer"
                         className="text-sm text-red-600 flex items-center gap-1.5 hover:underline truncate">
                         <Youtube className="h-4 w-4 shrink-0" />
-                        {data.submission.youtubeUrl}
+                        {data.submission.youtubeUrl ?? data.submission.videoUrl}
                       </a>
                     )}
                   </div>
 
                   {/* Per-platform views */}
-                  <div className="grid grid-cols-2 gap-3">
-                    {data.submission.instagramUrl && (
-                      <div className="bg-background rounded-xl p-3 text-center border border-border/50">
-                        <p className="text-xs text-muted-foreground mb-1 flex items-center justify-center gap-1">
-                          <Instagram className="h-3 w-3 text-pink-500" /> Instagram Views
-                        </p>
-                        <p className="font-bold">{fmtCompact(data.submission.instagramViews)}</p>
-                      </div>
-                    )}
-                    {data.submission.youtubeUrl && (
-                      <div className="bg-background rounded-xl p-3 text-center border border-border/50">
-                        <p className="text-xs text-muted-foreground mb-1 flex items-center justify-center gap-1">
-                          <Youtube className="h-3 w-3 text-red-500" /> YouTube Views
-                        </p>
-                        <p className="font-bold">{fmtCompact(data.submission.youtubeViews)}</p>
-                      </div>
-                    )}
-                  </div>
+                  {(data.submission.instagramUrl || data.submission.youtubeUrl) && (
+                    <div className="grid grid-cols-2 gap-3">
+                      {data.submission.instagramUrl && (
+                        <div className="bg-background rounded-xl p-3 text-center border border-border/50">
+                          <p className="text-xs text-muted-foreground mb-1 flex items-center justify-center gap-1">
+                            <Instagram className="h-3 w-3 text-pink-500" /> Instagram Views
+                          </p>
+                          <p className="font-bold">{fmtCompact(data.submission.instagramViews)}</p>
+                        </div>
+                      )}
+                      {data.submission.youtubeUrl && (
+                        <div className="bg-background rounded-xl p-3 text-center border border-border/50">
+                          <p className="text-xs text-muted-foreground mb-1 flex items-center justify-center gap-1">
+                            <Youtube className="h-3 w-3 text-red-500" /> YouTube Views
+                          </p>
+                          <p className="font-bold">{fmtCompact(data.submission.youtubeViews)}</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
 
                   {/* Total + Earnings */}
                   <div className="grid grid-cols-2 gap-3">

@@ -14,69 +14,50 @@ export async function getInstagramViews(reelUrl: string): Promise<ApifyResult | 
   }
 
   try {
-    // 1. Start the actor run
+    // Use waitForFinish=90 so Apify waits synchronously (no polling needed).
+    // The actor run starts AND completes before this HTTP call returns.
     const runRes = await fetch(
-      `${APIFY_API_BASE}/acts/${INSTAGRAM_ACTOR_ID}/runs?token=${token}`,
+      `${APIFY_API_BASE}/acts/${INSTAGRAM_ACTOR_ID}/runs?token=${token}&waitForFinish=90`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           directUrls: [reelUrl],
           resultsLimit: 1,
+          // Scrape only reels — skip other post types to save time
+          onlyPostsNewerThan: "",
         }),
+        // 100s Node.js-level timeout (actor has 90s to finish above)
+        signal: AbortSignal.timeout(100_000),
       }
     );
 
     if (!runRes.ok) {
       const text = await runRes.text();
-      console.error("[Apify] Failed to start actor run:", runRes.status, text);
+      console.error("[Apify] Actor run failed:", runRes.status, text.slice(0, 200));
       return null;
     }
 
-    const runData = (await runRes.json()) as { data?: { id?: string; defaultDatasetId?: string } };
-    const runId = runData?.data?.id;
+    const runData = (await runRes.json()) as {
+      data?: { id?: string; defaultDatasetId?: string; status?: string };
+    };
+
+    const status = runData?.data?.status;
     const datasetId = runData?.data?.defaultDatasetId;
 
-    if (!runId || !datasetId) {
-      console.error("[Apify] No run ID or dataset ID in response");
+    console.log(`[Apify] Run finished with status=${status} datasetId=${datasetId}`);
+
+    if (status !== "SUCCEEDED" || !datasetId) {
+      console.error("[Apify] Run did not succeed:", status);
       return null;
     }
 
-    // 2. Wait for the run to finish (poll, up to ~30s)
-    const maxAttempts = 10;
-    const pollIntervalMs = 3000;
-    let finished = false;
-
-    for (let i = 0; i < maxAttempts; i++) {
-      await sleep(pollIntervalMs);
-
-      const statusRes = await fetch(
-        `${APIFY_API_BASE}/actor-runs/${runId}?token=${token}`
-      );
-      if (!statusRes.ok) continue;
-
-      const statusData = (await statusRes.json()) as { data?: { status?: string } };
-      const status = statusData?.data?.status;
-
-      if (status === "SUCCEEDED") {
-        finished = true;
-        break;
-      }
-      if (status === "FAILED" || status === "ABORTED" || status === "TIMED-OUT") {
-        console.error("[Apify] Actor run ended with status:", status);
-        return null;
-      }
-    }
-
-    if (!finished) {
-      console.warn("[Apify] Actor run did not finish within timeout");
-      return null;
-    }
-
-    // 3. Fetch dataset results
+    // Fetch the scraped items from the dataset
     const itemsRes = await fetch(
-      `${APIFY_API_BASE}/datasets/${datasetId}/items?token=${token}&limit=1`
+      `${APIFY_API_BASE}/datasets/${datasetId}/items?token=${token}&limit=1`,
+      { signal: AbortSignal.timeout(15_000) }
     );
+
     if (!itemsRes.ok) {
       console.error("[Apify] Failed to fetch dataset items:", itemsRes.status);
       return null;
@@ -88,20 +69,25 @@ export async function getInstagramViews(reelUrl: string): Promise<ApifyResult | 
       return null;
     }
 
-    const item = items[0];
+    const item = items[0] as Record<string, unknown>;
+    console.log("[Apify] Raw item keys:", Object.keys(item).join(", "));
 
     // Instagram scraper returns videoViewCount or playCount for reels
-    const views =
-      Number((item as any).videoViewCount ?? (item as any).playCount ?? 0);
-    const likes = Number((item as any).likesCount ?? (item as any).likes ?? 0);
+    const views = Number(
+      item["videoViewCount"] ?? item["playCount"] ?? item["video_view_count"] ?? 0
+    );
+    const likes = Number(
+      item["likesCount"] ?? item["likes"] ?? item["like_count"] ?? 0
+    );
 
+    console.log(`[Apify] Extracted views=${views} likes=${likes} from ${reelUrl}`);
     return { views, likes };
-  } catch (err) {
-    console.error("[Apify] Unexpected error fetching Instagram views:", err);
+  } catch (err: unknown) {
+    if (err instanceof Error && err.name === "TimeoutError") {
+      console.error("[Apify] Request timed out after 100s for URL:", reelUrl);
+    } else {
+      console.error("[Apify] Unexpected error:", err);
+    }
     return null;
   }
-}
-
-function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
 }

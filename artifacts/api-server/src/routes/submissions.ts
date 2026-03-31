@@ -173,6 +173,50 @@ router.get("/creator/submissions", requireAuth, async (req, res): Promise<void> 
   })));
 });
 
+// POST /api/creator/submissions/:id/sync-views — creator triggers a live view refresh
+router.post("/creator/submissions/:id/sync-views", requireAuth, async (req, res): Promise<void> => {
+  const userId = req.user!.userId;
+  const subId = parseInt(req.params.id, 10);
+  if (isNaN(subId)) {
+    res.status(400).json({ error: "validation_error", message: "Invalid submission id" });
+    return;
+  }
+
+  const [row] = await db
+    .select({ sub: submissionsTable, campaign: campaignsTable })
+    .from(submissionsTable)
+    .innerJoin(campaignsTable, eq(submissionsTable.campaignId, campaignsTable.id))
+    .where(and(eq(submissionsTable.id, subId), eq(submissionsTable.creatorId, userId)));
+
+  if (!row) {
+    res.status(404).json({ error: "not_found", message: "Submission not found" });
+    return;
+  }
+
+  const { sub, campaign } = row;
+
+  // Determine which URL(s) to sync
+  const igUrl = sub.instagramUrl || (sub.videoUrl?.includes("instagram.com/reel/") ? sub.videoUrl : null);
+
+  if (!igUrl) {
+    res.status(400).json({ error: "unsupported_platform", message: "No valid Instagram Reel URL to sync — YouTube tracking is updated by the Kriya team." });
+    return;
+  }
+
+  const apifyResult = await getInstagramViews(igUrl);
+  if (!apifyResult) {
+    res.status(502).json({ error: "apify_error", message: "Could not fetch views right now. Please try again in a few minutes." });
+    return;
+  }
+
+  const newIgViews = apifyResult.views;
+  const newYtViews = sub.youtubeViews;
+  const newTotal = newIgViews + newYtViews;
+
+  const result = await applyViewUpdate(sub, campaign, newIgViews, newYtViews, newTotal);
+  res.json({ ...result, likes: apifyResult.likes, source: "apify" });
+});
+
 // POST /api/admin/submissions/:id/update-views — manual update (admin)
 router.post("/admin/submissions/:id/update-views", requireAuth, async (req, res): Promise<void> => {
   const [user] = await db.select().from(usersTable).where(eq(usersTable.id, req.user!.userId));
