@@ -41,7 +41,7 @@ artifacts-monorepo/
 
 - **Creator**: Earns money by posting short-form content. Redirected to `/dashboard/creator` after login.
 - **Brand**: Launches campaigns and pays creators per 1000 views. Redirected to `/dashboard/brand` after login.
-- **Admin**: (reserved for future use)
+- **Admin**: Full platform admin with campaign/user/withdrawal management. Login at `/admin-secure` with `admin@kriya.com` / `admin123`.
 
 ## Authentication
 
