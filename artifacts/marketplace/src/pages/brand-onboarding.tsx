@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { customFetch } from "@workspace/api-client-react";
+import { customFetch, getGetMeQueryKey } from "@workspace/api-client-react";
 
 const BUSINESS_TYPES = ["Product", "Service", "Agency", "Other"];
 const INDUSTRIES = ["Tech", "Fashion", "Finance", "Education", "Food & Beverage", "Healthcare", "Entertainment", "Other"];
@@ -79,7 +79,11 @@ export default function BrandOnboarding() {
         }),
       });
 
-      await queryClient.invalidateQueries();
+      // Patch the cache immediately so DashboardLayout sees onboarding as complete
+      // before the navigate triggers it to re-check the data.
+      queryClient.setQueryData(getGetMeQueryKey(), (old: Record<string, unknown> | undefined) =>
+        old ? { ...old, brandOnboardingCompleted: true } : old
+      );
       toast({ title: "Profile saved!", description: "Welcome to Kriya. Your profile is under review." });
       navigate("/dashboard/brand");
     } catch (err: unknown) {
