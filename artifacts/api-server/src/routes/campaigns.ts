@@ -124,15 +124,20 @@ router.get("/campaign/:id", requireAuth, async (req, res): Promise<void> => {
       .from(submissionsTable)
       .where(eq(submissionsTable.applicationId, application.id));
     if (sub) {
-      const viewsGained = Math.max(0, sub.currentViews - sub.initialViews);
-      const earnings = Math.round((viewsGained / 1000) * Number(row.campaign.payoutPer1000Views) * 100) / 100;
+      const totalViews = sub.instagramViews + sub.youtubeViews;
+      const earnings = Math.round((totalViews / 1000) * Number(row.campaign.payoutPer1000Views) * 100) / 100;
       submission = {
         id: sub.id,
+        instagramUrl: sub.instagramUrl,
+        youtubeUrl: sub.youtubeUrl,
         videoUrl: sub.videoUrl,
         platform: sub.platform,
+        instagramViews: sub.instagramViews,
+        youtubeViews: sub.youtubeViews,
+        totalViews,
         initialViews: sub.initialViews,
-        currentViews: sub.currentViews,
-        viewsGained,
+        currentViews: totalViews,
+        viewsGained: totalViews,
         earnings,
         status: sub.status,
         submittedAt: sub.submittedAt,

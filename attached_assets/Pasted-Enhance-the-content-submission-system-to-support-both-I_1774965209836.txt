@@ -1,0 +1,225 @@
+Enhance the content submission system to support both Instagram and YouTube submissions with strict URL validation.
+
+---
+
+🎯 GOAL
+
+- Allow creators to submit:
+  - Instagram Reel
+  - YouTube Shorts
+  - OR both
+
+- Ensure ONLY valid URLs are accepted
+
+---
+
+🎥 1. UPDATE SUBMISSION UI
+
+---
+
+Replace single input with:
+
+---
+
+📱 SECTION 1: Instagram Reel
+
+- Input field:
+  “Enter Instagram Reel URL”
+
+---
+
+📺 SECTION 2: YouTube Shorts
+
+- Input field:
+  “Enter YouTube Shorts URL”
+
+---
+
+---
+
+🧠 2. OPTIONAL INPUT LOGIC
+
+---
+
+- User can submit:
+  - Only Instagram
+  - Only YouTube
+  - Both
+
+---
+
+🚫 RULE:
+
+At least ONE must be filled
+
+---
+
+---
+
+🔍 3. STRICT URL VALIDATION (VERY IMPORTANT)
+
+---
+
+📱 Instagram validation:
+
+URL must contain:
+
+- instagram.com/reel/
+
+---
+
+📺 YouTube validation:
+
+URL must contain:
+
+- youtube.com/shorts/
+
+---
+
+---
+
+❌ REJECT:
+
+- youtube.com/watch
+- instagram.com/p/
+- any other links
+
+---
+
+---
+
+⚠️ ERROR MESSAGES:
+
+- “Enter a valid Instagram Reel URL”
+- “Enter a valid YouTube Shorts URL”
+
+---
+
+---
+
+💾 4. DATABASE STRUCTURE UPDATE
+
+---
+
+Update submissions table:
+
+- instagram_url (optional)
+- youtube_url (optional)
+- platform (instagram / youtube / both)
+
+---
+
+---
+
+🧠 5. BACKEND VALIDATION
+
+---
+
+Before saving:
+
+IF instagram_url exists:
+
+- Must match instagram.com/reel/
+
+IF youtube_url exists:
+
+- Must match youtube.com/shorts/
+
+---
+
+IF both empty:
+
+→ reject submission
+
+---
+
+---
+
+📊 6. TRACKING SYSTEM UPDATE
+
+---
+
+If Instagram URL exists:
+
+→ track using Apify
+
+---
+
+If YouTube URL exists:
+
+→ track using YouTube API (or scraper)
+
+---
+
+If both:
+
+→ track both separately
+
+---
+
+---
+
+💰 7. EARNINGS CALCULATION
+
+---
+
+If both submitted:
+
+total_views = instagram_views + youtube_views
+
+earnings = (total_views / 1000) × payout_rate
+
+---
+
+---
+
+📈 8. UI DISPLAY
+
+---
+
+Show:
+
+- Instagram views
+- YouTube views
+- Total views
+- Earnings
+
+---
+
+---
+
+🚫 9. PREVENT DUPLICATES
+
+---
+
+- Cannot submit twice
+- Cannot edit after submission
+
+---
+
+---
+
+⚡ 10. PERFORMANCE RULES
+
+---
+
+- Do NOT block submission on API call
+- Save first → fetch views later
+- No loading delay
+
+---
+
+---
+
+🎯 FINAL GOAL
+
+Build a flexible and strict submission system where:
+
+- Creators can submit one or both platforms
+- Only valid links are accepted
+- Tracking works correctly
+- Earnings are calculated accurately
+
+This should feel like:
+
+👉 A professional content submission system (clean + strict + flexible)

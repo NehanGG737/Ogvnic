@@ -8,11 +8,19 @@ export const submissionsTable = pgTable("submissions", {
   campaignId: integer("campaign_id").notNull().references(() => campaignsTable.id, { onDelete: "cascade" }),
   creatorId: integer("creator_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
   applicationId: integer("application_id").notNull().unique().references(() => applicationsTable.id, { onDelete: "cascade" }),
-  videoUrl: text("video_url").notNull(),
+  // Legacy single-URL field kept nullable for backward compat
+  videoUrl: text("video_url"),
   platform: text("platform").notNull(),
-  submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
+  // Per-platform URLs
+  instagramUrl: text("instagram_url"),
+  youtubeUrl: text("youtube_url"),
+  // Per-platform current view counts (initial baseline is always 0 at submission)
+  instagramViews: integer("instagram_views").notNull().default(0),
+  youtubeViews: integer("youtube_views").notNull().default(0),
+  // Kept for backward compat; equals instagramViews + youtubeViews
   initialViews: integer("initial_views").notNull().default(0),
   currentViews: integer("current_views").notNull().default(0),
+  submittedAt: timestamp("submitted_at", { withTimezone: true }).notNull().defaultNow(),
   status: text("status").notNull().default("submitted"),
 });
 

@@ -156,19 +156,26 @@ router.get("/brand/campaigns/:id", requireAuth, async (req, res): Promise<void> 
       pastCampaigns: pastCampaignCounts[app.creatorId] ?? 0,
       trustScore: Math.min(100, ((verifiedCounts[app.creatorId] ?? 0) * 30) + ((pastCampaignCounts[app.creatorId] ?? 0) * 15)),
     })),
-    submissions: submissions.map(({ sub, creatorName }) => ({
-      id: sub.id,
-      creatorId: sub.creatorId,
-      creatorName,
-      videoUrl: sub.videoUrl,
-      platform: sub.platform,
-      initialViews: sub.initialViews,
-      currentViews: sub.currentViews,
-      viewsGained: sub.currentViews - sub.initialViews,
-      earningsGenerated: Math.floor(((sub.currentViews - sub.initialViews) / 1000) * Number(campaign.payoutPer1000Views)),
-      status: sub.status,
-      submittedAt: sub.submittedAt,
-    })),
+    submissions: submissions.map(({ sub, creatorName }) => {
+      const totalViews = sub.instagramViews + sub.youtubeViews;
+      return {
+        id: sub.id,
+        creatorId: sub.creatorId,
+        creatorName,
+        instagramUrl: sub.instagramUrl,
+        youtubeUrl: sub.youtubeUrl,
+        videoUrl: sub.videoUrl,
+        platform: sub.platform,
+        instagramViews: sub.instagramViews,
+        youtubeViews: sub.youtubeViews,
+        totalViews,
+        currentViews: totalViews,
+        viewsGained: totalViews,
+        earningsGenerated: Math.floor((totalViews / 1000) * Number(campaign.payoutPer1000Views)),
+        status: sub.status,
+        submittedAt: sub.submittedAt,
+      };
+    }),
   });
 });
 

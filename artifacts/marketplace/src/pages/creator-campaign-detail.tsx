@@ -55,10 +55,13 @@ type CampaignDetail = {
   } | null;
   submission: {
     id: number;
-    videoUrl: string;
+    instagramUrl: string | null;
+    youtubeUrl: string | null;
+    videoUrl: string | null;
     platform: string;
-    initialViews: number;
-    currentViews: number;
+    instagramViews: number;
+    youtubeViews: number;
+    totalViews: number;
     viewsGained: number;
     earnings: number;
     status: string;
@@ -117,7 +120,9 @@ export default function CreatorCampaignDetail() {
   const queryClient = useQueryClient();
   const campaignId = parseInt(params.id ?? "", 10);
 
-  const [videoUrl, setVideoUrl] = useState("");
+  const [instagramUrl, setInstagramUrl] = useState("");
+  const [youtubeUrl, setYoutubeUrl] = useState("");
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const { data, isLoading, error } = useQuery<CampaignDetail>({
     queryKey: ["creator-campaign", campaignId],
@@ -138,16 +143,36 @@ export default function CreatorCampaignDetail() {
   });
 
   const submitMutation = useMutation({
-    mutationFn: () => customFetch(`/api/creator/applications/${data?.application?.id}/submit`, {
-      method: "POST",
-      body: JSON.stringify({ videoUrl: videoUrl.trim() }),
-    }),
-    onSuccess: (result: { videoUrl: string; status: string; submittedAt: string }) => {
+    mutationFn: () => {
+      const igTrimmed = instagramUrl.trim();
+      const ytTrimmed = youtubeUrl.trim();
+
+      // Client-side strict validation
+      if (!igTrimmed && !ytTrimmed) {
+        throw new Error("Provide at least one URL (Instagram Reel or YouTube Shorts)");
+      }
+      if (igTrimmed && !igTrimmed.includes("instagram.com/reel/")) {
+        throw new Error("Enter a valid Instagram Reel URL (must contain instagram.com/reel/)");
+      }
+      if (ytTrimmed && !ytTrimmed.includes("youtube.com/shorts/")) {
+        throw new Error("Enter a valid YouTube Shorts URL (must contain youtube.com/shorts/)");
+      }
+
+      return customFetch(`/api/creator/applications/${data?.application?.id}/submit`, {
+        method: "POST",
+        body: JSON.stringify({ instagramUrl: igTrimmed || undefined, youtubeUrl: ytTrimmed || undefined }),
+      });
+    },
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["creator-campaign", campaignId] });
-      setVideoUrl("");
+      setInstagramUrl("");
+      setYoutubeUrl("");
+      setSubmitError(null);
       toast({ title: "Content submitted! ✅", description: "Your video is now being tracked." });
     },
-    onError: (err: Error) => toast({ title: "Submission failed", description: err.message, variant: "destructive" }),
+    onError: (err: Error) => {
+      setSubmitError(err.message);
+    },
   });
 
   const fmtCurrency = (n: number) =>
@@ -295,27 +320,51 @@ export default function CreatorCampaignDetail() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <a
-                    href={data.submission.videoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-primary flex items-center gap-1.5 hover:underline truncate"
-                  >
-                    <ExternalLink className="h-4 w-4 shrink-0" />
-                    {data.submission.videoUrl}
-                  </a>
-                  <div className="grid grid-cols-3 gap-3">
+                  {/* URLs */}
+                  <div className="space-y-2">
+                    {data.submission.instagramUrl && (
+                      <a href={data.submission.instagramUrl} target="_blank" rel="noopener noreferrer"
+                        className="text-sm text-pink-600 flex items-center gap-1.5 hover:underline truncate">
+                        <Instagram className="h-4 w-4 shrink-0" />
+                        {data.submission.instagramUrl}
+                      </a>
+                    )}
+                    {data.submission.youtubeUrl && (
+                      <a href={data.submission.youtubeUrl} target="_blank" rel="noopener noreferrer"
+                        className="text-sm text-red-600 flex items-center gap-1.5 hover:underline truncate">
+                        <Youtube className="h-4 w-4 shrink-0" />
+                        {data.submission.youtubeUrl}
+                      </a>
+                    )}
+                  </div>
+
+                  {/* Per-platform views */}
+                  <div className="grid grid-cols-2 gap-3">
+                    {data.submission.instagramUrl && (
+                      <div className="bg-background rounded-xl p-3 text-center border border-border/50">
+                        <p className="text-xs text-muted-foreground mb-1 flex items-center justify-center gap-1">
+                          <Instagram className="h-3 w-3 text-pink-500" /> Instagram Views
+                        </p>
+                        <p className="font-bold">{fmtCompact(data.submission.instagramViews)}</p>
+                      </div>
+                    )}
+                    {data.submission.youtubeUrl && (
+                      <div className="bg-background rounded-xl p-3 text-center border border-border/50">
+                        <p className="text-xs text-muted-foreground mb-1 flex items-center justify-center gap-1">
+                          <Youtube className="h-3 w-3 text-red-500" /> YouTube Views
+                        </p>
+                        <p className="font-bold">{fmtCompact(data.submission.youtubeViews)}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Total + Earnings */}
+                  <div className="grid grid-cols-2 gap-3">
                     <div className="bg-background rounded-xl p-3 text-center border border-border/50">
                       <p className="text-xs text-muted-foreground mb-1 flex items-center justify-center gap-1">
-                        <Eye className="h-3 w-3" /> Current Views
+                        <Eye className="h-3 w-3" /> Total Views
                       </p>
-                      <p className="font-bold">{fmtCompact(data.submission.currentViews)}</p>
-                    </div>
-                    <div className="bg-background rounded-xl p-3 text-center border border-border/50">
-                      <p className="text-xs text-muted-foreground mb-1 flex items-center justify-center gap-1">
-                        <TrendingUp className="h-3 w-3" /> Views Gained
-                      </p>
-                      <p className="font-bold text-green-600">+{fmtCompact(data.submission.viewsGained)}</p>
+                      <p className="font-bold text-green-600">{fmtCompact(data.submission.totalViews)}</p>
                     </div>
                     <div className="bg-primary/5 rounded-xl p-3 text-center border border-primary/20">
                       <p className="text-xs text-primary/70 mb-1 flex items-center justify-center gap-1">
@@ -324,6 +373,7 @@ export default function CreatorCampaignDetail() {
                       <p className="font-bold text-primary">{fmtCurrency(data.submission.earnings)}</p>
                     </div>
                   </div>
+
                   <Badge variant="outline" className="capitalize">Status: {data.submission.status}</Badge>
                 </CardContent>
               </Card>
@@ -337,30 +387,64 @@ export default function CreatorCampaignDetail() {
                     <Upload className="h-5 w-5" /> Submit Your Content
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-5">
                   <p className="text-sm text-muted-foreground">
-                    You've been approved! Paste your video link below. Make sure it's a{" "}
-                    {data.platform === "youtube" ? "YouTube" : data.platform === "instagram" ? "Instagram" : "YouTube or Instagram"} link.
+                    You've been approved! Paste your content links below. At least one URL is required.
+                    Only submit links that match the platform — we'll reject invalid ones.
                   </p>
-                  <div className="space-y-2">
-                    <Label htmlFor="videoUrl">Video URL <span className="text-destructive">*</span></Label>
-                    <Input
-                      id="videoUrl"
-                      placeholder={
-                        data.platform === "youtube"
-                          ? "https://youtube.com/shorts/..."
-                          : data.platform === "instagram"
-                          ? "https://instagram.com/reel/..."
-                          : "https://youtube.com/shorts/... or https://instagram.com/reel/..."
-                      }
-                      value={videoUrl}
-                      onChange={e => setVideoUrl(e.target.value)}
-                    />
-                  </div>
+
+                  {/* Instagram Reel */}
+                  {(data.platform === "instagram" || data.platform === "both") && (
+                    <div className="space-y-2">
+                      <Label htmlFor="igUrl" className="flex items-center gap-1.5 font-semibold">
+                        <Instagram className="h-4 w-4 text-pink-500" />
+                        Instagram Reel URL
+                        {data.platform === "instagram" && <span className="text-destructive">*</span>}
+                      </Label>
+                      <Input
+                        id="igUrl"
+                        placeholder="https://www.instagram.com/reel/..."
+                        value={instagramUrl}
+                        onChange={e => { setInstagramUrl(e.target.value); setSubmitError(null); }}
+                        disabled={submitMutation.isPending}
+                        className={instagramUrl && !instagramUrl.includes("instagram.com/reel/") ? "border-destructive focus-visible:ring-destructive" : ""}
+                      />
+                      {instagramUrl && !instagramUrl.includes("instagram.com/reel/") && (
+                        <p className="text-xs text-destructive">Must contain instagram.com/reel/ — instagram.com/p/ links are not accepted</p>
+                      )}
+                    </div>
+                  )}
+
+                  {/* YouTube Shorts */}
+                  {(data.platform === "youtube" || data.platform === "both") && (
+                    <div className="space-y-2">
+                      <Label htmlFor="ytUrl" className="flex items-center gap-1.5 font-semibold">
+                        <Youtube className="h-4 w-4 text-red-500" />
+                        YouTube Shorts URL
+                        {data.platform === "youtube" && <span className="text-destructive">*</span>}
+                      </Label>
+                      <Input
+                        id="ytUrl"
+                        placeholder="https://www.youtube.com/shorts/..."
+                        value={youtubeUrl}
+                        onChange={e => { setYoutubeUrl(e.target.value); setSubmitError(null); }}
+                        disabled={submitMutation.isPending}
+                        className={youtubeUrl && !youtubeUrl.includes("youtube.com/shorts/") ? "border-destructive focus-visible:ring-destructive" : ""}
+                      />
+                      {youtubeUrl && !youtubeUrl.includes("youtube.com/shorts/") && (
+                        <p className="text-xs text-destructive">Must contain youtube.com/shorts/ — regular watch links are not accepted</p>
+                      )}
+                    </div>
+                  )}
+
+                  {submitError && (
+                    <p className="text-sm text-destructive bg-destructive/10 rounded-lg px-3 py-2">{submitError}</p>
+                  )}
+
                   <Button
                     className="w-full font-bold h-11"
                     onClick={() => submitMutation.mutate()}
-                    disabled={!videoUrl.trim() || submitMutation.isPending}
+                    disabled={submitMutation.isPending}
                   >
                     {submitMutation.isPending ? "Submitting..." : "Submit Content →"}
                   </Button>
