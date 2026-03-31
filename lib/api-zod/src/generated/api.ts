@@ -97,3 +97,37 @@ export const GetBrandDashboardResponse = zod.object({
     }),
   ),
 });
+
+/**
+ * @summary Get creator profile including onboarding status
+ */
+export const GetCreatorProfileResponse = zod.object({
+  id: zod.number(),
+  userId: zod.number(),
+  fullName: zod.string().nullish(),
+  niche: zod.string().nullish(),
+  platform: zod.string().nullish(),
+  experienceLevel: zod.string().nullish(),
+  onboardingCompleted: zod.boolean(),
+});
+
+/**
+ * @summary Complete creator onboarding
+ */
+export const CompleteCreatorOnboardingBody = zod.object({
+  fullName: zod.string(),
+  niche: zod.string(),
+  platform: zod.enum(["youtube", "instagram", "both"]),
+  experienceLevel: zod.enum(["beginner", "intermediate", "advanced"]),
+  customNiche: zod.string().nullish(),
+});
+
+export const CompleteCreatorOnboardingResponse = zod.object({
+  id: zod.number(),
+  userId: zod.number(),
+  fullName: zod.string().nullish(),
+  niche: zod.string().nullish(),
+  platform: zod.string().nullish(),
+  experienceLevel: zod.string().nullish(),
+  onboardingCompleted: zod.boolean(),
+});

@@ -61,8 +61,12 @@ artifacts-monorepo/
 - `/` — Landing page
 - `/login` — Login form
 - `/signup` — Signup with role selection (Creator or Brand)
-- `/dashboard/creator` — Creator dashboard (protected)
+- `/onboarding/creator` — Creator onboarding form (name, niche, platform, experience level)
+- `/dashboard/creator` — Creator dashboard (protected, redirects to onboarding if not completed)
 - `/dashboard/brand` — Brand dashboard (protected)
+- `/discover` — Browse campaigns (placeholder)
+- `/wallet` — Withdraw funds (placeholder)
+- `/analytics` — Analytics report (placeholder)
 
 ## TypeScript & Composite Projects
 

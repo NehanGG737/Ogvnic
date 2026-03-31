@@ -1,0 +1,184 @@
+Build the full Creator onboarding and dashboard data system for the platform.
+
+This step should make the Creator Dashboard fully functional with real data instead of static UI.
+
+---
+
+🎯 GOAL
+
+Transform the creator dashboard from static UI into a working system.
+
+---
+
+👤 1. CREATOR ONBOARDING FLOW (AFTER SIGNUP)
+
+If user role = creator AND profile not completed:
+
+Redirect to onboarding form.
+
+---
+
+📋 ONBOARDING FORM FIELDS:
+
+- Full Name
+- Niche (dropdown):
+  - Tech
+  - Fitness
+  - Finance
+  - Entertainment
+  - Education
+  - Other (with input, min 5 characters)
+
+- Primary Platform:
+  - YouTube
+  - Instagram
+  - Both
+
+- Experience Level:
+  - Beginner
+  - Intermediate
+  - Advanced
+
+---
+
+💾 Save in creator_profiles table:
+
+Add fields:
+
+- full_name
+- niche
+- platform
+- experience_level
+- onboarding_completed (true/false)
+
+---
+
+🔄 After submission:
+
+- Mark onboarding_completed = true
+- Redirect to Creator Dashboard
+
+---
+
+---
+
+📊 2. FIX CREATOR DASHBOARD DATA (VERY IMPORTANT)
+
+Currently dashboard is static — make it dynamic.
+
+---
+
+📈 FETCH DATA:
+
+From backend, return:
+
+- total_earnings (default ₹0)
+- total_views (default 0)
+- active_campaigns (default 0)
+- connected_posts (default 0)
+
+---
+
+⚠️ IMPORTANT:
+
+If no data exists:
+
+→ Return defaults (NOT null)
+
+---
+
+---
+
+🧊 3. REMOVE BROKEN LOADING
+
+Dashboard must:
+
+- Load instantly
+- Show default values immediately
+- Fetch real data in background
+
+---
+
+---
+
+🔘 4. FIX BUTTON ACTIONS
+
+Make buttons WORK:
+
+---
+
+👉 “Browse Campaigns”
+- Redirect to /discover (create empty page for now)
+
+---
+
+👉 “Withdraw Funds”
+- Redirect to /wallet (create placeholder page)
+
+---
+
+👉 “Analytics Report”
+- Redirect to /analytics (placeholder)
+
+---
+
+👉 “Connect New Video”
+- Show modal:
+  “Feature coming soon”
+
+---
+
+---
+
+📦 5. API ENDPOINTS
+
+Create:
+
+GET /creator/dashboard
+
+Returns:
+
+{
+  total_earnings: 0,
+  total_views: 0,
+  active_campaigns: 0,
+  connected_posts: 0
+}
+
+---
+
+---
+
+⚡ 6. PERFORMANCE RULES
+
+- Do NOT block UI while loading
+- Show UI first, then update
+- No infinite loaders
+- No heavy animations
+
+---
+
+---
+
+🚫 7. ERROR HANDLING
+
+If API fails:
+
+→ Show default values  
+→ Show small message: “Data unavailable”
+
+---
+
+---
+
+🎯 FINAL GOAL
+
+After this step:
+
+- Creator onboarding works
+- Dashboard shows real data (or defaults)
+- Buttons work (navigation)
+- No blank or broken UI
+
+This step is critical before building campaigns.
+Do NOT skip proper data handling.

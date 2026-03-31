@@ -6,8 +6,12 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Home from "@/pages/home";
 import Login from "@/pages/login";
 import Signup from "@/pages/signup";
+import CreatorOnboarding from "@/pages/creator-onboarding";
 import CreatorDashboard from "@/pages/creator-dashboard";
 import BrandDashboard from "@/pages/brand-dashboard";
+import Discover from "@/pages/discover";
+import Wallet from "@/pages/wallet";
+import Analytics from "@/pages/analytics";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -25,8 +29,12 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/login" component={Login} />
       <Route path="/signup" component={Signup} />
+      <Route path="/onboarding/creator" component={CreatorOnboarding} />
       <Route path="/dashboard/creator" component={CreatorDashboard} />
       <Route path="/dashboard/brand" component={BrandDashboard} />
+      <Route path="/discover" component={Discover} />
+      <Route path="/wallet" component={Wallet} />
+      <Route path="/analytics" component={Analytics} />
       <Route component={NotFound} />
     </Switch>
   );

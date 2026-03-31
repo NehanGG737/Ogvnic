@@ -61,6 +61,42 @@ export interface AuthResponse {
   user: UserProfile;
 }
 
+export interface CreatorProfile {
+  id: number;
+  userId: number;
+  fullName?: string | null;
+  niche?: string | null;
+  platform?: string | null;
+  experienceLevel?: string | null;
+  onboardingCompleted: boolean;
+}
+
+export type OnboardingRequestPlatform =
+  (typeof OnboardingRequestPlatform)[keyof typeof OnboardingRequestPlatform];
+
+export const OnboardingRequestPlatform = {
+  youtube: "youtube",
+  instagram: "instagram",
+  both: "both",
+} as const;
+
+export type OnboardingRequestExperienceLevel =
+  (typeof OnboardingRequestExperienceLevel)[keyof typeof OnboardingRequestExperienceLevel];
+
+export const OnboardingRequestExperienceLevel = {
+  beginner: "beginner",
+  intermediate: "intermediate",
+  advanced: "advanced",
+} as const;
+
+export interface OnboardingRequest {
+  fullName: string;
+  niche: string;
+  platform: OnboardingRequestPlatform;
+  experienceLevel: OnboardingRequestExperienceLevel;
+  customNiche?: string | null;
+}
+
 export interface ActivityItem {
   id: number;
   type: string;

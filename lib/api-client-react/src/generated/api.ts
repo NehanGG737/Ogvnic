@@ -20,9 +20,11 @@ import type {
   AuthResponse,
   BrandDashboard,
   CreatorDashboard,
+  CreatorProfile,
   ErrorResponse,
   HealthStatus,
   LoginRequest,
+  OnboardingRequest,
   SignupRequest,
   UserProfile,
 } from "./api.schemas";
@@ -495,3 +497,164 @@ export function useGetBrandDashboard<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Get creator profile including onboarding status
+ */
+export const getGetCreatorProfileUrl = () => {
+  return `/api/creator/profile`;
+};
+
+export const getCreatorProfile = async (
+  options?: RequestInit,
+): Promise<CreatorProfile> => {
+  return customFetch<CreatorProfile>(getGetCreatorProfileUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetCreatorProfileQueryKey = () => {
+  return [`/api/creator/profile`] as const;
+};
+
+export const getGetCreatorProfileQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCreatorProfile>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCreatorProfile>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCreatorProfileQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCreatorProfile>>
+  > = ({ signal }) => getCreatorProfile({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCreatorProfile>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetCreatorProfileQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCreatorProfile>>
+>;
+export type GetCreatorProfileQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get creator profile including onboarding status
+ */
+
+export function useGetCreatorProfile<
+  TData = Awaited<ReturnType<typeof getCreatorProfile>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getCreatorProfile>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetCreatorProfileQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Complete creator onboarding
+ */
+export const getCompleteCreatorOnboardingUrl = () => {
+  return `/api/creator/onboarding`;
+};
+
+export const completeCreatorOnboarding = async (
+  onboardingRequest: OnboardingRequest,
+  options?: RequestInit,
+): Promise<CreatorProfile> => {
+  return customFetch<CreatorProfile>(getCompleteCreatorOnboardingUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(onboardingRequest),
+  });
+};
+
+export const getCompleteCreatorOnboardingMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof completeCreatorOnboarding>>,
+    TError,
+    { data: BodyType<OnboardingRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof completeCreatorOnboarding>>,
+  TError,
+  { data: BodyType<OnboardingRequest> },
+  TContext
+> => {
+  const mutationKey = ["completeCreatorOnboarding"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof completeCreatorOnboarding>>,
+    { data: BodyType<OnboardingRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return completeCreatorOnboarding(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CompleteCreatorOnboardingMutationResult = NonNullable<
+  Awaited<ReturnType<typeof completeCreatorOnboarding>>
+>;
+export type CompleteCreatorOnboardingMutationBody = BodyType<OnboardingRequest>;
+export type CompleteCreatorOnboardingMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Complete creator onboarding
+ */
+export const useCompleteCreatorOnboarding = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof completeCreatorOnboarding>>,
+    TError,
+    { data: BodyType<OnboardingRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof completeCreatorOnboarding>>,
+  TError,
+  { data: BodyType<OnboardingRequest> },
+  TContext
+> => {
+  return useMutation(getCompleteCreatorOnboardingMutationOptions(options));
+};
