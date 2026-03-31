@@ -415,7 +415,7 @@ export default function CreatorDashboard() {
         {(campaignsLoading || featured.length > 0) && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-xl font-bold">⭐ Featured</h2>
+              <h2 className="text-xl font-bold"> Featured</h2>
               <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => navigate("/discover")}>
                 View all <ChevronRight className="h-4 w-4 ml-1" />
               </Button>
