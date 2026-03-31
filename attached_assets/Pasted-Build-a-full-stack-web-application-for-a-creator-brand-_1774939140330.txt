@@ -1,0 +1,132 @@
+Build a full-stack web application for a creator-brand marketplace platform.
+
+This platform allows:
+
+- Creators to earn money by posting short-form content (YouTube Shorts / Instagram Reels)
+- Brands to launch campaigns and pay creators based on performance (₹ per 1000 views)
+
+---
+
+🎯 CORE REQUIREMENTS
+
+Build a clean, scalable, and fast system with proper architecture.
+
+Focus on:
+
+- Performance (fast loading)
+- Clean UI (minimal, modern)
+- Reliable backend (no bugs, no infinite loading)
+
+---
+
+🧱 TECH STACK
+
+Use:
+
+- Frontend: React (with modern UI, responsive)
+- Backend: Node.js (Express or similar)
+- Database: PostgreSQL (or Replit DB if needed)
+- Auth: JWT-based authentication
+
+---
+
+👥 USER ROLES
+
+Implement 3 roles:
+
+1. Creator
+2. Brand
+3. Admin
+
+---
+
+🔐 AUTHENTICATION SYSTEM
+
+- Email + password login
+- Store users securely
+- Role-based access control
+
+After signup:
+
+- Ask user:
+  “Are you a Creator or a Brand?”
+
+Store role in database.
+
+---
+
+🔀 ROLE-BASED REDIRECTION
+
+After login/signup:
+
+- Creator → Creator Dashboard
+- Brand → Brand Dashboard
+- Admin → Admin Panel
+
+---
+
+📊 DATABASE STRUCTURE (INITIAL)
+
+Create basic tables:
+
+users:
+- id
+- name
+- email
+- password
+- role (creator / brand / admin)
+- created_at
+
+creator_profiles:
+- user_id
+- niche
+- created_at
+
+brand_profiles:
+- user_id
+- business_type
+- niche
+- created_at
+
+---
+
+🎨 UI STRUCTURE
+
+Create pages:
+
+1. Landing Page
+2. Login Page
+3. Signup Page
+4. Creator Dashboard (basic)
+5. Brand Dashboard (basic)
+
+---
+
+⚡ PERFORMANCE RULES (VERY IMPORTANT)
+
+- Do NOT block UI while loading
+- Show UI first, load data later
+- No infinite loaders
+- Add fallback UI everywhere
+
+---
+
+🧠 ERROR HANDLING
+
+- Never crash UI
+- Show friendly error messages
+- Add try/catch in backend
+
+---
+
+🎯 FINAL GOAL
+
+Build a clean base system where:
+
+- Users can sign up/login
+- Roles are assigned correctly
+- Dashboards load instantly
+- No lag, no broken UI
+
+This is ONLY the foundation step.
+Do NOT build campaigns, payments, or tracking yet.
