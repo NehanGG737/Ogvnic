@@ -116,54 +116,54 @@ export default function Home() {
     <PublicLayout>
 
       {/* ── HERO ── */}
-      <section className="relative overflow-hidden bg-[#FAFAFB] pt-20 pb-28 lg:pt-32 lg:pb-40">
+      <section className="relative overflow-hidden bg-[#FAFAFB] pt-16 pb-20 lg:pt-32 lg:pb-40">
         {/* single soft glow — no blobs or animations */}
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-violet-600 via-pink-500 to-blue-500" />
         <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-gradient-to-br from-violet-400/10 via-pink-400/8 to-blue-400/8 rounded-full blur-3xl -z-10" />
 
         <div className="container mx-auto px-4 md:px-6">
-          <div className="grid lg:grid-cols-2 gap-16 items-center">
+          <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
 
             {/* Left */}
-            <div className="space-y-8">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-700 text-sm font-semibold">
+            <div className="space-y-6 text-center lg:text-left">
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-700 text-xs sm:text-sm font-semibold">
                 <Sparkles className="h-3.5 w-3.5" />
                 India's #1 Performance Creator Marketplace
               </div>
 
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.05] text-[#0F172A]">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.05] text-[#0F172A]">
                 Turn Your Views{" "}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-600 via-pink-500 to-blue-500">
                   Into Income
                 </span>
               </h1>
 
-              <p className="text-xl text-[#6B7280] max-w-lg leading-relaxed">
+              <p className="text-base sm:text-lg md:text-xl text-[#6B7280] leading-relaxed max-w-lg mx-auto lg:mx-0">
                 Earn ₹ per 1,000 views. No fake deals. No waiting.
               </p>
 
-              <div className="flex flex-col sm:flex-row items-start gap-3">
-                <Link href="/signup">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-start justify-center lg:justify-start gap-3">
+                <Link href="/signup" className="block">
                   <Button
                     size="lg"
-                    className="h-13 px-8 rounded-full text-base font-bold bg-gradient-to-r from-violet-600 via-pink-500 to-blue-500 hover:opacity-90 border-0 shadow-lg shadow-violet-500/25 transition-all duration-200 group"
+                    className="w-full sm:w-auto h-12 sm:h-13 px-8 rounded-full text-base font-bold bg-gradient-to-r from-violet-600 via-pink-500 to-blue-500 hover:opacity-90 border-0 shadow-lg shadow-violet-500/25 transition-all duration-200 group"
                   >
                     Start Earning
                     <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
                   </Button>
                 </Link>
-                <Link href="/signup">
+                <Link href="/signup" className="block">
                   <Button
                     size="lg"
                     variant="outline"
-                    className="h-13 px-8 rounded-full text-base font-bold border-[#0F172A]/20 text-[#0F172A] hover:border-violet-400 hover:text-violet-600 transition-all duration-200"
+                    className="w-full sm:w-auto h-12 sm:h-13 px-8 rounded-full text-base font-bold border-[#0F172A]/20 text-[#0F172A] hover:border-violet-400 hover:text-violet-600 transition-all duration-200"
                   >
                     For Brands →
                   </Button>
                 </Link>
               </div>
 
-              <div className="flex flex-wrap items-center gap-5 text-sm text-[#6B7280]">
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 text-sm text-[#6B7280]">
                 {["Free to join", "No minimum followers", "Get paid in INR"].map(t => (
                   <span key={t} className="flex items-center gap-1.5">
                     <CheckCircle2 className="h-4 w-4 text-emerald-500" />
@@ -173,8 +173,8 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Right — floating analytics card */}
-            <div className="flex items-center justify-center lg:justify-end">
+            {/* Right — floating analytics card (hidden on mobile) */}
+            <div className="hidden lg:flex items-center justify-center lg:justify-end">
               <div className="relative w-full max-w-[340px]">
                 {/* Card */}
                 <div className="bg-white rounded-3xl p-6 shadow-2xl shadow-violet-900/10 border border-[#E5E7EB] space-y-5">
@@ -242,7 +242,7 @@ export default function Home() {
       </section>
 
       {/* ── TRUST STRIP ── */}
-      <section className="py-10 border-y bg-white">
+      <section className="py-8 border-y bg-white">
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-3 divide-x divide-[#E5E7EB]">
             {[
@@ -250,9 +250,9 @@ export default function Home() {
               { value: "500+", label: "Campaigns" },
               { value: "₹10L+", label: "Paid Out" },
             ].map(({ value, label }) => (
-              <div key={label} className="text-center py-4 px-8">
-                <p className="text-3xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-violet-600 to-pink-500">{value}</p>
-                <p className="text-sm text-[#6B7280] font-medium mt-1">{label}</p>
+              <div key={label} className="text-center py-3 px-2 sm:px-8">
+                <p className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-violet-600 to-pink-500">{value}</p>
+                <p className="text-xs sm:text-sm text-[#6B7280] font-medium mt-1">{label}</p>
               </div>
             ))}
           </div>
@@ -260,12 +260,12 @@ export default function Home() {
       </section>
 
       {/* ── CHOOSE HOW YOU EARN (UGC vs CLIPPING) ── */}
-      <section className="py-24 bg-[#FAFAFB]">
+      <section className="py-16 md:py-24 bg-[#FAFAFB]">
         <div className="container mx-auto px-4 md:px-6">
-          <div className="text-center mb-12">
-            <p className="text-sm font-bold text-violet-600 uppercase tracking-widest mb-3">Two Ways to Earn</p>
-            <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-[#0F172A]">Choose How You Earn</h2>
-            <p className="text-lg text-[#6B7280] mt-4 max-w-xl mx-auto">Whether you're a creator or just starting out — there's a path for you.</p>
+          <div className="text-center mb-10 md:mb-12">
+            <p className="text-xs sm:text-sm font-bold text-violet-600 uppercase tracking-widest mb-3">Two Ways to Earn</p>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[#0F172A]">Choose How You Earn</h2>
+            <p className="text-base sm:text-lg text-[#6B7280] mt-4 max-w-xl mx-auto">Whether you're a creator or just starting out — there's a path for you.</p>
           </div>
 
           <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
@@ -329,11 +329,11 @@ export default function Home() {
       </section>
 
       {/* ── HOW IT WORKS ── */}
-      <section className="py-24 bg-white border-y">
+      <section className="py-16 md:py-24 bg-white border-y">
         <div className="container mx-auto px-4 md:px-6">
-          <div className="text-center mb-14">
-            <p className="text-sm font-bold text-violet-600 uppercase tracking-widest mb-3">Simple Process</p>
-            <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-[#0F172A]">How It Works</h2>
+          <div className="text-center mb-10 md:mb-14">
+            <p className="text-xs sm:text-sm font-bold text-violet-600 uppercase tracking-widest mb-3">Simple Process</p>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[#0F172A]">How It Works</h2>
           </div>
 
           <div className="grid md:grid-cols-3 gap-6 max-w-4xl mx-auto">
@@ -356,15 +356,15 @@ export default function Home() {
       </section>
 
       {/* ── HOW YOU EARN ── */}
-      <section className="py-24 bg-[#FAFAFB]">
+      <section className="py-16 md:py-24 bg-[#FAFAFB]">
         <div className="container mx-auto px-4 md:px-6">
-          <div className="text-center mb-14">
-            <p className="text-sm font-bold text-pink-600 uppercase tracking-widest mb-3">Transparent Earnings</p>
-            <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-[#0F172A]">How You Earn</h2>
-            <p className="text-lg text-[#6B7280] mt-4">More views = more money. Simple.</p>
+          <div className="text-center mb-10 md:mb-14">
+            <p className="text-xs sm:text-sm font-bold text-pink-600 uppercase tracking-widest mb-3">Transparent Earnings</p>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[#0F172A]">How You Earn</h2>
+            <p className="text-base sm:text-lg text-[#6B7280] mt-4">More views = more money. Simple.</p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-5 max-w-3xl mx-auto mb-8">
+          <div className="grid grid-cols-3 gap-3 md:gap-5 max-w-3xl mx-auto mb-8">
             {EARN_TIERS.map(({ views, earn, icon }) => (
               <div key={views} className="bg-white rounded-2xl p-7 border border-[#E5E7EB] shadow-sm text-center hover:shadow-md hover:-translate-y-0.5 transition-all">
                 <div className="text-4xl mb-3">{icon}</div>
@@ -382,11 +382,11 @@ export default function Home() {
       </section>
 
       {/* ── WHY KRIYA (4 cards) ── */}
-      <section className="py-24 bg-white border-y">
+      <section className="py-16 md:py-24 bg-white border-y">
         <div className="container mx-auto px-4 md:px-6">
-          <div className="text-center mb-14">
-            <p className="text-sm font-bold text-blue-600 uppercase tracking-widest mb-3">Why Kriya</p>
-            <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-[#0F172A]">Built for real creators</h2>
+          <div className="text-center mb-10 md:mb-14">
+            <p className="text-xs sm:text-sm font-bold text-blue-600 uppercase tracking-widest mb-3">Why Kriya</p>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[#0F172A]">Built for real creators</h2>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {WHY_KRIYA.map((f) => (
@@ -403,15 +403,15 @@ export default function Home() {
       </section>
 
       {/* ── BUILT FOR BOTH SIDES ── */}
-      <section className="py-24 bg-[#FAFAFB]">
+      <section className="py-16 md:py-24 bg-[#FAFAFB]">
         <div className="container mx-auto px-4 md:px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-[#0F172A]">Built for both sides</h2>
+          <div className="text-center mb-10 md:mb-12">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[#0F172A]">Built for both sides</h2>
           </div>
           <div className="grid md:grid-cols-2 gap-6">
 
             {/* Creators */}
-            <div className="bg-white rounded-3xl p-10 border border-[#E5E7EB] shadow-sm space-y-6 hover:shadow-lg transition-shadow">
+            <div className="bg-white rounded-3xl p-7 md:p-10 border border-[#E5E7EB] shadow-sm space-y-6 hover:shadow-lg transition-shadow">
               <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-violet-500 to-blue-500 flex items-center justify-center shadow-md shadow-violet-500/20">
                 <Star className="h-7 w-7 text-white" />
               </div>
@@ -440,7 +440,7 @@ export default function Home() {
             </div>
 
             {/* Brands */}
-            <div className="bg-white rounded-3xl p-10 border border-[#E5E7EB] shadow-sm space-y-6 hover:shadow-lg transition-shadow">
+            <div className="bg-white rounded-3xl p-7 md:p-10 border border-[#E5E7EB] shadow-sm space-y-6 hover:shadow-lg transition-shadow">
               <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-pink-500 to-orange-500 flex items-center justify-center shadow-md shadow-pink-500/20">
                 <Target className="h-7 w-7 text-white" />
               </div>
@@ -473,11 +473,11 @@ export default function Home() {
       </section>
 
       {/* ── TESTIMONIALS ── */}
-      <section className="py-24 bg-white border-t">
+      <section className="py-16 md:py-24 bg-white border-t">
         <div className="container mx-auto px-4 md:px-6">
-          <div className="text-center mb-14">
-            <p className="text-sm font-bold text-emerald-600 uppercase tracking-widest mb-3">Real People, Real Results</p>
-            <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-[#0F172A]">Creators love Kriya</h2>
+          <div className="text-center mb-10 md:mb-14">
+            <p className="text-xs sm:text-sm font-bold text-emerald-600 uppercase tracking-widest mb-3">Real People, Real Results</p>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[#0F172A]">Creators love Kriya</h2>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
             {TESTIMONIALS.map((t) => (
@@ -507,32 +507,32 @@ export default function Home() {
       </section>
 
       {/* ── FINAL CTA ── */}
-      <section className="py-28 relative overflow-hidden">
+      <section className="py-20 md:py-28 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-violet-600 via-pink-500 to-blue-500 -z-10" />
         <div className="absolute inset-0 bg-[#0F172A]/30 -z-10" />
 
         <div className="container mx-auto px-4 text-center">
-          <div className="max-w-2xl mx-auto space-y-8">
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
+          <div className="max-w-2xl mx-auto space-y-6 md:space-y-8">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-tight">
               Start earning with your content today
             </h2>
-            <p className="text-xl text-white/80">
+            <p className="text-base sm:text-xl text-white/80">
               Join thousands of Indian creators already earning on Kriya.
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/signup">
-                <Button size="lg" className="h-14 px-10 rounded-full text-base font-bold bg-white text-violet-700 hover:bg-white/90 border-0 shadow-xl shadow-black/20 transition-all group">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
+              <Link href="/signup" className="block">
+                <Button size="lg" className="w-full sm:w-auto h-12 sm:h-14 px-10 rounded-full text-base font-bold bg-white text-violet-700 hover:bg-white/90 border-0 shadow-xl shadow-black/20 transition-all group">
                   Join as Creator
                   <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
                 </Button>
               </Link>
-              <Link href="/signup">
-                <Button size="lg" variant="outline" className="h-14 px-10 rounded-full text-base font-bold border-white/40 text-white hover:bg-white/10 hover:border-white transition-all">
+              <Link href="/signup" className="block">
+                <Button size="lg" variant="outline" className="w-full sm:w-auto h-12 sm:h-14 px-10 rounded-full text-base font-bold border-white/40 text-white hover:bg-white/10 hover:border-white transition-all">
                   Launch Campaign
                 </Button>
               </Link>
             </div>
-            <p className="text-sm text-white/60 flex items-center justify-center gap-2">
+            <p className="text-xs sm:text-sm text-white/60 flex items-center justify-center gap-2">
               <Users className="h-4 w-4" />
               10,000+ creators · Free to join · Instant payouts
             </p>

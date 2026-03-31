@@ -66,6 +66,7 @@ type Campaign = {
   hasApplied: boolean;
   applicationStatus: string | null;
   contentType: "ugc" | "clipping";
+  bannerUrl?: string | null;
 };
 
 function PlatformIcons({ platform }: { platform: string }) {
@@ -116,20 +117,27 @@ function CampaignCard({ campaign, onApply, applying, onView }: {
       onMouseLeave={() => setHovered(false)}
     >
       {/* Banner */}
-      <div className={`relative bg-gradient-to-br ${gradient} h-40 overflow-hidden`}>
-        {/* Abstract pattern overlay */}
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute -top-4 -right-4 h-24 w-24 rounded-full bg-white/30" />
-          <div className="absolute bottom-2 -left-6 h-16 w-16 rounded-full bg-white/20" />
-          <div className="absolute top-1/2 left-1/3 h-8 w-8 rounded-full bg-white/15" />
-        </div>
-
-        {/* Brand name centered on banner */}
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="text-white/25 font-black text-5xl uppercase tracking-tighter select-none">
-            {campaign.brandName.slice(0, 4)}
-          </span>
-        </div>
+      <div className={`relative h-40 overflow-hidden ${campaign.bannerUrl ? "" : `bg-gradient-to-br ${gradient}`}`}>
+        {campaign.bannerUrl ? (
+          <>
+            <img src={campaign.bannerUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            <div className="absolute inset-0 bg-black/35" />
+          </>
+        ) : (
+          <>
+            {/* Abstract pattern overlay */}
+            <div className="absolute inset-0 opacity-20">
+              <div className="absolute -top-4 -right-4 h-24 w-24 rounded-full bg-white/30" />
+              <div className="absolute bottom-2 -left-6 h-16 w-16 rounded-full bg-white/20" />
+            </div>
+            {/* Brand name centered on banner */}
+            <div className="absolute inset-0 flex items-center justify-center">
+              <span className="text-white/25 font-black text-5xl uppercase tracking-tighter select-none">
+                {campaign.brandName.slice(0, 4)}
+              </span>
+            </div>
+          </>
+        )}
 
         {/* Platform icons top-right */}
         <div className="absolute top-3 right-3 flex items-center gap-1">

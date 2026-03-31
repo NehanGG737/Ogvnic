@@ -37,6 +37,7 @@ function formatCampaign(
     contentGuidelines: campaign.contentGuidelines ?? null,
     requiredAssets: campaign.requiredAssets ?? null,
     videoSourceLinks: campaign.videoSourceLinks ?? null,
+    bannerUrl: campaign.bannerUrl ?? null,
     createdAt: campaign.createdAt,
     applicationCount,
     hasApplied: applicationStatus !== null,
@@ -297,6 +298,7 @@ router.post("/brand/campaigns", requireAuth, async (req, res): Promise<void> => 
       contentGuidelines: contentGuidelines?.trim() || null,
       requiredAssets: requiredAssets?.trim() || null,
       videoSourceLinks: videoSourceLinks?.trim() || null,
+      bannerUrl: req.body.bannerUrl?.trim() || null,
     })
     .returning();
 

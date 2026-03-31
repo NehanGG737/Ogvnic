@@ -1,10 +1,11 @@
 import { Router, type IRouter } from "express";
-import { eq, count, sum, desc, ne, and } from "drizzle-orm";
+import { eq, count, sum, desc, ne, and, inArray } from "drizzle-orm";
 import {
   db,
   usersTable,
   campaignsTable,
   applicationsTable,
+  submissionsTable,
   withdrawalRequestsTable,
   socialAccountsTable,
   brandProfilesTable,
@@ -338,6 +339,21 @@ router.post("/admin/campaigns/:id/pause", requireAuth, requireAdmin, async (req,
   const [c] = await db.update(campaignsTable).set({ status: "paused" }).where(eq(campaignsTable.id, id)).returning();
   if (!c) { res.status(404).json({ error: "Not found" }); return; }
   res.json({ id: c.id, status: c.status });
+});
+
+router.delete("/admin/campaigns/:id", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const id = parseInt(req.params.id, 10);
+  if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
+  // Delete submissions → applications → campaign (cascade handles most but we do it explicitly)
+  const apps = await db.select({ id: applicationsTable.id }).from(applicationsTable).where(eq(applicationsTable.campaignId, id));
+  if (apps.length > 0) {
+    const appIds = apps.map(a => a.id);
+    await db.delete(submissionsTable).where(inArray(submissionsTable.applicationId, appIds));
+  }
+  await db.delete(applicationsTable).where(eq(applicationsTable.campaignId, id));
+  const [deleted] = await db.delete(campaignsTable).where(eq(campaignsTable.id, id)).returning();
+  if (!deleted) { res.status(404).json({ error: "Campaign not found" }); return; }
+  res.json({ success: true, id });
 });
 
 export default router;

@@ -17,6 +17,7 @@ export const campaignsTable = pgTable("campaigns", {
   contentGuidelines: text("content_guidelines"),
   requiredAssets: text("required_assets"),
   videoSourceLinks: text("video_source_links"),
+  bannerUrl: text("banner_url"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

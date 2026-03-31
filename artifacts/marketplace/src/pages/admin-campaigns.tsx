@@ -5,9 +5,19 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { IndianRupee, CheckCircle, XCircle, PauseCircle, ChevronLeft, ChevronRight, Users } from "lucide-react";
+import { IndianRupee, CheckCircle, XCircle, PauseCircle, ChevronLeft, ChevronRight, Users, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { customFetch } from "@workspace/api-client-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 type Campaign = {
   id: number;
@@ -45,6 +55,7 @@ function fmt(n: number) {
 
 export default function AdminCampaigns() {
   const [page, setPage] = useState(1);
+  const [deleteId, setDeleteId] = useState<number | null>(null);
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -71,7 +82,17 @@ export default function AdminCampaigns() {
     onError: () => toast({ title: "Error pausing campaign", variant: "destructive" }),
   });
 
-  const isBusy = isApproving || isRejecting || isPausing;
+  const { mutate: deleteCampaign, isPending: isDeleting } = useMutation({
+    mutationFn: (id: number) => customFetch(`/api/admin/campaigns/${id}`, { method: "DELETE" }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admin", "campaigns"] });
+      toast({ title: "Campaign deleted permanently" });
+      setDeleteId(null);
+    },
+    onError: () => { toast({ title: "Error deleting campaign", variant: "destructive" }); setDeleteId(null); },
+  });
+
+  const isBusy = isApproving || isRejecting || isPausing || isDeleting;
   const totalPages = Math.ceil((data?.total ?? 0) / (data?.limit ?? 20));
 
   return (
@@ -142,6 +163,10 @@ export default function AdminCampaigns() {
                           Reject
                         </Button>
                       )}
+                      <Button size="sm" variant="outline" className="gap-1.5 text-red-700 border-red-300 hover:bg-red-50" disabled={isBusy} onClick={() => setDeleteId(campaign.id)}>
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Delete
+                      </Button>
                     </div>
                   </div>
                 </CardContent>
@@ -164,6 +189,27 @@ export default function AdminCampaigns() {
           </div>
         )}
       </div>
+
+      <AlertDialog open={deleteId !== null} onOpenChange={open => { if (!open) setDeleteId(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this campaign?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete the campaign, all applications, and all submissions. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-red-600 hover:bg-red-700 text-white"
+              disabled={isDeleting}
+              onClick={() => { if (deleteId) deleteCampaign(deleteId); }}
+            >
+              {isDeleting ? "Deleting..." : "Yes, Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AdminLayout>
   );
 }

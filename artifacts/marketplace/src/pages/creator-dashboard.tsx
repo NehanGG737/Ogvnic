@@ -76,6 +76,7 @@ type Campaign = {
   hasApplied: boolean;
   applicationStatus: string | null;
   contentType: "ugc" | "clipping";
+  bannerUrl?: string | null;
 };
 
 type CampaignsResponse = {
@@ -121,11 +122,15 @@ function CampaignCard({
       className="border-border/60 overflow-hidden hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 flex flex-col cursor-pointer group"
       onClick={() => onView(campaign.id)}
     >
-      <div className={`relative bg-gradient-to-br ${gradient} h-28 flex flex-col justify-between p-3`}>
-        <div className="flex justify-end">
+      <div className={`relative h-28 flex flex-col justify-between p-3 ${campaign.bannerUrl ? "" : `bg-gradient-to-br ${gradient}`}`}>
+        {campaign.bannerUrl && (
+          <img src={campaign.bannerUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
+        )}
+        <div className={`absolute inset-0 ${campaign.bannerUrl ? "bg-black/40" : ""}`} />
+        <div className="relative flex justify-end">
           <PlatformIcons platform={campaign.platform} />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="relative flex items-center gap-2">
           <div className="h-7 w-7 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white font-bold text-xs border border-white/30">
             {initial}
           </div>
@@ -135,7 +140,7 @@ function CampaignCard({
           </div>
         </div>
         {/* Content type badge */}
-        <div className="absolute bottom-2 right-2">
+        <div className="absolute bottom-2 right-2 z-10">
           <span className={`text-[9px] font-extrabold tracking-wider px-1.5 py-0.5 rounded-full uppercase ${
             campaign.contentType === "clipping"
               ? "bg-pink-500 text-white"
@@ -146,7 +151,7 @@ function CampaignCard({
         </div>
 
         {applicationStatus && (
-          <div className="absolute top-2 left-2">
+          <div className="absolute top-2 left-2 z-10">
             <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
               applicationStatus === "approved" ? "bg-emerald-500 text-white" :
               applicationStatus === "applied" ? "bg-amber-400 text-amber-900" :
@@ -248,16 +253,16 @@ const QUICK_ACTIONS = [
   },
   {
     icon: Link2,
-    iconColor: "text-purple-500",
-    iconBg: "bg-purple-500/10",
+    iconColor: "text-orange-500",
+    iconBg: "bg-orange-500/10",
     label: "Social Accounts",
     sub: "Manage connected profiles",
     path: "/accounts",
   },
   {
     icon: Compass,
-    iconColor: "text-orange-500",
-    iconBg: "bg-orange-500/10",
+    iconColor: "text-pink-500",
+    iconBg: "bg-pink-500/10",
     label: "Browse Campaigns",
     sub: "Explore new earning opportunities",
     path: "/discover",
@@ -368,18 +373,19 @@ export default function CreatorDashboard() {
         {/* ── Quick Actions (above stats) ── */}
         <div className="space-y-3">
           <h2 className="text-xl font-bold">Quick Actions</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
             {QUICK_ACTIONS.map(({ icon: Icon, iconColor, iconBg, label, sub, path }) => (
               <button
                 key={label}
                 onClick={() => navigate(path)}
-                className="group text-left rounded-2xl border border-border/60 bg-card p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group text-left rounded-2xl bg-white dark:bg-card border border-border/40 p-5 shadow-sm hover:shadow-xl hover:-translate-y-[3px] hover:border-border/80 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                style={{ cursor: "pointer" }}
               >
-                <div className={`h-10 w-10 rounded-xl flex items-center justify-center mb-3 ${iconBg} ${iconColor}`}>
+                <div className={`h-11 w-11 rounded-full flex items-center justify-center mb-4 ${iconBg} ${iconColor} group-hover:scale-110 transition-transform duration-200`}>
                   <Icon className="h-5 w-5" />
                 </div>
-                <p className="font-bold text-sm text-foreground group-hover:text-primary transition-colors">{label}</p>
-                <p className="text-xs text-muted-foreground mt-0.5 leading-snug">{sub}</p>
+                <p className="font-bold text-[13px] text-foreground group-hover:text-primary transition-colors leading-tight">{label}</p>
+                <p className="text-[11px] text-muted-foreground mt-1 leading-snug">{sub}</p>
               </button>
             ))}
           </div>

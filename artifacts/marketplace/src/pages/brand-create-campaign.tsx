@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCreateCampaign, getGetBrandCampaignsQueryKey } from "@workspace/api-client-react";
@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
-import { IndianRupee, Youtube, Instagram, Layers, ArrowLeft, Video, Scissors, Plus, Trash2, CheckCircle2 } from "lucide-react";
+import { IndianRupee, Youtube, Instagram, Layers, ArrowLeft, Video, Scissors, Plus, Trash2, CheckCircle2, ImagePlus, X } from "lucide-react";
 
 const NICHES = ["Tech", "Fitness", "Finance", "Entertainment", "Education", "Lifestyle", "Gaming", "Beauty", "Food", "Travel", "Other"];
 
@@ -67,6 +67,10 @@ export default function BrandCreateCampaign() {
   const [contentGuidelines, setContentGuidelines] = useState("");
   const [requiredAssets, setRequiredAssets] = useState("");
   const [videoLinks, setVideoLinks] = useState<string[]>([""]);
+  const [bannerDataUrl, setBannerDataUrl] = useState<string | null>(null);
+  const [bannerFileName, setBannerFileName] = useState<string>("");
+  const [bannerError, setBannerError] = useState("");
+  const bannerInputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
 
   const { mutate, isPending } = useCreateCampaign({
@@ -80,6 +84,16 @@ export default function BrandCreateCampaign() {
       },
     },
   });
+
+  function handleBannerFile(file: File) {
+    setBannerError("");
+    const allowed = ["image/jpeg", "image/png", "image/webp"];
+    if (!allowed.includes(file.type)) { setBannerError("Only JPG, PNG, or WEBP images allowed."); return; }
+    if (file.size > 2 * 1024 * 1024) { setBannerError("Image must be under 2MB."); return; }
+    const reader = new FileReader();
+    reader.onload = e => { setBannerDataUrl(e.target?.result as string); setBannerFileName(file.name); };
+    reader.readAsDataURL(file);
+  }
 
   function addVideoLink() {
     setVideoLinks(prev => [...prev, ""]);
@@ -131,6 +145,7 @@ export default function BrandCreateCampaign() {
         contentGuidelines: contentGuidelines.trim() || undefined,
         requiredAssets: requiredAssets.trim() || undefined,
         videoSourceLinks: contentType === "clipping" ? filledLinks.join("\n") : undefined,
+        bannerUrl: bannerDataUrl ?? undefined,
       } as Parameters<typeof mutate>[0]["data"],
     });
   }
@@ -200,6 +215,49 @@ export default function BrandCreateCampaign() {
               </div>
 
               {/* ── Separator ── */}
+              <div className="border-t" />
+
+              {/* ── Banner Upload ── */}
+              <div className="space-y-2">
+                <Label>Campaign Banner <span className="text-muted-foreground text-xs">(optional — shown on campaign cards)</span></Label>
+                <input
+                  ref={bannerInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={e => { const f = e.target.files?.[0]; if (f) handleBannerFile(f); }}
+                />
+                {bannerDataUrl ? (
+                  <div className="relative rounded-xl overflow-hidden border border-border">
+                    <img src={bannerDataUrl} alt="Banner preview" className="w-full h-40 object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => { setBannerDataUrl(null); setBannerFileName(""); if (bannerInputRef.current) bannerInputRef.current.value = ""; }}
+                      className="absolute top-2 right-2 h-7 w-7 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 transition-colors"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                    <div className="absolute bottom-2 left-2 bg-black/50 text-white text-xs px-2 py-0.5 rounded-full">
+                      {bannerFileName}
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => bannerInputRef.current?.click()}
+                    disabled={isPending}
+                    className="w-full h-32 rounded-xl border-2 border-dashed border-border hover:border-primary/60 hover:bg-primary/5 transition-all flex flex-col items-center justify-center gap-2 text-muted-foreground"
+                  >
+                    <ImagePlus className="h-8 w-8 opacity-50" />
+                    <div className="text-center">
+                      <p className="text-sm font-medium">Click to upload banner</p>
+                      <p className="text-xs">JPG, PNG, WEBP · Max 2MB</p>
+                    </div>
+                  </button>
+                )}
+                {bannerError && <p className="text-xs text-destructive font-medium">{bannerError}</p>}
+              </div>
+
               <div className="border-t" />
 
               <div className="space-y-2">

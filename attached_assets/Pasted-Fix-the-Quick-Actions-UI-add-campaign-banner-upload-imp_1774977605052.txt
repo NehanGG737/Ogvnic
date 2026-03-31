@@ -1,0 +1,324 @@
+Fix the Quick Actions UI, add campaign banner upload, improve admin controls, and make the homepage fully mobile responsive and professional.
+
+---
+
+🎯 GOAL
+
+- Fix broken Quick Actions UI (must look premium)
+- Add banner upload in campaign creation
+- Add admin delete campaign feature
+- Fix mobile UI completely (VERY IMPORTANT)
+
+---
+
+🔥 1. FIX QUICK ACTIONS (NOT OPTIONAL — MUST LOOK PREMIUM)
+
+---
+
+❌ CURRENT ISSUE:
+
+- Looks like basic grey boxes
+- No visual hierarchy
+- Not clickable-looking
+- Not modern
+
+---
+
+✅ REBUILD QUICK ACTIONS FROM SCRATCH
+
+---
+
+📦 DESIGN:
+
+Each Quick Action should be:
+
+👉 A PREMIUM CARD BUTTON
+
+---
+
+🎨 STYLE:
+
+- Background: white
+- Border-radius: 16px
+- Shadow: soft (not heavy)
+- Padding: 20px
+- Cursor: pointer
+
+---
+
+---
+
+✨ CARD CONTENT:
+
+Each card must include:
+
+- Icon (inside colored circular background)
+- Title (bold)
+- Subtext (small, muted)
+
+---
+
+---
+
+🎨 ICON COLORS:
+
+- My Campaigns → Purple
+- Withdraw → Green
+- Analytics → Blue
+- Social Accounts → Orange
+- Browse → Pink gradient
+
+---
+
+---
+
+⚡ HOVER EFFECT:
+
+- translateY(-3px)
+- stronger shadow
+- slight glow
+
+---
+
+---
+
+📐 LAYOUT:
+
+- Desktop: 3 cards per row
+- Mobile: 2 cards per row
+- Gap: 16px
+
+---
+
+---
+
+🚨 IMPORTANT FIX:
+
+👉 Make entire card clickable (not just text)
+
+---
+
+---
+
+🖼️ 2. ADD CAMPAIGN BANNER UPLOAD (BRAND SIDE)
+
+---
+
+In campaign creation form:
+
+👉 Add field:
+
+"Upload Campaign Banner"
+
+---
+
+INPUT TYPE:
+
+- File upload (image only)
+
+---
+
+VALIDATION:
+
+- Required
+- Max size: 2MB
+- Formats: JPG, PNG, WEBP
+
+---
+
+---
+
+🧠 STORE IN DATABASE:
+
+Add field:
+
+👉 banner_url
+
+---
+
+---
+
+🎨 FRONTEND USE:
+
+- Show banner at top of campaign cards
+- Full width image
+- Height: ~160px
+- object-fit: cover
+
+---
+
+---
+
+🛠️ 3. ADMIN DELETE CAMPAIGN FEATURE
+
+---
+
+In admin panel:
+
+👉 Add "Delete" button for each campaign
+
+---
+
+WHEN CLICKED:
+
+- Show confirmation modal:
+  "Are you sure you want to delete this campaign?"
+
+---
+
+---
+
+ON CONFIRM:
+
+- Delete campaign from database
+- Remove all related submissions
+- Remove applications
+
+---
+
+---
+
+⚠️ SECURITY:
+
+Only admin can delete
+
+---
+
+---
+
+📱 4. MOBILE UI FIX (VERY IMPORTANT — CURRENTLY BROKEN)
+
+---
+
+❌ CURRENT ISSUE:
+
+- Layout broken
+- Elements too big
+- Bad spacing
+- Not responsive
+
+---
+
+---
+
+✅ FIX RESPONSIVENESS:
+
+---
+
+📐 GLOBAL RULES:
+
+- Use flex + grid properly
+- Avoid fixed widths
+- Use % or responsive units
+
+---
+
+---
+
+🧱 HERO SECTION:
+
+- Stack vertically
+- Center align text
+- Reduce font size
+- Buttons full width
+
+---
+
+---
+
+📦 CARDS:
+
+- 1 column on mobile
+- Full width
+- Proper spacing
+
+---
+
+---
+
+🎯 QUICK ACTIONS:
+
+- 2 per row
+- Clean spacing
+
+---
+
+---
+
+📊 CAMPAIGNS:
+
+- Horizontal scroll OR 1 column
+- Smaller cards
+
+---
+
+---
+
+🧠 TEXT FIX:
+
+- Reduce font size on mobile
+- Avoid long lines
+
+---
+
+---
+
+⚡ PERFORMANCE:
+
+- Remove heavy gradients on mobile
+- Reduce shadows slightly
+
+---
+
+---
+
+✨ 5. GENERAL UI CLEANUP
+
+---
+
+❌ REMOVE:
+
+- Extra text clutter
+- Too many gradients
+- Heavy borders
+- Overlapping styles
+
+---
+
+---
+
+✅ KEEP:
+
+- Clean spacing
+- Minimal design
+- Strong hierarchy
+
+---
+
+---
+
+🎯 FINAL RESULT
+
+App should feel like:
+
+👉 Real startup product  
+👉 Clean  
+👉 Fast  
+👉 Mobile-first  
+👉 Professional  
+
+---
+
+Users should:
+
+- Instantly understand UI
+- Easily click actions
+- Navigate smoothly
+
+---
+
+This is CRITICAL:
+
+👉 If UI looks bad → users leave instantly
+
+Fix everything properly, not partially
