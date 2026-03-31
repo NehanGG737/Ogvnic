@@ -1,0 +1,185 @@
+Redesign the Creator Dashboard to be minimal, clean, and professional by removing unnecessary elements and improving the Quick Actions section.
+
+---
+
+🎯 GOAL
+
+- Remove clutter
+- Make UI clean and premium
+- Bring Quick Actions to top
+- Improve visual hierarchy
+
+---
+
+🧹 1. REMOVE UNNECESSARY ELEMENTS
+
+---
+
+❌ REMOVE completely:
+
+- "Connect New Video" button (top right)
+- "Here’s how your content is performing" text
+- "Your views are manually verified..." info banner
+- Any extra helper/descriptive text under Overview
+
+---
+
+👉 Keep ONLY:
+
+- "Overview" title
+- Stats cards (Earnings, Views, Posts, Campaigns)
+
+---
+
+---
+
+⬆️ 2. MOVE QUICK ACTIONS TO TOP
+
+---
+
+Move "Quick Actions" section:
+
+👉 Place it RIGHT BELOW "Overview"
+
+👉 ABOVE stats cards
+
+---
+
+---
+
+🎨 3. REDESIGN QUICK ACTIONS (IMPORTANT)
+
+---
+
+Replace current basic buttons with:
+
+👉 CLEAN CARD BUTTONS (modern SaaS style)
+
+---
+
+📦 LAYOUT:
+
+- Grid layout
+- Desktop: 3 per row
+- Mobile: 2 per row
+
+---
+
+🎴 EACH ACTION CARD:
+
+Include:
+
+- Icon (top left)
+- Title (bold)
+- Subtext (small, muted)
+
+---
+
+---
+
+✨ ACTION ITEMS:
+
+1. My Campaigns  
+   → "View and manage your campaigns"
+
+2. Withdraw  
+   → "Withdraw your earnings"
+
+3. Analytics  
+   → "Track your performance"
+
+4. Social Accounts  
+   → "Manage connected accounts"
+
+5. Browse Campaigns  
+   → "Discover new opportunities"
+
+---
+
+---
+
+🎨 4. VISUAL STYLE (VERY IMPORTANT)
+
+---
+
+Cards should have:
+
+- Background: white
+- Border radius: 14–16px
+- Soft shadow
+- Padding: spacious (16–20px)
+
+---
+
+HOVER EFFECT:
+
+- Slight lift (translateY)
+- Shadow increase
+- Subtle glow
+
+---
+
+---
+
+🎯 5. REMOVE OLD BUTTON STYLE
+
+---
+
+❌ Remove:
+
+- Flat grey buttons
+- Outlined buttons
+- Cluttered layout
+
+---
+
+---
+
+📐 6. SPACING & ALIGNMENT
+
+---
+
+- Add proper vertical spacing (24px between sections)
+- Align everything left
+- Maintain consistent padding
+
+---
+
+---
+
+⚡ 7. PERFORMANCE
+
+---
+
+- Remove unnecessary components
+- Avoid re-renders
+- Keep layout lightweight
+
+---
+
+---
+
+🎯 FINAL RESULT
+
+Dashboard should feel:
+
+👉 Clean  
+👉 Minimal  
+👉 Premium  
+👉 Professional  
+
+---
+
+User should immediately see:
+
+1. Quick Actions (what to do)
+2. Stats (performance)
+3. Campaigns (engagement)
+
+---
+
+This is NOT just UI cleanup:
+
+🔥 Improves usability  
+🔥 Reduces confusion  
+🔥 Increases engagement  

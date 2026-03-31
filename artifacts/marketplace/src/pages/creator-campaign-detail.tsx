@@ -29,7 +29,6 @@ import {
   AlertCircle,
   ScrollText,
   Image,
-  RefreshCw,
 } from "lucide-react";
 
 type CampaignDetail = {
@@ -176,21 +175,6 @@ export default function CreatorCampaignDetail() {
     },
   });
 
-  const syncMutation = useMutation({
-    mutationFn: () =>
-      // Pass a 120s signal to override the default 2s customFetch timeout —
-      // Apify actor runs can take up to 90s to return
-      customFetch(`/api/creator/submissions/${data?.submission?.id}/sync-views`, {
-        method: "POST",
-        signal: AbortSignal.timeout(120_000),
-      }),
-    onSuccess: (result: { totalViews: number; earningsDelta: number }) => {
-      queryClient.invalidateQueries({ queryKey: ["creator-campaign", campaignId] });
-      const earned = result.earningsDelta > 0 ? ` +₹${result.earningsDelta} added to wallet!` : "";
-      toast({ title: "Views updated! 📊", description: `${result.totalViews.toLocaleString("en-IN")} total views.${earned}` });
-    },
-    onError: (err: Error) => toast({ title: "Sync failed", description: err.message, variant: "destructive" }),
-  });
 
   const fmtCurrency = (n: number) =>
     new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
@@ -336,16 +320,6 @@ export default function CreatorCampaignDetail() {
                     <CardTitle className="flex items-center gap-2 text-base text-green-700">
                       <CheckCircle2 className="h-5 w-5" /> Content Submitted ✅
                     </CardTitle>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => syncMutation.mutate()}
-                      disabled={syncMutation.isPending}
-                      className="h-8 gap-1.5 text-xs border-green-500/30 hover:bg-green-500/10 hover:text-green-700"
-                    >
-                      <RefreshCw className={`h-3.5 w-3.5 ${syncMutation.isPending ? "animate-spin" : ""}`} />
-                      {syncMutation.isPending ? "Syncing…" : "Refresh Views"}
-                    </Button>
                   </div>
                 </CardHeader>
                 <CardContent className="space-y-4">

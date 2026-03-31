@@ -14,35 +14,26 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
-import {
   Eye,
   IndianRupee,
   Video,
   TrendingUp,
   ArrowUpRight,
-  PlusCircle,
   Search,
   BarChart2,
   Link2,
   Clock3,
   CheckCircle2,
   XCircle,
-  Info,
   Users,
   Youtube,
   Instagram,
-  Layers,
   ChevronRight,
+  Wallet,
+  Compass,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-// Niche → gradient map for banner backgrounds
 const NICHE_GRADIENTS: Record<string, string> = {
   fitness: "from-orange-600 to-red-700",
   food: "from-yellow-500 to-orange-600",
@@ -57,7 +48,7 @@ const NICHE_GRADIENTS: Record<string, string> = {
 };
 
 function getBannerGradient(niche: string, platform: string) {
-  return NICHE_GRADIENTS[niche.toLowerCase()] ??
+  return NICHE_GRADIENTS[niche?.toLowerCase()] ??
     (platform === "youtube" ? "from-red-700 to-red-900"
     : platform === "instagram" ? "from-pink-600 to-purple-700"
     : "from-primary to-primary/70");
@@ -98,69 +89,13 @@ function PlatformIcons({ platform }: { platform: string }) {
   );
 }
 
-function ApplyButton({ campaign, onApply, applying, onView }: {
-  campaign: Campaign;
-  onApply: (id: number) => void;
-  applying: boolean;
-  onView: (id: number) => void;
-}) {
-  const { applicationStatus } = campaign;
-
-  if (applicationStatus === "approved") {
-    return (
-      <Button
-        size="sm"
-        className="w-full gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
-        onClick={(e) => { e.stopPropagation(); onView(campaign.id); }}
-      >
-        <CheckCircle2 className="h-3.5 w-3.5" /> Submit Content
-      </Button>
-    );
-  }
-  if (applicationStatus === "applied") {
-    return (
-      <Button
-        disabled
-        size="sm"
-        variant="outline"
-        className="w-full gap-1.5 border-amber-500/30 text-amber-600 bg-amber-500/5"
-      >
-        <Clock3 className="h-3.5 w-3.5" /> Under Review
-      </Button>
-    );
-  }
-  if (applicationStatus === "rejected") {
-    return (
-      <Button
-        disabled
-        size="sm"
-        variant="outline"
-        className="w-full gap-1.5 border-red-400/30 text-red-500 bg-red-500/5"
-      >
-        <XCircle className="h-3.5 w-3.5" /> Not Selected
-      </Button>
-    );
-  }
-  return (
-    <Button
-      size="sm"
-      className="w-full font-bold"
-      onClick={(e) => { e.stopPropagation(); onApply(campaign.id); }}
-      disabled={applying}
-    >
-      {applying ? "Applying..." : "Apply Now"}
-    </Button>
-  );
-}
-
 function CampaignCard({
-  campaign, onApply, applying, onView, size = "normal",
+  campaign, onApply, applying, onView,
 }: {
   campaign: Campaign;
   onApply: (id: number) => void;
   applying: boolean;
   onView: (id: number) => void;
-  size?: "featured" | "normal";
 }) {
   const fmt = (n: number) =>
     new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
@@ -170,21 +105,17 @@ function CampaignCard({
     (campaign.applicationCount * campaign.payoutPer1000Views * 1000) / campaign.budget * 100
   ));
   const initial = campaign.brandName.charAt(0).toUpperCase();
+  const { applicationStatus } = campaign;
 
   return (
     <Card
-      className={`border-border/60 overflow-hidden hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 flex flex-col cursor-pointer group
-        ${size === "featured" ? "min-w-[240px] w-[240px]" : ""}`}
+      className="border-border/60 overflow-hidden hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 flex flex-col cursor-pointer group"
       onClick={() => onView(campaign.id)}
     >
-      {/* Banner */}
-      <div className={`relative bg-gradient-to-br ${gradient} ${size === "featured" ? "h-32" : "h-28"} flex flex-col justify-between p-3`}>
-        {/* Platform icons top-right */}
+      <div className={`relative bg-gradient-to-br ${gradient} h-28 flex flex-col justify-between p-3`}>
         <div className="flex justify-end">
           <PlatformIcons platform={campaign.platform} />
         </div>
-
-        {/* Brand info bottom */}
         <div className="flex items-center gap-2">
           <div className="h-7 w-7 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white font-bold text-xs border border-white/30">
             {initial}
@@ -194,31 +125,25 @@ function CampaignCard({
             <p className="text-white/60 text-[10px] mt-0.5 capitalize">{campaign.niche}</p>
           </div>
         </div>
-
-        {/* Applied badge overlay */}
-        {campaign.applicationStatus && (
+        {applicationStatus && (
           <div className="absolute top-2 left-2">
             <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-              campaign.applicationStatus === "approved" ? "bg-emerald-500 text-white" :
-              campaign.applicationStatus === "applied" ? "bg-amber-400 text-amber-900" :
+              applicationStatus === "approved" ? "bg-emerald-500 text-white" :
+              applicationStatus === "applied" ? "bg-amber-400 text-amber-900" :
               "bg-red-500 text-white"
             }`}>
-              {campaign.applicationStatus === "approved" ? "Approved" :
-               campaign.applicationStatus === "applied" ? "Applied" : "Rejected"}
+              {applicationStatus === "approved" ? "Approved" :
+               applicationStatus === "applied" ? "Applied" : "Rejected"}
             </span>
           </div>
         )}
       </div>
 
-      {/* Card body */}
       <CardContent className="p-3 flex-1 flex flex-col gap-2.5">
-        <div>
-          <h3 className="font-bold text-sm leading-snug line-clamp-2 group-hover:text-primary transition-colors">
-            {campaign.title}
-          </h3>
-        </div>
+        <h3 className="font-bold text-sm leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+          {campaign.title}
+        </h3>
 
-        {/* Budget bar */}
         <div>
           <div className="flex items-center justify-between text-[10px] text-muted-foreground mb-1">
             <span className="font-medium">{fmt(campaign.budget)} budget</span>
@@ -228,14 +153,10 @@ function CampaignCard({
             </span>
           </div>
           <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-            <div
-              className="h-full bg-primary rounded-full transition-all"
-              style={{ width: `${Math.max(2, budgetUsedPct)}%` }}
-            />
+            <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${Math.max(2, budgetUsedPct)}%` }} />
           </div>
         </div>
 
-        {/* Payout + deadline */}
         <div className="flex items-center justify-between">
           <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-bold px-2 py-0.5">
             ₹{campaign.payoutPer1000Views}/1K
@@ -245,21 +166,32 @@ function CampaignCard({
           </span>
         </div>
 
-        <ApplyButton
-          campaign={campaign}
-          onApply={onApply}
-          applying={applying}
-          onView={onView}
-        />
+        {applicationStatus === "approved" ? (
+          <Button size="sm" className="w-full gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold" onClick={(e) => { e.stopPropagation(); onView(campaign.id); }}>
+            <CheckCircle2 className="h-3.5 w-3.5" /> Submit Content
+          </Button>
+        ) : applicationStatus === "applied" ? (
+          <Button disabled size="sm" variant="outline" className="w-full gap-1.5 border-amber-500/30 text-amber-600 bg-amber-500/5">
+            <Clock3 className="h-3.5 w-3.5" /> Under Review
+          </Button>
+        ) : applicationStatus === "rejected" ? (
+          <Button disabled size="sm" variant="outline" className="w-full gap-1.5 border-red-400/30 text-red-500 bg-red-500/5">
+            <XCircle className="h-3.5 w-3.5" /> Not Selected
+          </Button>
+        ) : (
+          <Button size="sm" className="w-full font-bold" onClick={(e) => { e.stopPropagation(); onApply(campaign.id); }} disabled={applying}>
+            {applying ? "Applying..." : "Apply Now"}
+          </Button>
+        )}
       </CardContent>
     </Card>
   );
 }
 
-function CampaignCardSkeleton({ size = "normal" }: { size?: "featured" | "normal" }) {
+function CampaignCardSkeleton() {
   return (
-    <div className={`rounded-xl overflow-hidden border border-border/40 ${size === "featured" ? "min-w-[240px] w-[240px]" : ""}`}>
-      <Skeleton className={size === "featured" ? "h-32" : "h-28"} />
+    <div className="rounded-xl overflow-hidden border border-border/40">
+      <Skeleton className="h-28" />
       <div className="p-3 space-y-2">
         <Skeleton className="h-4 w-3/4" />
         <Skeleton className="h-2 w-full" />
@@ -269,11 +201,53 @@ function CampaignCardSkeleton({ size = "normal" }: { size?: "featured" | "normal
   );
 }
 
+const QUICK_ACTIONS = [
+  {
+    icon: TrendingUp,
+    iconColor: "text-primary",
+    iconBg: "bg-primary/10",
+    label: "My Campaigns",
+    sub: "View and manage your campaigns",
+    path: "/creator/applications",
+  },
+  {
+    icon: Wallet,
+    iconColor: "text-emerald-600",
+    iconBg: "bg-emerald-500/10",
+    label: "Withdraw",
+    sub: "Withdraw your earnings",
+    path: "/wallet",
+  },
+  {
+    icon: BarChart2,
+    iconColor: "text-blue-500",
+    iconBg: "bg-blue-500/10",
+    label: "Analytics",
+    sub: "Track your performance",
+    path: "/analytics",
+  },
+  {
+    icon: Link2,
+    iconColor: "text-purple-500",
+    iconBg: "bg-purple-500/10",
+    label: "Social Accounts",
+    sub: "Manage connected accounts",
+    path: "/accounts",
+  },
+  {
+    icon: Compass,
+    iconColor: "text-orange-500",
+    iconBg: "bg-orange-500/10",
+    label: "Browse Campaigns",
+    sub: "Discover new opportunities",
+    path: "/discover",
+  },
+];
+
 export default function CreatorDashboard() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [showComingSoon, setShowComingSoon] = useState(false);
   const [applyingId, setApplyingId] = useState<number | null>(null);
 
   const { data: profile, isLoading: profileLoading } = useGetCreatorProfile({
@@ -284,7 +258,6 @@ export default function CreatorDashboard() {
     query: { queryKey: getGetCreatorDashboardQueryKey(), retry: 1 },
   });
 
-  // Fetch campaigns — API returns { campaigns: [...], total, page, limit }
   const { data: campaignsResp, isLoading: campaignsLoading } = useQuery<CampaignsResponse>({
     queryKey: ["campaigns", 1],
     queryFn: () => customFetch("/api/campaigns?limit=20&page=1"),
@@ -312,7 +285,7 @@ export default function CreatorDashboard() {
       });
       toast({ title: "Applied! 🎉", description: "The brand will review your profile." });
     },
-    onError: (err: unknown, id) => {
+    onError: (err: unknown) => {
       setApplyingId(null);
       toast({ title: "Couldn't apply", description: (err as { message?: string })?.message ?? "Try again.", variant: "destructive" });
     },
@@ -366,28 +339,30 @@ export default function CreatorDashboard() {
     <DashboardLayout>
       <div className="space-y-8">
 
-        {/* Header */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h1 className="text-3xl font-extrabold tracking-tight">Overview</h1>
-            <p className="text-muted-foreground mt-1">Here's how your content is performing.</p>
+        {/* Header — title only, no subtitle, no button */}
+        <h1 className="text-3xl font-extrabold tracking-tight">Overview</h1>
+
+        {/* ── Quick Actions (above stats) ── */}
+        <div className="space-y-3">
+          <h2 className="text-xl font-bold">Quick Actions</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {QUICK_ACTIONS.map(({ icon: Icon, iconColor, iconBg, label, sub, path }) => (
+              <button
+                key={label}
+                onClick={() => navigate(path)}
+                className="group text-left rounded-2xl border border-border/60 bg-card p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <div className={`h-10 w-10 rounded-xl flex items-center justify-center mb-3 ${iconBg} ${iconColor}`}>
+                  <Icon className="h-5 w-5" />
+                </div>
+                <p className="font-bold text-sm text-foreground group-hover:text-primary transition-colors">{label}</p>
+                <p className="text-xs text-muted-foreground mt-0.5 leading-snug">{sub}</p>
+              </button>
+            ))}
           </div>
-          <Button
-            className="rounded-full shadow-md font-bold px-6 gap-2"
-            onClick={() => setShowComingSoon(true)}
-          >
-            <PlusCircle className="h-5 w-5" />
-            Connect New Video
-          </Button>
         </div>
 
-        {/* Manual verification notice */}
-        <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl px-4 py-3 text-sm text-blue-700 flex items-center gap-2">
-          <Info className="h-4 w-4 shrink-0" />
-          📊 Your views are manually verified and updated within 12–24 hours
-        </div>
-
-        {/* Stats Grid */}
+        {/* ── Stats Grid ── */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {isLoading
             ? Array(4).fill(0).map((_, i) => <Skeleton key={i} className="h-36 rounded-2xl" />)
@@ -413,7 +388,7 @@ export default function CreatorDashboard() {
               ))}
         </div>
 
-        {/* ── Featured Campaigns (4-column grid) ── */}
+        {/* ── Featured Campaigns ── */}
         {(campaignsLoading || featured.length > 0) && (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
@@ -443,7 +418,7 @@ export default function CreatorDashboard() {
           </div>
         )}
 
-        {/* ── All Campaigns (grid) ── */}
+        {/* ── All Campaigns ── */}
         <div className="space-y-3">
           <h2 className="text-xl font-bold">All Campaigns</h2>
 
@@ -455,7 +430,7 @@ export default function CreatorDashboard() {
             <Card className="border-dashed py-16">
               <div className="text-center text-muted-foreground">
                 <Video className="h-10 w-10 mx-auto mb-3 opacity-30" />
-                <p className="font-medium">No campaigns available right now — check back soon 👀</p>
+                <p className="font-medium">No campaigns available right now — check back soon.</p>
                 <Button variant="outline" className="mt-4" onClick={() => navigate("/discover")}>
                   Browse All Campaigns
                 </Button>
@@ -476,44 +451,7 @@ export default function CreatorDashboard() {
           )}
         </div>
 
-        {/* Quick Actions */}
-        <div className="space-y-3">
-          <h2 className="text-xl font-bold">Quick Actions</h2>
-          <Card className="border-border/50">
-            <CardContent className="p-4 grid grid-cols-2 sm:grid-cols-3 gap-2">
-              <Button variant="outline" className="justify-start h-11" onClick={() => navigate("/creator/applications")}>
-                <TrendingUp className="mr-2 h-4 w-4 text-primary" /> My Campaigns
-              </Button>
-              <Button variant="outline" className="justify-start h-11" onClick={() => navigate("/wallet")}>
-                <IndianRupee className="mr-2 h-4 w-4 text-emerald-500" /> Withdraw
-              </Button>
-              <Button variant="outline" className="justify-start h-11" onClick={() => navigate("/analytics")}>
-                <BarChart2 className="mr-2 h-4 w-4 text-blue-500" /> Analytics
-              </Button>
-              <Button variant="outline" className="justify-start h-11" onClick={() => navigate("/accounts")}>
-                <Link2 className="mr-2 h-4 w-4 text-purple-500" /> Social Accounts
-              </Button>
-              <Button variant="outline" className="justify-start h-11" onClick={() => navigate("/discover")}>
-                <Search className="mr-2 h-4 w-4 text-primary" /> Browse All
-              </Button>
-            </CardContent>
-          </Card>
-        </div>
-
       </div>
-
-      {/* Coming Soon Modal */}
-      <Dialog open={showComingSoon} onOpenChange={setShowComingSoon}>
-        <DialogContent className="sm:max-w-sm text-center">
-          <DialogHeader>
-            <DialogTitle className="text-center text-xl font-bold">Feature coming soon</DialogTitle>
-            <DialogDescription className="text-center mt-2">
-              Video connection is being built. You'll be able to link your YouTube Shorts and Instagram Reels directly from here.
-            </DialogDescription>
-          </DialogHeader>
-          <Button className="w-full mt-2" onClick={() => setShowComingSoon(false)}>Got it</Button>
-        </DialogContent>
-      </Dialog>
     </DashboardLayout>
   );
 }
