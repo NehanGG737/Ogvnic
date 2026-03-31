@@ -119,3 +119,47 @@ export interface BrandDashboard {
   totalViews: number;
   recentActivity: ActivityItem[];
 }
+
+export type SocialAccountPlatform =
+  (typeof SocialAccountPlatform)[keyof typeof SocialAccountPlatform];
+
+export const SocialAccountPlatform = {
+  instagram: "instagram",
+  youtube: "youtube",
+} as const;
+
+export interface SocialAccount {
+  id: number;
+  userId: number;
+  platform: SocialAccountPlatform;
+  username: string;
+  profileLink: string;
+  verificationCode?: string | null;
+  verified: boolean;
+  createdAt: string;
+}
+
+export type AddSocialAccountRequestPlatform =
+  (typeof AddSocialAccountRequestPlatform)[keyof typeof AddSocialAccountRequestPlatform];
+
+export const AddSocialAccountRequestPlatform = {
+  instagram: "instagram",
+  youtube: "youtube",
+} as const;
+
+export interface AddSocialAccountRequest {
+  platform: AddSocialAccountRequestPlatform;
+  profileLink: string;
+}
+
+export interface AdminVerificationItem {
+  id: number;
+  userId: number;
+  userName: string;
+  platform: string;
+  username: string;
+  profileLink: string;
+  verificationCode?: string | null;
+  verified: boolean;
+  createdAt: string;
+}

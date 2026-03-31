@@ -17,6 +17,8 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  AddSocialAccountRequest,
+  AdminVerificationItem,
   AuthResponse,
   BrandDashboard,
   CreatorDashboard,
@@ -26,6 +28,7 @@ import type {
   LoginRequest,
   OnboardingRequest,
   SignupRequest,
+  SocialAccount,
   UserProfile,
 } from "./api.schemas";
 
@@ -572,6 +575,410 @@ export function useGetCreatorProfile<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Get all social accounts for the logged-in creator
+ */
+export const getGetSocialAccountsUrl = () => {
+  return `/api/creator/accounts`;
+};
+
+export const getSocialAccounts = async (
+  options?: RequestInit,
+): Promise<SocialAccount[]> => {
+  return customFetch<SocialAccount[]>(getGetSocialAccountsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetSocialAccountsQueryKey = () => {
+  return [`/api/creator/accounts`] as const;
+};
+
+export const getGetSocialAccountsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSocialAccounts>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getSocialAccounts>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetSocialAccountsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getSocialAccounts>>
+  > = ({ signal }) => getSocialAccounts({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getSocialAccounts>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetSocialAccountsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSocialAccounts>>
+>;
+export type GetSocialAccountsQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get all social accounts for the logged-in creator
+ */
+
+export function useGetSocialAccounts<
+  TData = Awaited<ReturnType<typeof getSocialAccounts>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getSocialAccounts>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetSocialAccountsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Add a new social account
+ */
+export const getAddSocialAccountUrl = () => {
+  return `/api/creator/accounts`;
+};
+
+export const addSocialAccount = async (
+  addSocialAccountRequest: AddSocialAccountRequest,
+  options?: RequestInit,
+): Promise<SocialAccount> => {
+  return customFetch<SocialAccount>(getAddSocialAccountUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(addSocialAccountRequest),
+  });
+};
+
+export const getAddSocialAccountMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addSocialAccount>>,
+    TError,
+    { data: BodyType<AddSocialAccountRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof addSocialAccount>>,
+  TError,
+  { data: BodyType<AddSocialAccountRequest> },
+  TContext
+> => {
+  const mutationKey = ["addSocialAccount"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof addSocialAccount>>,
+    { data: BodyType<AddSocialAccountRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return addSocialAccount(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AddSocialAccountMutationResult = NonNullable<
+  Awaited<ReturnType<typeof addSocialAccount>>
+>;
+export type AddSocialAccountMutationBody = BodyType<AddSocialAccountRequest>;
+export type AddSocialAccountMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Add a new social account
+ */
+export const useAddSocialAccount = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof addSocialAccount>>,
+    TError,
+    { data: BodyType<AddSocialAccountRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof addSocialAccount>>,
+  TError,
+  { data: BodyType<AddSocialAccountRequest> },
+  TContext
+> => {
+  return useMutation(getAddSocialAccountMutationOptions(options));
+};
+
+/**
+ * @summary Delete a social account
+ */
+export const getDeleteSocialAccountUrl = (id: number) => {
+  return `/api/creator/accounts/${id}`;
+};
+
+export const deleteSocialAccount = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteSocialAccountUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteSocialAccountMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteSocialAccount>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteSocialAccount>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteSocialAccount"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteSocialAccount>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteSocialAccount(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteSocialAccountMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteSocialAccount>>
+>;
+
+export type DeleteSocialAccountMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Delete a social account
+ */
+export const useDeleteSocialAccount = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteSocialAccount>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteSocialAccount>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteSocialAccountMutationOptions(options));
+};
+
+/**
+ * @summary List all unverified social accounts (admin only)
+ */
+export const getGetAdminVerificationsUrl = () => {
+  return `/api/admin/verifications`;
+};
+
+export const getAdminVerifications = async (
+  options?: RequestInit,
+): Promise<AdminVerificationItem[]> => {
+  return customFetch<AdminVerificationItem[]>(getGetAdminVerificationsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetAdminVerificationsQueryKey = () => {
+  return [`/api/admin/verifications`] as const;
+};
+
+export const getGetAdminVerificationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAdminVerifications>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getAdminVerifications>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetAdminVerificationsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getAdminVerifications>>
+  > = ({ signal }) => getAdminVerifications({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getAdminVerifications>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetAdminVerificationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAdminVerifications>>
+>;
+export type GetAdminVerificationsQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary List all unverified social accounts (admin only)
+ */
+
+export function useGetAdminVerifications<
+  TData = Awaited<ReturnType<typeof getAdminVerifications>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getAdminVerifications>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetAdminVerificationsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Mark a social account as verified (admin only)
+ */
+export const getAdminVerifyAccountUrl = (id: number) => {
+  return `/api/admin/verifications/${id}/verify`;
+};
+
+export const adminVerifyAccount = async (
+  id: number,
+  options?: RequestInit,
+): Promise<SocialAccount> => {
+  return customFetch<SocialAccount>(getAdminVerifyAccountUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getAdminVerifyAccountMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminVerifyAccount>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof adminVerifyAccount>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["adminVerifyAccount"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminVerifyAccount>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return adminVerifyAccount(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AdminVerifyAccountMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminVerifyAccount>>
+>;
+
+export type AdminVerifyAccountMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Mark a social account as verified (admin only)
+ */
+export const useAdminVerifyAccount = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminVerifyAccount>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof adminVerifyAccount>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getAdminVerifyAccountMutationOptions(options));
+};
 
 /**
  * @summary Complete creator onboarding

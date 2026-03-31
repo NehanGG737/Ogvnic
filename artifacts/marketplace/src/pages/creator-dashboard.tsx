@@ -27,6 +27,7 @@ import {
   Activity,
   Search,
   BarChart2,
+  Link2,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -218,6 +219,14 @@ export default function CreatorDashboard() {
                 >
                   <BarChart2 className="mr-2 h-4 w-4 text-blue-500" />
                   Analytics Report
+                </Button>
+                <Button
+                  variant="outline"
+                  className="w-full justify-start h-12"
+                  onClick={() => navigate("/accounts")}
+                >
+                  <Link2 className="mr-2 h-4 w-4 text-purple-500" />
+                  Social Accounts
                 </Button>
               </CardContent>
             </Card>

@@ -1,0 +1,232 @@
+Build a complete social account connection and verification system for creators.
+
+This system allows creators to add Instagram and YouTube accounts and verify ownership.
+
+---
+
+🎯 GOAL
+
+Creators must be able to:
+
+- Add social accounts
+- Verify them using a unique code
+- Show verified accounts to brands
+
+---
+
+📊 1. DATABASE TABLE
+
+Create table: social_accounts
+
+Fields:
+
+- id
+- user_id
+- platform (instagram / youtube)
+- username
+- profile_link
+- verification_code
+- verified (boolean, default false)
+- created_at
+
+---
+
+---
+
+👤 2. ACCOUNTS PAGE (CREATOR SIDE)
+
+Create page:
+
+👉 /accounts
+
+Also accessible from:
+
+- Settings
+- Three-dot menu (⋮) → “Accounts”
+
+---
+
+📱 UI STRUCTURE:
+
+Two sections:
+
+1. Instagram Accounts
+2. YouTube Accounts
+
+---
+
+Each section shows:
+
+- List of accounts
+- Username
+- Profile link
+- Status:
+  - Verified ✅
+  - Not Verified ❌
+
+---
+
+➕ Add button:
+
+👉 “Add Account”
+
+---
+
+---
+
+🔒 3. ACCOUNT LIMIT
+
+- Max 5 Instagram accounts
+- Max 5 YouTube accounts
+
+If limit reached:
+
+→ Disable add button  
+→ Show message:
+
+“You can add up to 5 accounts only”
+
+---
+
+---
+
+➕ 4. ADD ACCOUNT FLOW
+
+When user clicks “Add Account”:
+
+Show form:
+
+- Platform (Instagram / YouTube)
+- Profile link
+
+---
+
+VALIDATION:
+
+- Instagram → must include instagram.com
+- YouTube → must include youtube.com
+
+---
+
+---
+
+🔐 5. VERIFICATION SYSTEM (MOST IMPORTANT)
+
+After adding account:
+
+Generate:
+
+👉 Random 5-character code
+
+Example:
+AB12x
+
+---
+
+Show instruction:
+
+👉 “Add this code to your Instagram bio or YouTube channel description”
+
+---
+
+Store code in DB.
+
+---
+
+---
+
+🧠 6. ADMIN VERIFICATION PANEL
+
+Create simple admin page:
+
+👉 /admin/verifications
+
+---
+
+Show:
+
+- User name
+- Platform
+- Profile link
+- Verification code
+
+---
+
+Admin checks manually:
+
+If code found → click “Verify”
+
+---
+
+When verified:
+
+- verified = true
+- Remove code requirement
+
+---
+
+---
+
+🔄 7. UI UPDATE AFTER VERIFICATION
+
+When account is verified:
+
+- Show “Verified ✅”
+- Update instantly (no reload issues)
+
+---
+
+---
+
+⚡ 8. PERFORMANCE RULES
+
+- Load accounts instantly
+- If no accounts → show empty state:
+
+“No accounts added yet”
+
+---
+
+🚫 NEVER:
+
+- Show infinite loader
+- Block UI waiting for API
+
+---
+
+---
+
+📊 9. BRAND SIDE (PREVIEW)
+
+When brand views creator:
+
+Show:
+
+- Instagram accounts
+- YouTube accounts
+- Only verified accounts highlighted
+
+---
+
+---
+
+🔔 10. NOTIFICATIONS
+
+When verified:
+
+→ “Your account has been verified ✅”
+
+---
+
+---
+
+🎯 FINAL GOAL
+
+Build a system where:
+
+- Creators can add and verify accounts easily
+- Brands trust creator identity
+- Everything loads instantly
+- No broken or stuck UI
+
+This is a critical system for trust and platform quality.

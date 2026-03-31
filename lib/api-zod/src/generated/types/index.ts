@@ -7,6 +7,9 @@
  */
 
 export * from "./activityItem";
+export * from "./addSocialAccountRequest";
+export * from "./addSocialAccountRequestPlatform";
+export * from "./adminVerificationItem";
 export * from "./authResponse";
 export * from "./brandDashboard";
 export * from "./creatorDashboard";
@@ -19,5 +22,7 @@ export * from "./onboardingRequestExperienceLevel";
 export * from "./onboardingRequestPlatform";
 export * from "./signupRequest";
 export * from "./signupRequestRole";
+export * from "./socialAccount";
+export * from "./socialAccountPlatform";
 export * from "./userProfile";
 export * from "./userProfileRole";

@@ -67,6 +67,8 @@ artifacts-monorepo/
 - `/discover` — Browse campaigns (placeholder)
 - `/wallet` — Withdraw funds (placeholder)
 - `/analytics` — Analytics report (placeholder)
+- `/accounts` — Social account connection + verification (Instagram / YouTube, max 5 each)
+- `/admin/verifications` — Admin panel to manually verify creator social accounts
 
 ## TypeScript & Composite Projects
 

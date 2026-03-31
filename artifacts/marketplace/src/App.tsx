@@ -12,6 +12,8 @@ import BrandDashboard from "@/pages/brand-dashboard";
 import Discover from "@/pages/discover";
 import Wallet from "@/pages/wallet";
 import Analytics from "@/pages/analytics";
+import Accounts from "@/pages/accounts";
+import AdminVerifications from "@/pages/admin-verifications";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -35,6 +37,8 @@ function Router() {
       <Route path="/discover" component={Discover} />
       <Route path="/wallet" component={Wallet} />
       <Route path="/analytics" component={Analytics} />
+      <Route path="/accounts" component={Accounts} />
+      <Route path="/admin/verifications" component={AdminVerifications} />
       <Route component={NotFound} />
     </Switch>
   );

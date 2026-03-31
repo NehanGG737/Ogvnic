@@ -112,6 +112,74 @@ export const GetCreatorProfileResponse = zod.object({
 });
 
 /**
+ * @summary Get all social accounts for the logged-in creator
+ */
+export const GetSocialAccountsResponseItem = zod.object({
+  id: zod.number(),
+  userId: zod.number(),
+  platform: zod.enum(["instagram", "youtube"]),
+  username: zod.string(),
+  profileLink: zod.string(),
+  verificationCode: zod.string().nullish(),
+  verified: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const GetSocialAccountsResponse = zod.array(
+  GetSocialAccountsResponseItem,
+);
+
+/**
+ * @summary Add a new social account
+ */
+export const AddSocialAccountBody = zod.object({
+  platform: zod.enum(["instagram", "youtube"]),
+  profileLink: zod.string(),
+});
+
+/**
+ * @summary Delete a social account
+ */
+export const DeleteSocialAccountParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List all unverified social accounts (admin only)
+ */
+export const GetAdminVerificationsResponseItem = zod.object({
+  id: zod.number(),
+  userId: zod.number(),
+  userName: zod.string(),
+  platform: zod.string(),
+  username: zod.string(),
+  profileLink: zod.string(),
+  verificationCode: zod.string().nullish(),
+  verified: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+export const GetAdminVerificationsResponse = zod.array(
+  GetAdminVerificationsResponseItem,
+);
+
+/**
+ * @summary Mark a social account as verified (admin only)
+ */
+export const AdminVerifyAccountParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const AdminVerifyAccountResponse = zod.object({
+  id: zod.number(),
+  userId: zod.number(),
+  platform: zod.enum(["instagram", "youtube"]),
+  username: zod.string(),
+  profileLink: zod.string(),
+  verificationCode: zod.string().nullish(),
+  verified: zod.boolean(),
+  createdAt: zod.coerce.date(),
+});
+
+/**
  * @summary Complete creator onboarding
  */
 export const CompleteCreatorOnboardingBody = zod.object({
