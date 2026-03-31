@@ -24,6 +24,7 @@ import AdminCampaignApproval from "@/pages/admin-campaign-approval";
 import BrandCreateCampaign from "@/pages/brand-create-campaign";
 import BrandMyCampaigns from "@/pages/brand-my-campaigns";
 import CreatorApplications from "@/pages/creator-applications";
+import AdminLogin from "@/pages/admin-login";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -48,6 +49,7 @@ function Router() {
       <Route path="/wallet" component={Wallet} />
       <Route path="/analytics" component={Analytics} />
       <Route path="/accounts" component={Accounts} />
+      <Route path="/admin-secure" component={AdminLogin} />
       <Route path="/admin" component={AdminDashboard} />
       <Route path="/admin/users" component={AdminUsers} />
       <Route path="/admin/creator-verification" component={AdminCreatorVerification} />

@@ -191,7 +191,7 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
   }
 
   if (!user) {
-    setTimeout(() => setLocation("/login"), 0);
+    setTimeout(() => setLocation("/admin-secure"), 0);
     return null;
   }
 
