@@ -7,7 +7,7 @@ export const submissionsTable = pgTable("submissions", {
   id: serial("id").primaryKey(),
   campaignId: integer("campaign_id").notNull().references(() => campaignsTable.id, { onDelete: "cascade" }),
   creatorId: integer("creator_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
-  applicationId: integer("application_id").notNull().unique().references(() => applicationsTable.id, { onDelete: "cascade" }),
+  applicationId: integer("application_id").notNull().references(() => applicationsTable.id, { onDelete: "cascade" }),
   // Legacy single-URL field kept nullable for backward compat
   videoUrl: text("video_url"),
   platform: text("platform").notNull(),

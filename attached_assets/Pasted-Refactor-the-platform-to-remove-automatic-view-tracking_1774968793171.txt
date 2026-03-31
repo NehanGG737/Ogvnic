@@ -1,0 +1,262 @@
+Refactor the platform to remove automatic view tracking and replace it with a manual admin-controlled system. Also fix campaign visibility and improve UI consistency.
+
+---
+
+🎯 GOAL
+
+- Remove all auto tracking (Apify, cron jobs, APIs)
+- Add manual view update system (admin-controlled)
+- Fix dashboard campaign display
+- Improve campaign UI (small cards like reference)
+- Allow multiple video submissions per campaign
+- Add banner image upload for brands
+
+---
+
+🧹 1. REMOVE AUTO TRACKING COMPLETELY
+
+---
+
+❌ REMOVE:
+
+- Apify integration
+- getInstagramViews function
+- Any scraping/API calls
+- Cron jobs / background jobs
+- Auto view update logic
+
+---
+
+📌 KEEP:
+
+- submissions table
+- views fields
+
+---
+
+---
+
+🧠 2. MANUAL VIEW TRACKING SYSTEM (ADMIN)
+
+---
+
+📊 ADMIN PANEL UPDATE:
+
+Add new section:
+
+👉 "View Management"
+
+---
+
+📦 FOR EACH SUBMISSION SHOW:
+
+- Creator name
+- Campaign name
+- Platform (Instagram / YouTube)
+- Video URL
+- Current views (editable input)
+- Last updated time
+
+---
+
+✍️ ADMIN ACTION:
+
+- Admin manually enters views
+- Click "Update"
+
+---
+
+💾 BACKEND LOGIC:
+
+- Update:
+
+  current_views
+  views_earned = current_views - initial_views
+
+---
+
+💰 AUTO CALCULATE:
+
+earnings = (views_earned / 1000) × payout_rate
+
+---
+
+---
+
+📢 3. USER MESSAGE (VERY IMPORTANT)
+
+---
+
+In creator dashboard:
+
+Add visible note:
+
+"📊 Your views are manually verified and updated within 12–24 hours"
+
+---
+
+---
+
+🎥 4. MULTIPLE VIDEO SUBMISSIONS
+
+---
+
+Allow creators to:
+
+- Submit multiple videos per campaign
+
+---
+
+📦 DATABASE:
+
+Each submission = separate row
+
+---
+
+📊 UI:
+
+Show:
+
+- List of all submitted videos
+- Views per video
+- Earnings per video
+
+---
+
+---
+
+🎨 5. FIX DASHBOARD CAMPAIGN DISPLAY
+
+---
+
+ISSUE: No campaigns showing
+
+---
+
+FIX:
+
+- Fetch campaigns from DB properly
+- Ensure API is connected
+- Remove broken filters
+
+---
+
+📦 DISPLAY:
+
+Replace current layout with:
+
+👉 SMALL CARD DESIGN (like reference image)
+
+---
+
+CARD SHOULD SHOW:
+
+- Thumbnail/banner
+- Campaign title
+- Brand name
+- Payout (₹ per 1K views)
+- Platform icons
+- Apply button
+
+---
+
+---
+
+🎯 6. APPLY BUTTON LOGIC FIX
+
+---
+
+When user clicks "Apply":
+
+- Change button → "Applied"
+- Disable button
+
+---
+
+---
+
+📁 7. MY CAMPAIGNS SECTION (IMPORTANT)
+
+---
+
+Use SAME CARD STYLE as Discover
+
+---
+
+SHOW:
+
+- Applied campaigns
+- Accepted campaigns
+- Rejected campaigns
+
+---
+
+ADD STATUS TAG:
+
+- Under Review
+- Accepted
+- Rejected
+
+---
+
+---
+
+🖼️ 8. BRAND BANNER IMAGE UPLOAD
+
+---
+
+In campaign creation:
+
+Add field:
+
+👉 "Upload Banner Image"
+
+---
+
+📦 STORE:
+
+- banner_url
+
+---
+
+📊 USE:
+
+- Display in campaign cards
+- Display in campaign details
+
+---
+
+---
+
+⚡ 9. PERFORMANCE OPTIMIZATION
+
+---
+
+- Remove unused APIs
+- Remove background jobs
+- Reduce loading states
+- Use simple fetch calls
+- Cache campaign list briefly
+
+---
+
+---
+
+🎯 FINAL RESULT
+
+Platform should now:
+
+✅ Work without external APIs  
+✅ Be faster and stable  
+✅ Show campaigns properly  
+✅ Allow multiple submissions  
+✅ Enable admin-controlled tracking  
+✅ Look like a real marketplace  
+
+---
+
+This is a:
+
+👉 Clean MVP system  
+👉 Fast + scalable  
+👉 Easy to manage manually  

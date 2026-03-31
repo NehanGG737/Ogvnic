@@ -11,7 +11,6 @@ import {
   usersTable,
 } from "@workspace/db";
 import { requireAuth } from "../middlewares/auth";
-import { getInstagramViews } from "../services/apifyService";
 
 const router: IRouter = Router();
 
@@ -58,9 +57,19 @@ router.post("/creator/applications/:id/submit", requireAuth, async (req, res): P
     return;
   }
 
-  const { instagramUrl, youtubeUrl } = req.body;
-  const igUrl = typeof instagramUrl === "string" ? instagramUrl.trim() : "";
-  const ytUrl = typeof youtubeUrl === "string" ? youtubeUrl.trim() : "";
+  // Support both old (videoUrl) and new (instagramUrl/youtubeUrl) formats
+  const rawVideoUrl = typeof req.body.videoUrl === "string" ? req.body.videoUrl.trim() : "";
+  let igUrl = typeof req.body.instagramUrl === "string" ? req.body.instagramUrl.trim() : "";
+  let ytUrl = typeof req.body.youtubeUrl === "string" ? req.body.youtubeUrl.trim() : "";
+
+  // Legacy: if only videoUrl provided, route it to the right platform
+  if (!igUrl && !ytUrl && rawVideoUrl) {
+    if (rawVideoUrl.includes("instagram.com")) {
+      igUrl = rawVideoUrl;
+    } else if (rawVideoUrl.includes("youtube.com") || rawVideoUrl.includes("youtu.be")) {
+      ytUrl = rawVideoUrl;
+    }
+  }
 
   // At least one must be provided
   if (!igUrl && !ytUrl) {
@@ -105,16 +114,6 @@ router.post("/creator/applications/:id/submit", requireAuth, async (req, res): P
     return;
   }
 
-  // Duplicate check
-  const [existing] = await db
-    .select()
-    .from(submissionsTable)
-    .where(eq(submissionsTable.applicationId, appId));
-  if (existing) {
-    res.status(409).json({ error: "conflict", message: "Content already submitted for this campaign" });
-    return;
-  }
-
   // Derive stored platform from what was actually provided
   const submittedPlatform = igUrl && ytUrl ? "both" : igUrl ? "instagram" : "youtube";
 
@@ -135,13 +134,8 @@ router.post("/creator/applications/:id/submit", requireAuth, async (req, res): P
   await db.insert(notificationsTable).values({
     userId,
     type: "submission",
-    message: `Your content for "${row.campaign.title}" has been submitted for tracking.`,
+    message: `Your content for "${row.campaign.title}" has been submitted. Views will be verified within 12–24 hours.`,
   });
-
-  // Fire-and-forget: seed initial Instagram view count via Apify
-  if (igUrl) {
-    seedInstagramViews(submission.id, igUrl).catch(() => {});
-  }
 
   res.status(201).json(formatSubmission(submission, row.campaign.payoutPer1000Views));
 });
@@ -171,50 +165,6 @@ router.get("/creator/submissions", requireAuth, async (req, res): Promise<void> 
       payoutPer1000Views: Number(campaign.payoutPer1000Views),
     },
   })));
-});
-
-// POST /api/creator/submissions/:id/sync-views — creator triggers a live view refresh
-router.post("/creator/submissions/:id/sync-views", requireAuth, async (req, res): Promise<void> => {
-  const userId = req.user!.userId;
-  const subId = parseInt(req.params.id, 10);
-  if (isNaN(subId)) {
-    res.status(400).json({ error: "validation_error", message: "Invalid submission id" });
-    return;
-  }
-
-  const [row] = await db
-    .select({ sub: submissionsTable, campaign: campaignsTable })
-    .from(submissionsTable)
-    .innerJoin(campaignsTable, eq(submissionsTable.campaignId, campaignsTable.id))
-    .where(and(eq(submissionsTable.id, subId), eq(submissionsTable.creatorId, userId)));
-
-  if (!row) {
-    res.status(404).json({ error: "not_found", message: "Submission not found" });
-    return;
-  }
-
-  const { sub, campaign } = row;
-
-  // Determine which URL(s) to sync
-  const igUrl = sub.instagramUrl || (sub.videoUrl?.includes("instagram.com/reel/") ? sub.videoUrl : null);
-
-  if (!igUrl) {
-    res.status(400).json({ error: "unsupported_platform", message: "No valid Instagram Reel URL to sync — YouTube tracking is updated by the Kriya team." });
-    return;
-  }
-
-  const apifyResult = await getInstagramViews(igUrl);
-  if (!apifyResult) {
-    res.status(502).json({ error: "apify_error", message: "Could not fetch views right now. Please try again in a few minutes." });
-    return;
-  }
-
-  const newIgViews = apifyResult.views;
-  const newYtViews = sub.youtubeViews;
-  const newTotal = newIgViews + newYtViews;
-
-  const result = await applyViewUpdate(sub, campaign, newIgViews, newYtViews, newTotal);
-  res.json({ ...result, likes: apifyResult.likes, source: "apify" });
 });
 
 // POST /api/admin/submissions/:id/update-views — manual update (admin)
@@ -253,51 +203,33 @@ router.post("/admin/submissions/:id/update-views", requireAuth, async (req, res)
   res.json(updated);
 });
 
-// POST /api/admin/submissions/:id/sync-views — auto-fetch from Apify (admin)
-router.post("/admin/submissions/:id/sync-views", requireAuth, async (req, res): Promise<void> => {
+// GET /api/admin/submissions — list all submissions for view management
+router.get("/admin/submissions", requireAuth, async (req, res): Promise<void> => {
   const [user] = await db.select().from(usersTable).where(eq(usersTable.id, req.user!.userId));
   if (!user || user.role !== "admin") {
     res.status(403).json({ error: "forbidden", message: "Admin only" });
     return;
   }
 
-  const subId = parseInt(req.params.id, 10);
-  if (isNaN(subId)) {
-    res.status(400).json({ error: "validation_error", message: "Invalid submission id" });
-    return;
-  }
+  const creatorAlias = usersTable;
 
-  const [row] = await db
-    .select({ sub: submissionsTable, campaign: campaignsTable })
+  const rows = await db
+    .select({
+      sub: submissionsTable,
+      campaign: campaignsTable,
+      creatorName: usersTable.name,
+    })
     .from(submissionsTable)
     .innerJoin(campaignsTable, eq(submissionsTable.campaignId, campaignsTable.id))
-    .where(eq(submissionsTable.id, subId));
+    .innerJoin(creatorAlias, eq(submissionsTable.creatorId, creatorAlias.id))
+    .orderBy(desc(submissionsTable.submittedAt));
 
-  if (!row) {
-    res.status(404).json({ error: "not_found", message: "Submission not found" });
-    return;
-  }
-
-  const { sub } = row;
-  const igUrl = sub.instagramUrl;
-
-  if (!igUrl) {
-    res.status(400).json({ error: "unsupported_platform", message: "No Instagram URL on this submission — Apify sync only supports Instagram Reels" });
-    return;
-  }
-
-  const apifyResult = await getInstagramViews(igUrl);
-  if (!apifyResult) {
-    res.status(502).json({ error: "apify_error", message: "Could not fetch views from Apify. Check the URL and try again." });
-    return;
-  }
-
-  const newIgViews = apifyResult.views;
-  const newYtViews = sub.youtubeViews; // keep existing YouTube views
-  const newTotal = newIgViews + newYtViews;
-
-  const updated = await applyViewUpdate(sub, row.campaign, newIgViews, newYtViews, newTotal);
-  res.json({ ...updated, likes: apifyResult.likes, source: "apify" });
+  res.json(rows.map(({ sub, campaign, creatorName }) => ({
+    ...formatSubmission(sub, campaign.payoutPer1000Views),
+    creatorName,
+    campaignTitle: campaign.title,
+    payoutPer1000Views: Number(campaign.payoutPer1000Views),
+  })));
 });
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
@@ -386,20 +318,6 @@ async function applyViewUpdate(
     status: updated.status,
     earningsDelta,
   };
-}
-
-async function seedInstagramViews(submissionId: number, igUrl: string) {
-  try {
-    const result = await getInstagramViews(igUrl);
-    if (!result) return;
-    await db
-      .update(submissionsTable)
-      .set({ instagramViews: result.views, currentViews: result.views })
-      .where(eq(submissionsTable.id, submissionId));
-    console.log(`[Apify] Seeded instagramViews=${result.views} for submission #${submissionId}`);
-  } catch (err) {
-    console.error("[Apify] seedInstagramViews failed:", err);
-  }
 }
 
 export default router;

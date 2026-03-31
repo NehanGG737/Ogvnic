@@ -34,6 +34,9 @@ import {
   Layers,
   Youtube,
   Instagram,
+  Info,
+  CheckCircle2,
+  Clock3,
 } from "lucide-react";
 
 type Campaign = {
@@ -120,7 +123,8 @@ export default function CreatorDashboard() {
     },
   ];
 
-  const availableCampaigns = campaigns.slice(0, 6).filter(c => !c.applicationStatus);
+  // Show up to 8 campaigns — include all regardless of application status
+  const availableCampaigns = campaigns.slice(0, 8);
 
   const PlatformBadge = ({ platform }: { platform: string }) => {
     const config = {
@@ -152,6 +156,12 @@ export default function CreatorDashboard() {
             <PlusCircle className="h-5 w-5" />
             Connect New Video
           </Button>
+        </div>
+
+        {/* Manual verification notice */}
+        <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl px-4 py-3 text-sm text-blue-700 flex items-center gap-2">
+          <Info className="h-4 w-4 shrink-0" />
+          📊 Your views are manually verified and updated within 12–24 hours
         </div>
 
         {/* Stats Grid */}
@@ -245,14 +255,42 @@ export default function CreatorDashboard() {
                       {campaign.deadlineDays}-day deadline
                     </div>
 
-                    {/* Apply Button */}
-                    <Button
-                      className="w-full mt-auto"
-                      size="sm"
-                      onClick={() => navigate(`/campaign/${campaign.id}`)}
-                    >
-                      View Campaign →
-                    </Button>
+                    {/* Apply/Status Button */}
+                    {campaign.applicationStatus === "applied" ? (
+                      <Button
+                        disabled
+                        variant="outline"
+                        size="sm"
+                        className="w-full gap-2 border-amber-500/30 text-amber-600 bg-amber-500/5"
+                      >
+                        <Clock3 className="h-3.5 w-3.5" /> Under Review
+                      </Button>
+                    ) : campaign.applicationStatus === "approved" ? (
+                      <Button
+                        size="sm"
+                        className="w-full gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+                        onClick={() => navigate(`/campaign/${campaign.id}`)}
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Submit Content
+                      </Button>
+                    ) : campaign.applicationStatus === "rejected" ? (
+                      <Button
+                        disabled
+                        variant="outline"
+                        size="sm"
+                        className="w-full gap-2 border-red-500/30 text-red-500 bg-red-500/5"
+                      >
+                        Not Selected
+                      </Button>
+                    ) : (
+                      <Button
+                        className="w-full"
+                        size="sm"
+                        onClick={() => navigate(`/campaign/${campaign.id}`)}
+                      >
+                        Apply Now →
+                      </Button>
+                    )}
                   </CardContent>
                 </Card>
               ))}
