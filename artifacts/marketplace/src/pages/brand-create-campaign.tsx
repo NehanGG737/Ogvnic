@@ -117,7 +117,7 @@ export default function BrandCreateCampaign() {
     if (!platform) { setError("Please select a platform."); return; }
     if (!niche) { setError("Please select a content niche."); return; }
     if (!budget || Number(budget) <= 0) { setError("Budget must be greater than ₹0."); return; }
-    if (!payout || Number(payout) < 30) { setError("Minimum payout is ₹30 per 1K views."); return; }
+    if (!payout || Number(payout) < 15) { setError("Minimum payout is ₹15 per 1K views."); return; }
     if (!deadline) { setError("Please select a deadline."); return; }
 
     if (contentType === "ugc" && !script.trim()) {
@@ -345,15 +345,15 @@ export default function BrandCreateCampaign() {
                     <Input
                       id="payout"
                       type="number"
-                      min={30}
-                      placeholder="Min ₹30"
+                      min={15}
+                      placeholder="Min ₹15"
                       value={payout}
                       onChange={e => setPayout(e.target.value)}
                       disabled={isPending}
                       className="pl-9"
                     />
                   </div>
-                  <p className="text-xs text-muted-foreground">Minimum ₹30 per 1K views</p>
+                  <p className="text-xs text-muted-foreground">Minimum ₹15 per 1K views</p>
                 </div>
               </div>
 

@@ -270,8 +270,8 @@ router.post("/brand/campaigns", requireAuth, async (req, res): Promise<void> => 
     res.status(400).json({ error: "validation_error", message: "deadlineDays must be 7, 15, or 30" });
     return;
   }
-  if (Number(payoutPer1000Views) < 30) {
-    res.status(400).json({ error: "validation_error", message: "Minimum payout is ₹30 per 1K views" });
+  if (Number(payoutPer1000Views) < 15) {
+    res.status(400).json({ error: "validation_error", message: "Minimum payout is ₹15 per 1K views" });
     return;
   }
   if (Number(budget) <= 0) {
