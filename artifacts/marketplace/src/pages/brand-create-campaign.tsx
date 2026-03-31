@@ -23,9 +23,9 @@ const PLATFORMS: { value: Platform; label: string; icon: React.ReactNode }[] = [
 ];
 
 const DEADLINES = [
-  { value: 3, label: "3 days" },
-  { value: 5, label: "5 days" },
   { value: 7, label: "7 days" },
+  { value: 15, label: "15 days" },
+  { value: 30, label: "30 days" },
 ];
 
 const CONTENT_TYPES: { value: ContentType; label: string; desc: string; features: string[]; icon: React.ReactNode; color: string; border: string; bg: string }[] = [

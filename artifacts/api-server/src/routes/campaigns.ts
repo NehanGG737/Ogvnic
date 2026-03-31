@@ -266,8 +266,8 @@ router.post("/brand/campaigns", requireAuth, async (req, res): Promise<void> => 
     res.status(400).json({ error: "validation_error", message: "contentType must be 'ugc' or 'clipping'" });
     return;
   }
-  if (![3, 5, 7].includes(Number(deadlineDays))) {
-    res.status(400).json({ error: "validation_error", message: "deadlineDays must be 3, 5, or 7" });
+  if (![7, 15, 30].includes(Number(deadlineDays))) {
+    res.status(400).json({ error: "validation_error", message: "deadlineDays must be 7, 15, or 30" });
     return;
   }
   if (Number(payoutPer1000Views) < 30) {
