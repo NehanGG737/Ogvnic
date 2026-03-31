@@ -256,6 +256,9 @@ export default function BrandCreateCampaign() {
                   </button>
                 )}
                 {bannerError && <p className="text-xs text-destructive font-medium">{bannerError}</p>}
+                <p className="text-xs text-muted-foreground">
+                  Ideal size: <span className="font-semibold text-foreground">1200 × 300 px</span> (4:1 ratio) · Keep key visuals centered — edges may crop on smaller screens.
+                </p>
               </div>
 
               <div className="border-t" />
