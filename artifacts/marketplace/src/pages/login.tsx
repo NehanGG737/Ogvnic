@@ -54,7 +54,9 @@ export default function Login() {
         });
         
         // Redirect based on role
-        if (data.user.role === "creator") {
+        if (data.user.role === "admin") {
+          setLocation("/admin");
+        } else if (data.user.role === "creator") {
           setLocation("/dashboard/creator");
         } else {
           setLocation("/dashboard/brand");
