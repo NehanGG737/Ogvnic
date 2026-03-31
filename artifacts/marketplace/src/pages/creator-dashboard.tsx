@@ -292,7 +292,7 @@ export default function CreatorDashboard() {
   });
 
   const campaigns: Campaign[] = campaignsResp?.campaigns ?? [];
-  const featured = campaigns.slice(0, 6);
+  const featured = campaigns.slice(0, 4);
   const allCampaigns = campaigns;
 
   const { mutate: applyMutate } = useMutation({
@@ -413,34 +413,35 @@ export default function CreatorDashboard() {
               ))}
         </div>
 
-        {/* ── Featured Campaigns (horizontal scroll) ── */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-bold">⭐ Featured</h2>
-            <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => navigate("/discover")}>
-              View all <ChevronRight className="h-4 w-4 ml-1" />
-            </Button>
-          </div>
+        {/* ── Featured Campaigns (4-column grid) ── */}
+        {(campaignsLoading || featured.length > 0) && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-xl font-bold">⭐ Featured</h2>
+              <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => navigate("/discover")}>
+                View all <ChevronRight className="h-4 w-4 ml-1" />
+              </Button>
+            </div>
 
-          {campaignsLoading ? (
-            <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-none">
-              {Array(5).fill(0).map((_, i) => <CampaignCardSkeleton key={i} size="featured" />)}
-            </div>
-          ) : featured.length === 0 ? null : (
-            <div className="flex gap-4 overflow-x-auto pb-3 -mx-1 px-1 scrollbar-none">
-              {featured.map(c => (
-                <CampaignCard
-                  key={c.id}
-                  campaign={c}
-                  size="featured"
-                  onApply={(id) => applyMutate(id)}
-                  applying={applyingId === c.id}
-                  onView={(id) => navigate(`/campaign/${id}`)}
-                />
-              ))}
-            </div>
-          )}
-        </div>
+            {campaignsLoading ? (
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {Array(4).fill(0).map((_, i) => <CampaignCardSkeleton key={i} />)}
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {featured.map(c => (
+                  <CampaignCard
+                    key={c.id}
+                    campaign={c}
+                    onApply={(id) => applyMutate(id)}
+                    applying={applyingId === c.id}
+                    onView={(id) => navigate(`/campaign/${id}`)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
         {/* ── All Campaigns (grid) ── */}
         <div className="space-y-3">

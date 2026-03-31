@@ -1,0 +1,198 @@
+Redesign the "All Campaigns" page to match a modern marketplace UI exactly like the reference (rich cards with images, stats, and badges).
+
+---
+
+🎯 GOAL
+
+Transform the current plain campaign list into a visually rich grid like a content marketplace.
+
+---
+
+🧱 1. REMOVE CURRENT UI
+
+---
+
+❌ Remove:
+
+- Simple white cards
+- Text-heavy layout
+- Basic budget boxes
+
+---
+
+---
+
+🎨 2. NEW LAYOUT STRUCTURE
+
+---
+
+Create:
+
+### Section: "All Campaigns"
+
+- Grid layout
+- Desktop: 4 columns
+- Tablet: 2 columns
+- Mobile: 1 column
+
+---
+
+---
+
+🎴 3. CAMPAIGN CARD DESIGN (VERY IMPORTANT)
+
+---
+
+Each campaign card must include:
+
+---
+
+🖼️ TOP SECTION (IMAGE)
+
+- Full-width banner image
+- Height: ~160–180px
+- Rounded top corners
+- Cover image (object-fit: cover)
+
+---
+
+🏷️ OVERLAY (TOP RIGHT)
+
+Show platform icons:
+
+- Instagram icon
+- YouTube icon
+
+---
+
+---
+
+📦 MIDDLE SECTION
+
+---
+
+🔹 Brand name + verification badge  
+🔹 Campaign title (bold)
+
+---
+
+---
+
+📊 BOTTOM SECTION (IMPORTANT)
+
+---
+
+Show:
+
+1. Budget progress  
+   Example:
+   ₹1,395 / ₹2,000
+
+2. Applicants count  
+   👤 878
+
+3. Payout badge (highlighted)
+   ₹1/1K (blue badge style)
+
+---
+
+---
+
+🎯 4. STYLE DETAILS
+
+---
+
+- Card background: white
+- Rounded corners: 16px
+- Shadow: soft (hover lift effect)
+- Spacing: clean and consistent
+
+---
+
+Hover effect:
+
+- Slight scale (1.02)
+- Shadow increase
+
+---
+
+---
+
+⚡ 5. DATA MAPPING
+
+---
+
+Map fields correctly:
+
+- banner_url → image
+- brand_name
+- title
+- payout_per_1000
+- budget_total
+- budget_used
+- applicants_count
+- platform
+
+---
+
+---
+
+🧠 6. APPLY BUTTON (OPTIONAL OVERLAY)
+
+---
+
+On hover:
+
+Show:
+
+👉 "Apply Now" button
+
+---
+
+If applied:
+
+👉 Show "Applied"
+
+---
+
+---
+
+📱 7. RESPONSIVENESS
+
+---
+
+- Mobile: stacked cards
+- Keep image visible
+- Keep payout visible
+
+---
+
+---
+
+⚠️ 8. FALLBACK IMAGE
+
+---
+
+If banner_url missing:
+
+→ Use default placeholder image
+
+---
+
+---
+
+🎯 FINAL RESULT
+
+The All Campaigns page should feel like:
+
+👉 A modern content marketplace (like your reference image)
+
+NOT like a form or dashboard.
+
+---
+
+This improves:
+
+🔥 User engagement  
+🔥 Click rate  
+🔥 Platform quality perception  

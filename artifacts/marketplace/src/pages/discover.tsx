@@ -8,7 +8,6 @@ import {
 import { DashboardLayout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import {
   IndianRupee,
   Youtube,
@@ -20,23 +19,29 @@ import {
   ChevronDown,
   Clock3,
   XCircle,
-  ChevronRight,
+  Users,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-function PlatformBadge({ platform }: { platform: string }) {
-  const config = {
-    youtube: { icon: <Youtube className="h-3 w-3" />, label: "YouTube Shorts", cls: "bg-red-500/10 text-red-600 border-red-500/20" },
-    instagram: { icon: <Instagram className="h-3 w-3" />, label: "Instagram Reels", cls: "bg-pink-500/10 text-pink-600 border-pink-500/20" },
-    both: { icon: <Layers className="h-3 w-3" />, label: "Both Platforms", cls: "bg-primary/10 text-primary border-primary/20" },
-  }[platform] ?? { icon: null, label: platform, cls: "" };
+// Niche → gradient for banner backgrounds
+const NICHE_GRADIENTS: Record<string, string> = {
+  fitness: "from-orange-500 via-red-600 to-red-800",
+  food: "from-yellow-400 via-orange-500 to-orange-700",
+  tech: "from-blue-500 via-indigo-600 to-indigo-800",
+  fashion: "from-pink-400 via-rose-500 to-purple-700",
+  travel: "from-teal-400 via-cyan-500 to-blue-600",
+  gaming: "from-violet-500 via-purple-600 to-purple-900",
+  beauty: "from-rose-300 via-pink-500 to-fuchsia-700",
+  education: "from-sky-400 via-blue-500 to-cyan-700",
+  finance: "from-emerald-500 via-teal-600 to-teal-800",
+  lifestyle: "from-purple-400 via-violet-500 to-indigo-700",
+};
 
-  return (
-    <Badge variant="outline" className={`gap-1 text-xs ${config.cls}`}>
-      {config.icon}
-      {config.label}
-    </Badge>
-  );
+function getBannerGradient(niche: string, platform: string) {
+  return NICHE_GRADIENTS[niche?.toLowerCase()] ??
+    (platform === "youtube" ? "from-red-600 via-red-700 to-red-900"
+    : platform === "instagram" ? "from-pink-500 via-purple-600 to-purple-800"
+    : "from-slate-600 via-slate-700 to-slate-900");
 }
 
 type Campaign = {
@@ -49,64 +54,30 @@ type Campaign = {
   budget: number;
   payoutPer1000Views: number;
   deadlineDays: number;
+  applicationCount: number;
   hasApplied: boolean;
   applicationStatus: string | null;
 };
 
-function ApplyButton({ campaign, onApply, applying, onView }: {
-  campaign: Campaign;
-  onApply: (id: number) => void;
-  applying: boolean;
-  onView: (id: number) => void;
-}) {
-  const status = campaign.applicationStatus;
-
-  if (status === "approved") {
-    return (
-      <Button
-        className="w-full gap-2 bg-green-600 hover:bg-green-700 text-white font-bold"
-        onClick={(e) => { e.stopPropagation(); onView(campaign.id); }}
-      >
-        <CheckCircle2 className="h-4 w-4" />
-        Approved — Submit Content
-      </Button>
-    );
-  }
-
-  if (status === "applied") {
-    return (
-      <Button
-        disabled
-        variant="outline"
-        className="w-full gap-2 border-yellow-500/30 text-yellow-600 bg-yellow-500/5"
-      >
-        <Clock3 className="h-4 w-4" />
-        Under Review
-      </Button>
-    );
-  }
-
-  if (status === "rejected") {
-    return (
-      <Button
-        disabled
-        variant="outline"
-        className="w-full gap-2 border-red-500/30 text-red-500 bg-red-500/5"
-      >
-        <XCircle className="h-4 w-4" />
-        Not Selected
-      </Button>
-    );
-  }
-
+function PlatformIcons({ platform }: { platform: string }) {
   return (
-    <Button
-      className="w-full font-bold"
-      onClick={(e) => { e.stopPropagation(); onApply(campaign.id); }}
-      disabled={applying}
-    >
-      {applying ? "Applying..." : "Apply Now"}
-    </Button>
+    <div className="flex items-center gap-1">
+      {(platform === "youtube" || platform === "both") && (
+        <div className="h-6 w-6 rounded bg-black/40 backdrop-blur-sm flex items-center justify-center">
+          <Youtube className="h-3.5 w-3.5 text-white" />
+        </div>
+      )}
+      {(platform === "instagram" || platform === "both") && (
+        <div className="h-6 w-6 rounded bg-black/40 backdrop-blur-sm flex items-center justify-center">
+          <Instagram className="h-3.5 w-3.5 text-white" />
+        </div>
+      )}
+      {platform === "both" && (
+        <div className="h-6 w-6 rounded bg-black/40 backdrop-blur-sm flex items-center justify-center">
+          <Layers className="h-3.5 w-3.5 text-white" />
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -116,55 +87,187 @@ function CampaignCard({ campaign, onApply, applying, onView }: {
   applying: boolean;
   onView: (id: number) => void;
 }) {
+  const [hovered, setHovered] = useState(false);
+  const gradient = getBannerGradient(campaign.niche, campaign.platform);
+  const initial = campaign.brandName.charAt(0).toUpperCase();
+  const status = campaign.applicationStatus;
+
   const fmt = (n: number) =>
     new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 
+  // Estimate budget used: applicationCount * payoutPer1000Views * 1000 views average
+  const estimatedUsed = Math.min(campaign.budget, campaign.applicationCount * campaign.payoutPer1000Views * 1000);
+  const progressPct = campaign.budget > 0 ? Math.max(2, Math.round((estimatedUsed / campaign.budget) * 100)) : 2;
+
   return (
-    <Card
-      className="border-border/60 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 h-full flex flex-col cursor-pointer"
+    <div
+      className="rounded-2xl overflow-hidden border border-border/50 bg-card cursor-pointer transition-all duration-200 hover:shadow-xl hover:scale-[1.02] hover:border-border flex flex-col"
       onClick={() => onView(campaign.id)}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
-      <CardContent className="p-5 flex flex-col flex-1">
-        <div className="flex-1 space-y-3">
-          <div className="space-y-1">
-            <p className="text-xs text-muted-foreground font-medium">{campaign.brandName}</p>
-            <div className="flex items-start justify-between gap-2">
-              <h3 className="font-bold text-base leading-snug">{campaign.title}</h3>
-              <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
-            </div>
-            <p className="text-sm text-muted-foreground line-clamp-2">{campaign.description}</p>
-          </div>
-
-          <div className="flex flex-wrap gap-2">
-            <PlatformBadge platform={campaign.platform} />
-            <Badge variant="outline" className="text-xs capitalize">{campaign.niche}</Badge>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 pt-1">
-            <div className="bg-muted/50 rounded-lg p-3">
-              <p className="text-xs text-muted-foreground mb-1">Total Budget</p>
-              <p className="font-bold text-sm flex items-center gap-1">
-                <IndianRupee className="h-3.5 w-3.5 text-emerald-500" />
-                {fmt(campaign.budget)}
-              </p>
-            </div>
-            <div className="bg-muted/50 rounded-lg p-3">
-              <p className="text-xs text-muted-foreground mb-1">Per 1K Views</p>
-              <p className="font-bold text-sm">₹{campaign.payoutPer1000Views}</p>
-            </div>
-          </div>
-
-          <p className="text-xs text-muted-foreground flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5" />
-            Content due in {campaign.deadlineDays} days
-          </p>
+      {/* Banner */}
+      <div className={`relative bg-gradient-to-br ${gradient} h-40 overflow-hidden`}>
+        {/* Abstract pattern overlay */}
+        <div className="absolute inset-0 opacity-20">
+          <div className="absolute -top-4 -right-4 h-24 w-24 rounded-full bg-white/30" />
+          <div className="absolute bottom-2 -left-6 h-16 w-16 rounded-full bg-white/20" />
+          <div className="absolute top-1/2 left-1/3 h-8 w-8 rounded-full bg-white/15" />
         </div>
 
-        <div className="mt-4">
-          <ApplyButton campaign={campaign} onApply={onApply} applying={applying} onView={onView} />
+        {/* Brand name centered on banner */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="text-white/25 font-black text-5xl uppercase tracking-tighter select-none">
+            {campaign.brandName.slice(0, 4)}
+          </span>
         </div>
-      </CardContent>
-    </Card>
+
+        {/* Platform icons top-right */}
+        <div className="absolute top-3 right-3 flex items-center gap-1">
+          <PlatformIcons platform={campaign.platform} />
+        </div>
+
+        {/* Status badge top-left */}
+        {status && (
+          <div className="absolute top-3 left-3">
+            <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+              status === "approved" ? "bg-emerald-500 text-white" :
+              status === "applied" ? "bg-amber-400 text-amber-900" :
+              "bg-red-500/90 text-white"
+            }`}>
+              {status === "approved" ? "✓ Approved" :
+               status === "applied" ? "Under Review" : "Not Selected"}
+            </span>
+          </div>
+        )}
+
+        {/* Hover apply overlay */}
+        <div className={`absolute inset-0 bg-black/50 flex items-center justify-center transition-opacity duration-200 ${hovered ? "opacity-100" : "opacity-0"}`}>
+          {!status ? (
+            <Button
+              size="sm"
+              className="font-bold shadow-lg"
+              onClick={(e) => { e.stopPropagation(); onApply(campaign.id); }}
+              disabled={applying}
+            >
+              {applying ? "Applying..." : "Apply Now"}
+            </Button>
+          ) : status === "approved" ? (
+            <Button
+              size="sm"
+              className="font-bold bg-emerald-500 hover:bg-emerald-600 shadow-lg"
+              onClick={(e) => { e.stopPropagation(); onView(campaign.id); }}
+            >
+              <CheckCircle2 className="h-4 w-4 mr-1" /> Submit Content
+            </Button>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Card body */}
+      <div className="p-3.5 flex flex-col gap-2.5 flex-1">
+        {/* Brand + verified */}
+        <div className="flex items-center gap-2">
+          <div className={`h-6 w-6 rounded-full bg-gradient-to-br ${gradient} flex items-center justify-center text-white font-bold text-xs shrink-0`}>
+            {initial}
+          </div>
+          <span className="text-xs font-semibold text-muted-foreground truncate">{campaign.brandName}</span>
+          <CheckCircle2 className="h-3 w-3 text-blue-500 shrink-0" />
+        </div>
+
+        {/* Title */}
+        <h3 className="font-bold text-sm leading-snug line-clamp-2 text-foreground">
+          {campaign.title}
+        </h3>
+
+        {/* Budget progress */}
+        <div className="space-y-1">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="text-muted-foreground font-medium">
+              {fmt(estimatedUsed)} / {fmt(campaign.budget)}
+            </span>
+            <span className="flex items-center gap-1 text-muted-foreground">
+              <Users className="h-3 w-3" />
+              {campaign.applicationCount.toLocaleString("en-IN")}
+            </span>
+          </div>
+          <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+            <div
+              className="h-full bg-primary rounded-full"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        </div>
+
+        {/* Footer: payout + deadline */}
+        <div className="flex items-center justify-between pt-0.5">
+          <Badge className="bg-blue-500/10 text-blue-600 border-blue-400/30 text-xs font-bold px-2 py-0.5 hover:bg-blue-500/10">
+            ₹{campaign.payoutPer1000Views}/1K
+          </Badge>
+          <span className="text-[11px] text-muted-foreground flex items-center gap-1">
+            <Clock className="h-3 w-3" /> {campaign.deadlineDays}d
+          </span>
+        </div>
+
+        {/* Action button (below the card, always visible) */}
+        <div className="mt-auto pt-0.5">
+          {status === "approved" ? (
+            <Button
+              size="sm"
+              className="w-full gap-1.5 bg-emerald-600 hover:bg-emerald-700 font-bold text-xs"
+              onClick={(e) => { e.stopPropagation(); onView(campaign.id); }}
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" /> Submit Content
+            </Button>
+          ) : status === "applied" ? (
+            <Button
+              disabled size="sm" variant="outline"
+              className="w-full gap-1.5 border-amber-400/40 text-amber-600 bg-amber-50 text-xs"
+            >
+              <Clock3 className="h-3.5 w-3.5" /> Under Review
+            </Button>
+          ) : status === "rejected" ? (
+            <Button
+              disabled size="sm" variant="outline"
+              className="w-full gap-1.5 border-red-400/30 text-red-500 text-xs"
+            >
+              <XCircle className="h-3.5 w-3.5" /> Not Selected
+            </Button>
+          ) : (
+            <Button
+              size="sm"
+              className="w-full font-bold text-xs"
+              onClick={(e) => { e.stopPropagation(); onApply(campaign.id); }}
+              disabled={applying}
+            >
+              {applying ? "Applying..." : "Apply Now"}
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CardSkeleton() {
+  return (
+    <div className="rounded-2xl overflow-hidden border border-border/40 bg-card animate-pulse">
+      <div className="h-40 bg-muted" />
+      <div className="p-3.5 space-y-2.5">
+        <div className="flex items-center gap-2">
+          <div className="h-6 w-6 rounded-full bg-muted-foreground/20" />
+          <div className="h-3 w-24 rounded bg-muted-foreground/20" />
+        </div>
+        <div className="h-4 w-full rounded bg-muted-foreground/20" />
+        <div className="h-3 w-3/4 rounded bg-muted-foreground/15" />
+        <div className="h-1.5 w-full rounded-full bg-muted-foreground/10" />
+        <div className="flex justify-between">
+          <div className="h-5 w-16 rounded-full bg-muted-foreground/15" />
+          <div className="h-3 w-10 rounded bg-muted-foreground/10" />
+        </div>
+        <div className="h-7 w-full rounded-md bg-muted-foreground/10" />
+      </div>
+    </div>
   );
 }
 
@@ -175,7 +278,7 @@ export default function Discover() {
   const [page, setPage] = useState(1);
   const [allCampaigns, setAllCampaigns] = useState<Campaign[]>([]);
   const [applyingId, setApplyingId] = useState<number | null>(null);
-  const limit = 8;
+  const limit = 12;
 
   const { data, isLoading, isFetching } = useListCampaigns(
     { page, limit },
@@ -201,12 +304,11 @@ export default function Discover() {
         setAllCampaigns(prev =>
           prev.map(c => c.id === id ? { ...c, hasApplied: true, applicationStatus: "applied" } : c)
         );
-        toast({ title: "Application submitted! 🎉", description: "The brand will review your profile." });
+        toast({ title: "Applied! 🎉", description: "The brand will review your profile." });
       },
       onError: (err: unknown, { id }) => {
         setApplyingId(null);
-        const message = (err as { message?: string })?.message ?? "Could not apply. Try again.";
-        toast({ title: "Couldn't apply", description: message, variant: "destructive" });
+        toast({ title: "Couldn't apply", description: (err as { message?: string })?.message ?? "Could not apply. Try again.", variant: "destructive" });
       },
     },
   });
@@ -218,33 +320,29 @@ export default function Discover() {
     <DashboardLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">Browse Campaigns</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight">All Campaigns</h1>
           <p className="text-muted-foreground mt-1">Find brand campaigns that match your content style.</p>
         </div>
 
         {isLoading && allCampaigns.length === 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {Array(6).fill(0).map((_, i) => (
-              <div key={i} className="h-64 rounded-xl bg-muted animate-pulse" />
-            ))}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {Array(8).fill(0).map((_, i) => <CardSkeleton key={i} />)}
           </div>
         ) : displayCampaigns.length === 0 ? (
-          <Card className="border-dashed">
-            <CardContent className="flex flex-col items-center justify-center py-20 gap-4 text-center">
-              <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
-                <Megaphone className="h-8 w-8" />
-              </div>
-              <div>
-                <h2 className="text-xl font-bold">No campaigns yet</h2>
-                <p className="text-muted-foreground max-w-sm mt-1">
-                  Brand campaigns will appear here once they go live. Check back soon.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
+          <div className="flex flex-col items-center justify-center py-24 gap-4 text-center">
+            <div className="h-16 w-16 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
+              <Megaphone className="h-8 w-8" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold">No campaigns yet</h2>
+              <p className="text-muted-foreground max-w-sm mt-1">
+                Brand campaigns will appear here once they go live. Check back soon.
+              </p>
+            </div>
+          </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               {displayCampaigns.map(campaign => (
                 <CampaignCard
                   key={campaign.id}
