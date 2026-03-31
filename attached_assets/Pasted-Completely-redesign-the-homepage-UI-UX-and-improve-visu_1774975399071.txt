@@ -1,0 +1,317 @@
+Completely redesign the homepage UI/UX and improve visual quality, structure, and clarity. Also introduce a new content type system: UGC and Clipping.
+
+---
+
+🎯 GOAL
+
+- Make UI modern, premium, and clean
+- Remove ugly colors and clutter
+- Improve readability and spacing
+- Add strong product clarity
+- Introduce UGC vs Clipping model clearly
+
+---
+
+🔥 1. GLOBAL DESIGN SYSTEM (VERY IMPORTANT)
+
+---
+
+🎨 COLORS (replace current theme)
+
+Primary Gradient:
+→ Purple → Pink → Blue (soft, not harsh)
+
+Example:
+linear-gradient(135deg, #7C3AED, #EC4899, #3B82F6)
+
+---
+
+Background:
+→ Very light grey / off-white (#FAFAFB)
+
+---
+
+Text:
+→ Primary: #0F172A (dark)
+→ Secondary: #6B7280 (muted)
+
+---
+
+Cards:
+→ White with soft shadow
+
+---
+
+---
+
+✨ 2. HERO SECTION (FIX COMPLETELY)
+
+---
+
+LEFT SIDE:
+
+Headline:
+👉 “Turn Your Views Into Income”
+
+Subtext:
+👉 “Earn ₹ per 1,000 views. No fake deals. No waiting.”
+
+---
+
+CTA BUTTONS:
+
+1. Start Earning (primary gradient button)
+2. For Brands (outline button)
+
+---
+
+RIGHT SIDE:
+
+Replace current messy card with:
+
+👉 CLEAN FLOATING ANALYTICS CARD
+
+Include:
+
+- Earnings (₹14,280)
+- Views
+- Campaign name
+- Progress bar
+
+---
+
+Add:
+
+- Soft shadow
+- Glass effect (optional)
+
+---
+
+---
+
+🚀 3. ADD NEW SECTION — CONTENT TYPES (VERY IMPORTANT)
+
+---
+
+Title:
+👉 “Choose How You Earn”
+
+---
+
+Create TWO BIG CARDS:
+
+---
+
+🎬 CARD 1 — UGC (User Generated Content)
+
+- Title: “Create Original Content”
+- Description:
+  “Shoot your own reels or shorts for brands.”
+
+- Features:
+  ✔ Full creative control  
+  ✔ Higher payouts  
+  ✔ Brand collaboration  
+
+- Badge:
+  “UGC”
+
+---
+
+✂️ CARD 2 — CLIPPING (NEW FEATURE)
+
+- Title: “Clip Viral Content”
+- Description:
+  “Use provided videos and create viral clips.”
+
+- Features:
+  ✔ No shooting required  
+  ✔ Faster earning  
+  ✔ Beginner friendly  
+
+- Badge:
+  “CLIPPING”
+
+---
+
+👉 This section is VERY IMPORTANT for clarity
+
+---
+
+---
+
+🧠 4. FIX "HOW IT WORKS"
+
+---
+
+Reduce to 3 steps:
+
+1. Join & Connect  
+2. Choose UGC or Clipping  
+3. Post & Earn  
+
+---
+
+Make cards:
+
+- Minimal
+- Clean icons
+- Less text
+
+---
+
+---
+
+💰 5. FIX "HOW YOU EARN"
+
+---
+
+Make it more visual:
+
+Instead of plain list → use cards:
+
+- 1K views → ₹30+
+- 10K views → ₹300+
+- 100K views → ₹3,000+
+
+---
+
+Add:
+
+👉 “Updated manually within 24 hours”
+
+---
+
+---
+
+🔥 6. REMOVE BAD/CLUTTERED ELEMENTS
+
+---
+
+❌ Remove:
+
+- Too many gradients everywhere
+- Overlapping colors
+- Excess borders
+- Long text paragraphs
+
+---
+
+👉 Keep everything minimal
+
+---
+
+---
+
+✨ 7. IMPROVE "WHY KRIYA"
+
+---
+
+Make 4 strong cards only:
+
+- Verified Campaigns
+- Fast Payouts (UPI)
+- Real Analytics
+- Smart Matching
+
+---
+
+Remove unnecessary extras
+
+---
+
+---
+
+🧑‍🤝‍🧑 8. FIX "BUILT FOR BOTH SIDES"
+
+---
+
+Split clean:
+
+Left → Creators  
+Right → Brands  
+
+Use:
+
+- Icons
+- Clean bullet points
+- No clutter
+
+---
+
+---
+
+⭐ 9. TESTIMONIAL SECTION (IMPROVE)
+
+---
+
+Make:
+
+- Bigger cards
+- Real-looking names
+- Add small profile circle
+
+---
+
+---
+
+🚀 10. FINAL CTA SECTION
+
+---
+
+Headline:
+👉 “Start earning with your content today”
+
+Buttons:
+
+- Join as Creator
+- Launch Campaign
+
+---
+
+Add:
+
+- Clean gradient background
+- No heavy blur
+
+---
+
+---
+
+⚡ 11. PERFORMANCE OPTIMIZATION
+
+---
+
+- Remove unnecessary animations
+- Avoid heavy gradients everywhere
+- Use lightweight components
+- Lazy load images
+
+---
+
+---
+
+🧠 FINAL RESULT
+
+Homepage should feel like:
+
+👉 Modern startup (not template)  
+👉 Clean & minimal  
+👉 Clear product  
+👉 High trust  
+
+---
+
+USER SHOULD UNDERSTAND IN 5 SECONDS:
+
+👉 What this is  
+👉 How they earn  
+👉 What UGC vs Clipping is  
+
+---
+
+This is NOT just UI change:
+
+🔥 It improves conversion  
+🔥 It increases trust  
+🔥 It makes product look real  
