@@ -9,12 +9,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
-import { IndianRupee, Youtube, Instagram, Layers, ArrowLeft } from "lucide-react";
-import { motion } from "framer-motion";
+import { IndianRupee, Youtube, Instagram, Layers, ArrowLeft, Video, Scissors, Plus, Trash2, CheckCircle2 } from "lucide-react";
 
 const NICHES = ["Tech", "Fitness", "Finance", "Entertainment", "Education", "Lifestyle", "Gaming", "Beauty", "Food", "Travel", "Other"];
 
 type Platform = "youtube" | "instagram" | "both";
+type ContentType = "ugc" | "clipping";
 
 const PLATFORMS: { value: Platform; label: string; icon: React.ReactNode }[] = [
   { value: "youtube", label: "YouTube Shorts", icon: <Youtube className="h-4 w-4 text-red-500" /> },
@@ -28,6 +28,29 @@ const DEADLINES = [
   { value: 7, label: "7 days" },
 ];
 
+const CONTENT_TYPES: { value: ContentType; label: string; desc: string; features: string[]; icon: React.ReactNode; color: string; border: string; bg: string }[] = [
+  {
+    value: "ugc",
+    label: "UGC (User Generated Content)",
+    desc: "Creators shoot their own original content for your brand.",
+    features: ["Full creative control", "Higher engagement", "Authentic storytelling"],
+    icon: <Video className="h-6 w-6 text-violet-600" />,
+    color: "text-violet-600",
+    border: "border-violet-500",
+    bg: "bg-violet-50",
+  },
+  {
+    value: "clipping",
+    label: "Clipping",
+    desc: "Creators clip and repurpose your provided videos into viral shorts.",
+    features: ["No shooting needed", "Faster turnaround", "Beginner-friendly"],
+    icon: <Scissors className="h-6 w-6 text-pink-600" />,
+    color: "text-pink-600",
+    border: "border-pink-500",
+    bg: "bg-pink-50",
+  },
+];
+
 export default function BrandCreateCampaign() {
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
@@ -39,9 +62,11 @@ export default function BrandCreateCampaign() {
   const [budget, setBudget] = useState("");
   const [payout, setPayout] = useState("");
   const [deadline, setDeadline] = useState<number | null>(null);
+  const [contentType, setContentType] = useState<ContentType | "">("");
   const [script, setScript] = useState("");
   const [contentGuidelines, setContentGuidelines] = useState("");
   const [requiredAssets, setRequiredAssets] = useState("");
+  const [videoLinks, setVideoLinks] = useState<string[]>([""]);
   const [error, setError] = useState("");
 
   const { mutate, isPending } = useCreateCampaign({
@@ -56,10 +81,23 @@ export default function BrandCreateCampaign() {
     },
   });
 
+  function addVideoLink() {
+    setVideoLinks(prev => [...prev, ""]);
+  }
+
+  function updateVideoLink(i: number, val: string) {
+    setVideoLinks(prev => prev.map((l, idx) => idx === i ? val : l));
+  }
+
+  function removeVideoLink(i: number) {
+    setVideoLinks(prev => prev.filter((_, idx) => idx !== i));
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
 
+    if (!contentType) { setError("Please select a content type (UGC or Clipping)."); return; }
     if (!title.trim()) { setError("Campaign title is required."); return; }
     if (!description.trim()) { setError("Description is required."); return; }
     if (!platform) { setError("Please select a platform."); return; }
@@ -67,6 +105,17 @@ export default function BrandCreateCampaign() {
     if (!budget || Number(budget) <= 0) { setError("Budget must be greater than ₹0."); return; }
     if (!payout || Number(payout) < 30) { setError("Minimum payout is ₹30 per 1K views."); return; }
     if (!deadline) { setError("Please select a deadline."); return; }
+
+    if (contentType === "ugc" && !script.trim()) {
+      setError("Script / Instructions are required for UGC campaigns.");
+      return;
+    }
+
+    const filledLinks = videoLinks.filter(l => l.trim());
+    if (contentType === "clipping" && filledLinks.length === 0) {
+      setError("At least one video source link is required for Clipping campaigns.");
+      return;
+    }
 
     mutate({
       data: {
@@ -77,9 +126,11 @@ export default function BrandCreateCampaign() {
         budget: Number(budget),
         payoutPer1000Views: Number(payout),
         deadlineDays: deadline,
-        script: script.trim() || undefined,
+        contentType: contentType as ContentType,
+        script: contentType === "ugc" ? script.trim() : undefined,
         contentGuidelines: contentGuidelines.trim() || undefined,
         requiredAssets: requiredAssets.trim() || undefined,
+        videoSourceLinks: contentType === "clipping" ? filledLinks.join("\n") : undefined,
       } as Parameters<typeof mutate>[0]["data"],
     });
   }
@@ -100,153 +151,206 @@ export default function BrandCreateCampaign() {
           </div>
         </div>
 
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-          <Card className="shadow-sm border-border/60">
-            <CardContent className="p-6 sm:p-8">
-              <form onSubmit={handleSubmit} className="space-y-6">
+        <Card className="shadow-sm border-border/60">
+          <CardContent className="p-6 sm:p-8">
+            <form onSubmit={handleSubmit} className="space-y-7">
 
-                <div className="space-y-2">
-                  <Label htmlFor="title">Campaign Title</Label>
-                  <Input
-                    id="title"
-                    placeholder="e.g. Summer Fitness Campaign"
-                    value={title}
-                    onChange={e => setTitle(e.target.value)}
-                    disabled={isPending}
-                  />
+              {/* ── Step 1: Content Type ── */}
+              <div className="space-y-3">
+                <div>
+                  <Label className="text-base font-bold">Content Type</Label>
+                  <p className="text-xs text-muted-foreground mt-0.5">Choose how creators will make content for you.</p>
                 </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="description">Description</Label>
-                  <Textarea
-                    id="description"
-                    placeholder="Describe what content you need from creators..."
-                    value={description}
-                    onChange={e => setDescription(e.target.value)}
-                    disabled={isPending}
-                    rows={4}
-                    className="resize-none"
-                  />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {CONTENT_TYPES.map(ct => (
+                    <button
+                      key={ct.value}
+                      type="button"
+                      onClick={() => setContentType(ct.value)}
+                      disabled={isPending}
+                      className={`text-left rounded-2xl border-2 p-4 transition-all space-y-3 ${
+                        contentType === ct.value
+                          ? `${ct.border} ${ct.bg}`
+                          : "border-border hover:border-border/80 bg-card"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${contentType === ct.value ? ct.bg : "bg-muted"}`}>
+                          {ct.icon}
+                        </div>
+                        {contentType === ct.value && (
+                          <CheckCircle2 className={`h-5 w-5 ${ct.color}`} />
+                        )}
+                      </div>
+                      <div>
+                        <p className="font-bold text-sm text-foreground">{ct.label}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5 leading-snug">{ct.desc}</p>
+                      </div>
+                      <ul className="space-y-1">
+                        {ct.features.map(f => (
+                          <li key={f} className={`text-xs flex items-center gap-1.5 font-medium ${ct.color}`}>
+                            <CheckCircle2 className="h-3 w-3 shrink-0" />
+                            {f}
+                          </li>
+                        ))}
+                      </ul>
+                    </button>
+                  ))}
                 </div>
+              </div>
 
-                <div className="space-y-2">
-                  <Label>Platform</Label>
-                  <div className="grid grid-cols-3 gap-3">
-                    {PLATFORMS.map(p => (
-                      <button
-                        key={p.value}
-                        type="button"
-                        onClick={() => setPlatform(p.value)}
-                        disabled={isPending}
-                        className={`flex flex-col items-center gap-2 rounded-xl border-2 py-4 text-sm font-semibold transition-all ${
-                          platform === p.value
-                            ? "border-primary bg-primary/10 text-primary"
-                            : "border-border text-muted-foreground hover:border-primary/40"
-                        }`}
-                      >
-                        {p.icon}
-                        <span className="text-xs text-center leading-tight">{p.label}</span>
-                      </button>
+              {/* ── Separator ── */}
+              <div className="border-t" />
+
+              <div className="space-y-2">
+                <Label htmlFor="title">Campaign Title</Label>
+                <Input
+                  id="title"
+                  placeholder="e.g. Summer Fitness Campaign"
+                  value={title}
+                  onChange={e => setTitle(e.target.value)}
+                  disabled={isPending}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="description">Description</Label>
+                <Textarea
+                  id="description"
+                  placeholder="Describe what content you need from creators..."
+                  value={description}
+                  onChange={e => setDescription(e.target.value)}
+                  disabled={isPending}
+                  rows={3}
+                  className="resize-none"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label>Platform</Label>
+                <div className="grid grid-cols-3 gap-3">
+                  {PLATFORMS.map(p => (
+                    <button
+                      key={p.value}
+                      type="button"
+                      onClick={() => setPlatform(p.value)}
+                      disabled={isPending}
+                      className={`flex flex-col items-center gap-2 rounded-xl border-2 py-4 text-sm font-semibold transition-all ${
+                        platform === p.value
+                          ? "border-primary bg-primary/10 text-primary"
+                          : "border-border text-muted-foreground hover:border-primary/40"
+                      }`}
+                    >
+                      {p.icon}
+                      <span className="text-xs text-center leading-tight">{p.label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Content Niche</Label>
+                <Select value={niche} onValueChange={setNiche} disabled={isPending}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a niche" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {NICHES.map(n => (
+                      <SelectItem key={n} value={n.toLowerCase()}>{n}</SelectItem>
                     ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="budget">Total Budget (₹)</Label>
+                  <div className="relative">
+                    <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="budget"
+                      type="number"
+                      min={1}
+                      placeholder="50000"
+                      value={budget}
+                      onChange={e => setBudget(e.target.value)}
+                      disabled={isPending}
+                      className="pl-9"
+                    />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Content Niche</Label>
-                  <Select value={niche} onValueChange={setNiche} disabled={isPending}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a niche" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {NICHES.map(n => (
-                        <SelectItem key={n} value={n.toLowerCase()}>{n}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="budget">Total Budget (₹)</Label>
-                    <div className="relative">
-                      <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        id="budget"
-                        type="number"
-                        min={1}
-                        placeholder="50000"
-                        value={budget}
-                        onChange={e => setBudget(e.target.value)}
-                        disabled={isPending}
-                        className="pl-9"
-                      />
-                    </div>
+                  <Label htmlFor="payout">₹ per 1K Views</Label>
+                  <div className="relative">
+                    <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="payout"
+                      type="number"
+                      min={30}
+                      placeholder="Min ₹30"
+                      value={payout}
+                      onChange={e => setPayout(e.target.value)}
+                      disabled={isPending}
+                      className="pl-9"
+                    />
                   </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="payout">₹ per 1K Views</Label>
-                    <div className="relative">
-                      <IndianRupee className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                      <Input
-                        id="payout"
-                        type="number"
-                        min={30}
-                        placeholder="Min ₹30"
-                        value={payout}
-                        onChange={e => setPayout(e.target.value)}
-                        disabled={isPending}
-                        className="pl-9"
-                      />
-                    </div>
-                    <p className="text-xs text-muted-foreground">Minimum ₹30 per 1K views</p>
-                  </div>
+                  <p className="text-xs text-muted-foreground">Minimum ₹30 per 1K views</p>
                 </div>
+              </div>
 
-                <div className="space-y-2">
-                  <Label>Content Deadline</Label>
-                  <div className="grid grid-cols-3 gap-3">
-                    {DEADLINES.map(d => (
-                      <button
-                        key={d.value}
-                        type="button"
-                        onClick={() => setDeadline(d.value)}
-                        disabled={isPending}
-                        className={`rounded-xl border-2 py-3 text-sm font-semibold transition-all ${
-                          deadline === d.value
-                            ? "border-primary bg-primary/10 text-primary"
-                            : "border-border text-muted-foreground hover:border-primary/40"
-                        }`}
-                      >
-                        {d.label}
-                      </button>
-                    ))}
-                  </div>
+              <div className="space-y-2">
+                <Label>Content Deadline</Label>
+                <div className="grid grid-cols-3 gap-3">
+                  {DEADLINES.map(d => (
+                    <button
+                      key={d.value}
+                      type="button"
+                      onClick={() => setDeadline(d.value)}
+                      disabled={isPending}
+                      className={`rounded-xl border-2 py-3 text-sm font-semibold transition-all ${
+                        deadline === d.value
+                          ? "border-primary bg-primary/10 text-primary"
+                          : "border-border text-muted-foreground hover:border-primary/40"
+                      }`}
+                    >
+                      {d.label}
+                    </button>
+                  ))}
                 </div>
+              </div>
 
-                {/* Content Requirements (optional) */}
+              {/* ── Content Type Specific Fields ── */}
+              {contentType === "ugc" && (
                 <div className="border-t pt-5 space-y-4">
                   <div>
-                    <h3 className="text-sm font-bold text-foreground">Content Requirements <span className="text-muted-foreground font-normal">(optional)</span></h3>
+                    <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+                      <Video className="h-4 w-4 text-violet-600" />
+                      UGC Requirements
+                    </h3>
                     <p className="text-xs text-muted-foreground mt-0.5">Help creators understand exactly what you need.</p>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="script">Script / Talking Points</Label>
+                    <Label htmlFor="script">
+                      Script / Instructions <span className="text-destructive">*</span>
+                    </Label>
                     <Textarea
                       id="script"
                       placeholder="e.g. Start with 'This summer, I've been using...' Mention 3 key benefits: fast delivery, quality, and price."
                       value={script}
                       onChange={e => setScript(e.target.value)}
                       disabled={isPending}
-                      rows={3}
+                      rows={4}
                     />
+                    <p className="text-xs text-muted-foreground">Required for UGC campaigns.</p>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="contentGuidelines">Content Guidelines</Label>
+                    <Label htmlFor="contentGuidelines">Content Guidelines <span className="text-muted-foreground text-xs">(optional)</span></Label>
                     <Textarea
                       id="contentGuidelines"
-                      placeholder="e.g. Video must be at least 30 seconds. Show the product in use. Don't mention competitors. Use trending audio."
+                      placeholder="e.g. Video must be at least 30 seconds. Show the product in use. Don't mention competitors."
                       value={contentGuidelines}
                       onChange={e => setContentGuidelines(e.target.value)}
                       disabled={isPending}
@@ -255,7 +359,7 @@ export default function BrandCreateCampaign() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="requiredAssets">Required Assets / Links</Label>
+                    <Label htmlFor="requiredAssets">Brand Assets / Links <span className="text-muted-foreground text-xs">(optional)</span></Label>
                     <Textarea
                       id="requiredAssets"
                       placeholder="e.g. Product photos: https://drive.google.com/... | Brand kit: https://figma.com/..."
@@ -266,22 +370,84 @@ export default function BrandCreateCampaign() {
                     />
                   </div>
                 </div>
+              )}
 
-                {error && (
-                  <p className="text-sm text-destructive bg-destructive/10 rounded-lg px-4 py-3">{error}</p>
-                )}
+              {contentType === "clipping" && (
+                <div className="border-t pt-5 space-y-4">
+                  <div>
+                    <h3 className="text-sm font-bold text-foreground flex items-center gap-2">
+                      <Scissors className="h-4 w-4 text-pink-600" />
+                      Video Sources for Clipping
+                    </h3>
+                    <p className="text-xs text-muted-foreground mt-0.5">Provide YouTube videos, Drive links, or channel links for creators to clip from.</p>
+                  </div>
 
-                <Button
-                  type="submit"
-                  className="w-full h-12 text-base font-bold rounded-xl"
-                  disabled={isPending}
-                >
-                  {isPending ? "Creating..." : "Launch Campaign"}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-        </motion.div>
+                  <div className="space-y-2">
+                    <Label>
+                      Video Source Links <span className="text-destructive">*</span>
+                    </Label>
+                    <div className="space-y-2">
+                      {videoLinks.map((link, i) => (
+                        <div key={i} className="flex items-center gap-2">
+                          <Input
+                            placeholder={`e.g. https://youtube.com/watch?v=... or channel link`}
+                            value={link}
+                            onChange={e => updateVideoLink(i, e.target.value)}
+                            disabled={isPending}
+                            className="flex-1"
+                          />
+                          {videoLinks.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => removeVideoLink(i)}
+                              disabled={isPending}
+                              className="text-muted-foreground hover:text-destructive transition-colors"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={addVideoLink}
+                      disabled={isPending}
+                      className="text-sm text-primary hover:text-primary/80 font-medium flex items-center gap-1 transition-colors"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Add another link
+                    </button>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="contentGuidelinesClip">Clipping Guidelines <span className="text-muted-foreground text-xs">(optional)</span></Label>
+                    <Textarea
+                      id="contentGuidelinesClip"
+                      placeholder="e.g. Clip the best 30-60 second moments. Focus on high-energy scenes. Add captions."
+                      value={contentGuidelines}
+                      onChange={e => setContentGuidelines(e.target.value)}
+                      disabled={isPending}
+                      rows={3}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {error && (
+                <p className="text-sm text-destructive bg-destructive/10 rounded-lg px-4 py-3">{error}</p>
+              )}
+
+              <Button
+                type="submit"
+                className="w-full h-12 text-base font-bold rounded-xl"
+                disabled={isPending || !contentType}
+              >
+                {isPending ? "Creating..." : "Launch Campaign"}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
       </div>
     </DashboardLayout>
   );

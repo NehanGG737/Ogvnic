@@ -1,0 +1,259 @@
+Improve Quick Actions UI, add campaign filters (UGC + Clipping), and implement content type system for campaign creation.
+
+---
+
+🎯 GOAL
+
+- Make Quick Actions modern and premium
+- Add filter system in "All Campaigns"
+- Introduce UGC vs Clipping as core platform logic
+
+---
+
+🔥 1. IMPROVE QUICK ACTIONS UI (VERY IMPORTANT)
+
+---
+
+❌ CURRENT ISSUE:
+
+- Looks flat and boring
+- No hierarchy
+- Feels like basic buttons
+
+---
+
+✅ NEW DESIGN:
+
+Convert Quick Actions into:
+
+👉 MODERN ACTION CARDS
+
+---
+
+📦 CARD DESIGN:
+
+Each card should include:
+
+- Icon (top-left, gradient background circle)
+- Title (bold)
+- Small description (muted text)
+
+---
+
+🎨 STYLE:
+
+- Background: white
+- Border radius: 16px
+- Soft shadow
+- Padding: 18px
+- Hover:
+  - Slight lift (translateY)
+  - Shadow increase
+
+---
+
+📐 LAYOUT:
+
+- Desktop: 3 per row
+- Mobile: 2 per row
+
+---
+
+---
+
+✨ ACTION ITEMS (IMPROVED TEXT)
+
+---
+
+1. My Campaigns  
+→ "Manage your active campaigns"
+
+2. Withdraw  
+→ "Transfer your earnings"
+
+3. Analytics  
+→ "Track performance insights"
+
+4. Social Accounts  
+→ "Manage connected profiles"
+
+5. Browse Campaigns  
+→ "Explore new earning opportunities"
+
+---
+
+---
+
+🎯 2. ADD FILTER SYSTEM (IMPORTANT)
+
+---
+
+📍 LOCATION:
+
+Place filter NEXT TO:
+
+👉 "All Campaigns" title (right side)
+
+---
+
+🎛️ FILTER DROPDOWN:
+
+Label:
+👉 "Content Type"
+
+---
+
+OPTIONS:
+
+- All Content Types (default)
+- UGC
+- Clipping
+
+---
+
+---
+
+🧠 FILTER LOGIC:
+
+---
+
+If:
+
+- UGC selected → show only UGC campaigns
+- Clipping selected → show only Clipping campaigns
+
+---
+
+---
+
+🧱 3. DATABASE CHANGE (IMPORTANT)
+
+---
+
+Add field to campaigns:
+
+👉 content_type
+
+VALUES:
+
+- "ugc"
+- "clipping"
+
+---
+
+---
+
+🚀 4. CAMPAIGN CREATION (BRAND SIDE)
+
+---
+
+When brand creates campaign:
+
+👉 ADD STEP:
+
+"Select Content Type"
+
+---
+
+OPTIONS:
+
+---
+
+🎬 UGC (User Generated Content)
+
+If selected:
+
+Show fields:
+
+- Script / Instructions (textarea)
+- Content Guidelines
+- Example references (optional links)
+
+---
+
+---
+
+✂️ CLIPPING
+
+If selected:
+
+Show fields:
+
+- Video Source Link (required)
+  (YouTube / Drive / multiple links)
+
+- OR Channel Link
+
+- Allow multiple links
+
+---
+
+---
+
+⚠️ VALIDATION:
+
+---
+
+UGC:
+
+- Script required
+
+CLIPPING:
+
+- At least 1 video link required
+
+---
+
+---
+
+🎯 5. CAMPAIGN CARD UPDATE
+
+---
+
+Add badge on card:
+
+- "UGC" (purple badge)
+- "Clipping" (orange badge)
+
+---
+
+Place near:
+
+👉 Campaign title or top corner
+
+---
+
+---
+
+⚡ 6. UX IMPROVEMENTS
+
+---
+
+- Filter should update instantly (no reload)
+- Add smooth transition
+- Save selected filter in state
+
+---
+
+---
+
+🎯 FINAL RESULT
+
+Users should:
+
+👉 Instantly filter campaigns  
+👉 Understand UGC vs Clipping clearly  
+👉 Have clean and modern Quick Actions  
+
+---
+
+This upgrade improves:
+
+🔥 Platform clarity  
+🔥 User experience  
+🔥 Engagement  
+🔥 Conversion  
+
+---
+
+This is a CORE PRODUCT FEATURE — implement cleanly

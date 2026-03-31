@@ -20,7 +20,15 @@ import {
   Clock3,
   XCircle,
   Users,
+  Scissors,
+  Video,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 
 // Niche → gradient for banner backgrounds
@@ -57,6 +65,7 @@ type Campaign = {
   applicationCount: number;
   hasApplied: boolean;
   applicationStatus: string | null;
+  contentType: "ugc" | "clipping";
 };
 
 function PlatformIcons({ platform }: { platform: string }) {

@@ -31,7 +31,15 @@ import {
   ChevronRight,
   Wallet,
   Compass,
+  Scissors,
+  ChevronDown,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 
 const NICHE_GRADIENTS: Record<string, string> = {
@@ -67,6 +75,7 @@ type Campaign = {
   applicationCount: number;
   hasApplied: boolean;
   applicationStatus: string | null;
+  contentType: "ugc" | "clipping";
 };
 
 type CampaignsResponse = {
@@ -125,6 +134,17 @@ function CampaignCard({
             <p className="text-white/60 text-[10px] mt-0.5 capitalize">{campaign.niche}</p>
           </div>
         </div>
+        {/* Content type badge */}
+        <div className="absolute bottom-2 right-2">
+          <span className={`text-[9px] font-extrabold tracking-wider px-1.5 py-0.5 rounded-full uppercase ${
+            campaign.contentType === "clipping"
+              ? "bg-pink-500 text-white"
+              : "bg-violet-600 text-white"
+          }`}>
+            {campaign.contentType === "clipping" ? "✂ Clipping" : "🎬 UGC"}
+          </span>
+        </div>
+
         {applicationStatus && (
           <div className="absolute top-2 left-2">
             <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
@@ -249,6 +269,7 @@ export default function CreatorDashboard() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [applyingId, setApplyingId] = useState<number | null>(null);
+  const [contentTypeFilter, setContentTypeFilter] = useState<"all" | "ugc" | "clipping">("all");
 
   const { data: profile, isLoading: profileLoading } = useGetCreatorProfile({
     query: { queryKey: getGetCreatorProfileQueryKey(), retry: 1 },

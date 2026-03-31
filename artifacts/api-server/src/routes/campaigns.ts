@@ -32,9 +32,11 @@ function formatCampaign(
     payoutPer1000Views: Number(campaign.payoutPer1000Views),
     deadlineDays: campaign.deadlineDays,
     status: campaign.status,
+    contentType: (campaign.contentType ?? "ugc") as "ugc" | "clipping",
     script: campaign.script ?? null,
     contentGuidelines: campaign.contentGuidelines ?? null,
     requiredAssets: campaign.requiredAssets ?? null,
+    videoSourceLinks: campaign.videoSourceLinks ?? null,
     createdAt: campaign.createdAt,
     applicationCount,
     hasApplied: applicationStatus !== null,
@@ -43,17 +45,22 @@ function formatCampaign(
   };
 }
 
-// GET /api/campaigns — discover (paginated, active only)
+// GET /api/campaigns — discover (paginated, active only, optional contentType filter)
 router.get("/campaigns", requireAuth, async (req, res): Promise<void> => {
   const page = Math.max(1, parseInt(String(req.query.page ?? "1"), 10));
   const limit = Math.min(20, Math.max(1, parseInt(String(req.query.limit ?? "8"), 10)));
   const offset = (page - 1) * limit;
   const userId = req.user!.userId;
+  const contentTypeFilter = req.query.contentType as string | undefined;
+
+  const baseWhere = contentTypeFilter && ["ugc", "clipping"].includes(contentTypeFilter)
+    ? and(eq(campaignsTable.status, "active"), eq(campaignsTable.contentType, contentTypeFilter))
+    : eq(campaignsTable.status, "active");
 
   const [{ total }] = await db
     .select({ total: count() })
     .from(campaignsTable)
-    .where(eq(campaignsTable.status, "active"));
+    .where(baseWhere);
 
   const campaigns = await db
     .select({
@@ -62,7 +69,7 @@ router.get("/campaigns", requireAuth, async (req, res): Promise<void> => {
     })
     .from(campaignsTable)
     .innerJoin(usersTable, eq(campaignsTable.brandId, usersTable.id))
-    .where(eq(campaignsTable.status, "active"))
+    .where(baseWhere)
     .orderBy(desc(campaignsTable.createdAt))
     .limit(limit)
     .offset(offset);
@@ -244,7 +251,7 @@ router.get("/brand/campaigns", requireAuth, async (req, res): Promise<void> => {
 // POST /api/brand/campaigns
 router.post("/brand/campaigns", requireAuth, async (req, res): Promise<void> => {
   const userId = req.user!.userId;
-  const { title, description, platform, niche, budget, payoutPer1000Views, deadlineDays, script, contentGuidelines, requiredAssets } = req.body;
+  const { title, description, platform, niche, budget, payoutPer1000Views, deadlineDays, contentType, script, contentGuidelines, requiredAssets, videoSourceLinks } = req.body;
 
   if (!title || !description || !platform || !niche || !budget || !payoutPer1000Views || !deadlineDays) {
     res.status(400).json({ error: "validation_error", message: "All fields are required" });
@@ -252,6 +259,10 @@ router.post("/brand/campaigns", requireAuth, async (req, res): Promise<void> => 
   }
   if (!["youtube", "instagram", "both"].includes(platform)) {
     res.status(400).json({ error: "validation_error", message: "Invalid platform" });
+    return;
+  }
+  if (contentType && !["ugc", "clipping"].includes(contentType)) {
+    res.status(400).json({ error: "validation_error", message: "contentType must be 'ugc' or 'clipping'" });
     return;
   }
   if (![3, 5, 7].includes(Number(deadlineDays))) {
@@ -281,9 +292,11 @@ router.post("/brand/campaigns", requireAuth, async (req, res): Promise<void> => 
       payoutPer1000Views: String(payoutPer1000Views),
       deadlineDays: Number(deadlineDays),
       status: "active",
+      contentType: (contentType as "ugc" | "clipping") ?? "ugc",
       script: script?.trim() || null,
       contentGuidelines: contentGuidelines?.trim() || null,
       requiredAssets: requiredAssets?.trim() || null,
+      videoSourceLinks: videoSourceLinks?.trim() || null,
     })
     .returning();
 
