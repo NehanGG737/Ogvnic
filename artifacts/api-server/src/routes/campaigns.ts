@@ -67,24 +67,36 @@ router.get("/campaigns", requireAuth, async (req, res): Promise<void> => {
     .limit(limit)
     .offset(offset);
 
-  // Check which campaigns this creator has applied to (with status + id)
   const campaignIds = campaigns.map(r => r.campaign.id);
+
+  // Fetch real application counts per campaign
+  const countMap = new Map<number, number>();
+  // Fetch this creator's application statuses
   const appMap = new Map<number, { status: string; id: number }>();
+
   if (campaignIds.length > 0) {
-    const applied = await db
-      .select({ campaignId: applicationsTable.campaignId, status: applicationsTable.status, id: applicationsTable.id })
-      .from(applicationsTable)
-      .where(and(
-        eq(applicationsTable.creatorId, userId),
-        inArray(applicationsTable.campaignId, campaignIds),
-      ));
+    const [counts, applied] = await Promise.all([
+      db
+        .select({ campaignId: applicationsTable.campaignId, cnt: count() })
+        .from(applicationsTable)
+        .where(inArray(applicationsTable.campaignId, campaignIds))
+        .groupBy(applicationsTable.campaignId),
+      db
+        .select({ campaignId: applicationsTable.campaignId, status: applicationsTable.status, id: applicationsTable.id })
+        .from(applicationsTable)
+        .where(and(
+          eq(applicationsTable.creatorId, userId),
+          inArray(applicationsTable.campaignId, campaignIds),
+        )),
+    ]);
+    for (const c of counts) countMap.set(c.campaignId, Number(c.cnt));
     for (const a of applied) appMap.set(a.campaignId, { status: a.status, id: a.id });
   }
 
   res.json({
     campaigns: campaigns.map(r => {
       const app = appMap.get(r.campaign.id);
-      return formatCampaign(r.campaign, r.brandName, 0, app?.status ?? null, app?.id ?? null);
+      return formatCampaign(r.campaign, r.brandName, countMap.get(r.campaign.id) ?? 0, app?.status ?? null, app?.id ?? null);
     }),
     total,
     page,

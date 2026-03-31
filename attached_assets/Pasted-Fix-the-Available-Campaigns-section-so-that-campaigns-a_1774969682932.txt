@@ -1,0 +1,233 @@
+Fix the "Available Campaigns" section so that campaigns are fetched correctly and displayed exactly like a modern card-based marketplace (as per reference UI).
+
+---
+
+🎯 GOAL
+
+- Ensure campaigns are fetched from database
+- Ensure they render correctly
+- Match UI style of reference (horizontal scroll + cards)
+
+---
+
+🧠 1. FIX BACKEND FETCH (MOST IMPORTANT)
+
+---
+
+Ensure API exists:
+
+GET /api/campaigns
+
+---
+
+RETURN:
+
+Only campaigns where:
+
+- status = "active"
+- NOT expired
+
+---
+
+RETURN DATA:
+
+- id
+- title
+- brand_name
+- banner_url
+- payout_per_1000
+- platform
+- budget
+- applicants_count
+
+---
+
+---
+
+🧪 DEBUG STEP (IMPORTANT)
+
+---
+
+Temporarily log:
+
+console.log(campaigns)
+
+---
+
+If empty:
+
+👉 Issue is backend (no campaigns created or wrong filter)
+
+---
+
+---
+
+🎨 2. FRONTEND FETCH FIX
+
+---
+
+In dashboard:
+
+- Call /api/campaigns on load
+- Store in state
+
+---
+
+❌ REMOVE:
+
+- Broken filters
+- Incorrect conditions
+- Empty state override
+
+---
+
+---
+
+🧱 3. UI LAYOUT (MATCH REFERENCE EXACTLY)
+
+---
+
+Create TWO sections:
+
+---
+
+🔥 SECTION 1: Featured
+
+- Horizontal scroll (overflow-x: auto)
+- Large cards
+- Show 5–6 campaigns
+
+---
+
+📦 SECTION 2: All Campaigns
+
+- Grid layout
+- 3–4 columns desktop
+- 1 column mobile
+
+---
+
+---
+
+🎴 4. CAMPAIGN CARD DESIGN (IMPORTANT)
+
+---
+
+Each card must include:
+
+- Banner image (top)
+- Campaign title
+- Brand name
+- Platform icons (IG / YT)
+- Budget progress
+- Applicants count
+- Payout (₹/1K views)
+
+---
+
+---
+
+📊 CARD FOOTER:
+
+- Budget: ₹X / ₹Y
+- Applicants: number
+- Payout badge (₹X/1K)
+
+---
+
+---
+
+⚡ 5. IMAGE HANDLING FIX
+
+---
+
+If banner_url missing:
+
+→ Use default placeholder image
+
+---
+
+---
+
+🚫 6. EMPTY STATE FIX
+
+---
+
+IF campaigns.length === 0:
+
+Show:
+
+"No campaigns available right now"
+
+---
+
+BUT DO NOT show this if API is still loading
+
+---
+
+---
+
+🔄 7. LOADING STATE FIX
+
+---
+
+Show skeleton loaders while fetching
+
+Remove infinite loader issue
+
+---
+
+---
+
+🎯 8. APPLY BUTTON FIX
+
+---
+
+Each card should have:
+
+- Apply button
+
+If already applied:
+
+→ Show "Applied"
+→ Disable button
+
+---
+
+---
+
+⚠️ 9. COMMON BUG FIXES
+
+---
+
+Fix these:
+
+- Wrong API endpoint
+- Missing await in fetch
+- State not updating
+- useEffect not triggering
+- Campaigns filtered incorrectly
+
+---
+
+---
+
+🎯 FINAL RESULT
+
+Dashboard should look EXACTLY like:
+
+👉 Modern marketplace (reference image)
+
+Users should:
+
+- Instantly see campaigns
+- Scroll horizontally (Featured)
+- Browse grid (All Campaigns)
+
+---
+
+This is CRITICAL:
+
+👉 If campaigns are not visible → platform feels broken
+
+Fix data → then UI will automatically work
