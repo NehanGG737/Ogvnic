@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { useCompleteCreatorOnboarding } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useCompleteCreatorOnboarding, getGetCreatorProfileQueryKey } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +23,7 @@ const EXPERIENCE_LEVELS = [
 
 export default function CreatorOnboarding() {
   const [, navigate] = useLocation();
+  const queryClient = useQueryClient();
   const [fullName, setFullName] = useState("");
   const [niche, setNiche] = useState("");
   const [customNiche, setCustomNiche] = useState("");
@@ -32,6 +34,7 @@ export default function CreatorOnboarding() {
   const { mutate, isPending } = useCompleteCreatorOnboarding({
     mutation: {
       onSuccess: () => {
+        queryClient.removeQueries({ queryKey: getGetCreatorProfileQueryKey() });
         navigate("/dashboard/creator");
       },
       onError: (err: unknown) => {
