@@ -227,7 +227,7 @@ const QUICK_ACTIONS = [
     iconColor: "text-primary",
     iconBg: "bg-primary/10",
     label: "My Campaigns",
-    sub: "View and manage your campaigns",
+    sub: "Manage your active campaigns",
     path: "/creator/applications",
   },
   {
@@ -235,7 +235,7 @@ const QUICK_ACTIONS = [
     iconColor: "text-emerald-600",
     iconBg: "bg-emerald-500/10",
     label: "Withdraw",
-    sub: "Withdraw your earnings",
+    sub: "Transfer your earnings",
     path: "/wallet",
   },
   {
@@ -243,7 +243,7 @@ const QUICK_ACTIONS = [
     iconColor: "text-blue-500",
     iconBg: "bg-blue-500/10",
     label: "Analytics",
-    sub: "Track your performance",
+    sub: "Track performance insights",
     path: "/analytics",
   },
   {
@@ -251,7 +251,7 @@ const QUICK_ACTIONS = [
     iconColor: "text-purple-500",
     iconBg: "bg-purple-500/10",
     label: "Social Accounts",
-    sub: "Manage connected accounts",
+    sub: "Manage connected profiles",
     path: "/accounts",
   },
   {
@@ -259,7 +259,7 @@ const QUICK_ACTIONS = [
     iconColor: "text-orange-500",
     iconBg: "bg-orange-500/10",
     label: "Browse Campaigns",
-    sub: "Discover new opportunities",
+    sub: "Explore new earning opportunities",
     path: "/discover",
   },
 ];
@@ -287,7 +287,9 @@ export default function CreatorDashboard() {
 
   const campaigns: Campaign[] = campaignsResp?.campaigns ?? [];
   const featured = campaigns.slice(0, 4);
-  const allCampaigns = campaigns;
+  const allCampaigns = contentTypeFilter === "all"
+    ? campaigns
+    : campaigns.filter(c => c.contentType === contentTypeFilter);
 
   const { mutate: applyMutate } = useMutation({
     mutationFn: (id: number) =>
@@ -441,7 +443,26 @@ export default function CreatorDashboard() {
 
         {/* ── All Campaigns ── */}
         <div className="space-y-3">
-          <h2 className="text-xl font-bold">All Campaigns</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-xl font-bold">All Campaigns</h2>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-2 rounded-full text-xs h-8">
+                  {contentTypeFilter === "ugc" ? "🎬 UGC" : contentTypeFilter === "clipping" ? "✂ Clipping" : "All Types"}
+                  <ChevronDown className="h-3 w-3" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-44">
+                <DropdownMenuItem onClick={() => setContentTypeFilter("all")}>All Content Types</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setContentTypeFilter("ugc")}>
+                  <Video className="h-3.5 w-3.5 mr-2 text-violet-600" /> UGC
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setContentTypeFilter("clipping")}>
+                  <Scissors className="h-3.5 w-3.5 mr-2 text-pink-600" /> Clipping
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
 
           {campaignsLoading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">

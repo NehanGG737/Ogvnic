@@ -136,6 +136,17 @@ function CampaignCard({ campaign, onApply, applying, onView }: {
           <PlatformIcons platform={campaign.platform} />
         </div>
 
+        {/* Content type badge bottom-right */}
+        <div className="absolute bottom-3 right-3">
+          <span className={`text-[9px] font-extrabold tracking-wider px-2 py-0.5 rounded-full uppercase ${
+            campaign.contentType === "clipping"
+              ? "bg-pink-500 text-white"
+              : "bg-violet-600 text-white"
+          }`}>
+            {campaign.contentType === "clipping" ? "✂ Clipping" : "🎬 UGC"}
+          </span>
+        </div>
+
         {/* Status badge top-left */}
         {status && (
           <div className="absolute top-3 left-3">
@@ -287,6 +298,7 @@ export default function Discover() {
   const [page, setPage] = useState(1);
   const [allCampaigns, setAllCampaigns] = useState<Campaign[]>([]);
   const [applyingId, setApplyingId] = useState<number | null>(null);
+  const [contentTypeFilter, setContentTypeFilter] = useState<"all" | "ugc" | "clipping">("all");
   const limit = 12;
 
   const { data, isLoading, isFetching } = useListCampaigns(
@@ -323,14 +335,38 @@ export default function Discover() {
   });
 
   const hasMore = data ? allCampaigns.length < data.total : false;
-  const displayCampaigns = allCampaigns.length > 0 ? allCampaigns : (data?.campaigns ?? []);
+  const rawCampaigns = allCampaigns.length > 0 ? allCampaigns : (data?.campaigns ?? []);
+  const displayCampaigns = contentTypeFilter === "all"
+    ? rawCampaigns
+    : rawCampaigns.filter(c => c.contentType === contentTypeFilter);
 
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-3xl font-extrabold tracking-tight">All Campaigns</h1>
-          <p className="text-muted-foreground mt-1">Find brand campaigns that match your content style.</p>
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-extrabold tracking-tight">All Campaigns</h1>
+            <p className="text-muted-foreground mt-1">Find brand campaigns that match your content style.</p>
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="gap-2 rounded-full shrink-0">
+                {contentTypeFilter === "ugc" ? "🎬 UGC" : contentTypeFilter === "clipping" ? "✂ Clipping" : "All Types"}
+                <ChevronDown className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem onClick={() => { setContentTypeFilter("all"); setAllCampaigns([]); setPage(1); }}>
+                All Content Types
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => { setContentTypeFilter("ugc"); setAllCampaigns([]); setPage(1); }}>
+                <Video className="h-3.5 w-3.5 mr-2 text-violet-600" /> UGC
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => { setContentTypeFilter("clipping"); setAllCampaigns([]); setPage(1); }}>
+                <Scissors className="h-3.5 w-3.5 mr-2 text-pink-600" /> Clipping
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         {isLoading && allCampaigns.length === 0 ? (
