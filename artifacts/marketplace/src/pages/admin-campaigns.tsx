@@ -50,23 +50,23 @@ export default function AdminCampaigns() {
 
   const { data, isLoading, isError } = useQuery<CampaignsResponse>({
     queryKey: ["admin", "campaigns", page],
-    queryFn: () => customFetch(`/api/admin/campaigns?page=${page}`).then(r => r.json()),
+    queryFn: () => customFetch(`/api/admin/campaigns?page=${page}`),
   });
 
   const { mutate: approve, isPending: isApproving } = useMutation({
-    mutationFn: (id: number) => customFetch(`/api/admin/campaigns/${id}/approve`, { method: "POST" }).then(r => r.json()),
+    mutationFn: (id: number) => customFetch(`/api/admin/campaigns/${id}/approve`, { method: "POST" }),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["admin", "campaigns"] }); toast({ title: "Campaign approved" }); },
     onError: () => toast({ title: "Error approving campaign", variant: "destructive" }),
   });
 
   const { mutate: reject, isPending: isRejecting } = useMutation({
-    mutationFn: (id: number) => customFetch(`/api/admin/campaigns/${id}/reject`, { method: "POST" }).then(r => r.json()),
+    mutationFn: (id: number) => customFetch(`/api/admin/campaigns/${id}/reject`, { method: "POST" }),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["admin", "campaigns"] }); toast({ title: "Campaign rejected" }); },
     onError: () => toast({ title: "Error rejecting campaign", variant: "destructive" }),
   });
 
   const { mutate: pause, isPending: isPausing } = useMutation({
-    mutationFn: (id: number) => customFetch(`/api/admin/campaigns/${id}/pause`, { method: "POST" }).then(r => r.json()),
+    mutationFn: (id: number) => customFetch(`/api/admin/campaigns/${id}/pause`, { method: "POST" }),
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["admin", "campaigns"] }); toast({ title: "Campaign paused" }); },
     onError: () => toast({ title: "Error pausing campaign", variant: "destructive" }),
   });

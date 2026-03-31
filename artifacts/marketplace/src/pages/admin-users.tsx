@@ -34,11 +34,11 @@ export default function AdminUsers() {
 
   const { data, isLoading, isError } = useQuery<UsersResponse>({
     queryKey: ["admin", "users", page],
-    queryFn: () => customFetch(`/api/admin/users?page=${page}`).then(r => r.json()),
+    queryFn: () => customFetch(`/api/admin/users?page=${page}`),
   });
 
   const { mutate: blockUser, isPending: isBlocking } = useMutation({
-    mutationFn: (id: number) => customFetch(`/api/admin/users/${id}/block`, { method: "POST" }).then(r => r.json()),
+    mutationFn: (id: number) => customFetch(`/api/admin/users/${id}/block`, { method: "POST" }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
       toast({ title: "User blocked" });
@@ -47,7 +47,7 @@ export default function AdminUsers() {
   });
 
   const { mutate: unblockUser, isPending: isUnblocking } = useMutation({
-    mutationFn: (id: number) => customFetch(`/api/admin/users/${id}/unblock`, { method: "POST" }).then(r => r.json()),
+    mutationFn: (id: number) => customFetch(`/api/admin/users/${id}/unblock`, { method: "POST" }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "users"] });
       toast({ title: "User unblocked" });

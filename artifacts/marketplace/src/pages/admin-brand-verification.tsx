@@ -45,12 +45,12 @@ export default function AdminBrandVerification() {
 
   const { data, isLoading, isError } = useQuery<BrandResponse>({
     queryKey: ["admin", "brand-verification", page],
-    queryFn: () => customFetch(`/api/admin/brand-verification?page=${page}`).then(r => r.json()),
+    queryFn: () => customFetch(`/api/admin/brand-verification?page=${page}`),
   });
 
   const { mutate: approve, isPending: isApproving } = useMutation({
     mutationFn: (id: number) =>
-      customFetch(`/api/admin/brand-verification/${id}/approve`, { method: "POST" }).then(r => r.json()),
+      customFetch(`/api/admin/brand-verification/${id}/approve`, { method: "POST" }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "brand-verification"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
@@ -61,7 +61,7 @@ export default function AdminBrandVerification() {
 
   const { mutate: reject, isPending: isRejecting } = useMutation({
     mutationFn: (id: number) =>
-      customFetch(`/api/admin/brand-verification/${id}/reject`, { method: "POST" }).then(r => r.json()),
+      customFetch(`/api/admin/brand-verification/${id}/reject`, { method: "POST" }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "brand-verification"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });

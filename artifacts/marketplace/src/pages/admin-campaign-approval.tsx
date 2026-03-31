@@ -60,7 +60,7 @@ export default function AdminCampaignApproval() {
 
   const { data, isLoading, isError } = useQuery<CampaignsResponse>({
     queryKey: ["admin", "campaign-approval", page, statusFilter],
-    queryFn: () => customFetch(`/api/admin/campaign-approval?page=${page}&status=${statusFilter}`).then(r => r.json()),
+    queryFn: () => customFetch(`/api/admin/campaign-approval?page=${page}&status=${statusFilter}`),
   });
 
   const invalidate = () => {
@@ -69,19 +69,19 @@ export default function AdminCampaignApproval() {
   };
 
   const { mutate: approve, isPending: isApproving } = useMutation({
-    mutationFn: (id: number) => customFetch(`/api/admin/campaign-approval/${id}/approve`, { method: "POST" }).then(r => r.json()),
+    mutationFn: (id: number) => customFetch(`/api/admin/campaign-approval/${id}/approve`, { method: "POST" }),
     onSuccess: () => { invalidate(); toast({ title: "Campaign approved — now live in Discover" }); },
     onError: () => toast({ title: "Error approving campaign", variant: "destructive" }),
   });
 
   const { mutate: reject, isPending: isRejecting } = useMutation({
-    mutationFn: (id: number) => customFetch(`/api/admin/campaign-approval/${id}/reject`, { method: "POST" }).then(r => r.json()),
+    mutationFn: (id: number) => customFetch(`/api/admin/campaign-approval/${id}/reject`, { method: "POST" }),
     onSuccess: () => { invalidate(); toast({ title: "Campaign rejected" }); },
     onError: () => toast({ title: "Error rejecting campaign", variant: "destructive" }),
   });
 
   const { mutate: pause, isPending: isPausing } = useMutation({
-    mutationFn: (id: number) => customFetch(`/api/admin/campaign-approval/${id}/pause`, { method: "POST" }).then(r => r.json()),
+    mutationFn: (id: number) => customFetch(`/api/admin/campaign-approval/${id}/pause`, { method: "POST" }),
     onSuccess: () => { invalidate(); toast({ title: "Campaign paused" }); },
     onError: () => toast({ title: "Error pausing campaign", variant: "destructive" }),
   });

@@ -41,12 +41,12 @@ export default function AdminCreatorVerification() {
 
   const { data, isLoading, isError } = useQuery<VerificationResponse>({
     queryKey: ["admin", "creator-verification", page],
-    queryFn: () => customFetch(`/api/admin/creator-verification?page=${page}`).then(r => r.json()),
+    queryFn: () => customFetch(`/api/admin/creator-verification?page=${page}`),
   });
 
   const { mutate: verify, isPending: isVerifying } = useMutation({
     mutationFn: (id: number) =>
-      customFetch(`/api/admin/creator-verification/${id}/verify`, { method: "POST" }).then(r => r.json()),
+      customFetch(`/api/admin/creator-verification/${id}/verify`, { method: "POST" }),
     onSuccess: (acc: SocialAccount) => {
       queryClient.invalidateQueries({ queryKey: ["admin", "creator-verification"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
@@ -57,7 +57,7 @@ export default function AdminCreatorVerification() {
 
   const { mutate: reject, isPending: isRejecting } = useMutation({
     mutationFn: (id: number) =>
-      customFetch(`/api/admin/creator-verification/${id}/reject`, { method: "POST" }).then(r => r.json()),
+      customFetch(`/api/admin/creator-verification/${id}/reject`, { method: "POST" }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin", "creator-verification"] });
       queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });

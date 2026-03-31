@@ -48,7 +48,7 @@ export default function AdminApplications() {
 
   const { data, isLoading, isError } = useQuery<ApplicationsResponse>({
     queryKey: ["admin", "applications", page],
-    queryFn: () => customFetch(`/api/admin/applications?page=${page}`).then(r => r.json()),
+    queryFn: () => customFetch(`/api/admin/applications?page=${page}`),
   });
 
   const totalPages = Math.ceil((data?.total ?? 0) / (data?.limit ?? 20));

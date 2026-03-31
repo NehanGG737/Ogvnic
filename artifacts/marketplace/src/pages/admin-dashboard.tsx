@@ -34,7 +34,7 @@ const METRIC_CARDS = [
 export default function AdminDashboard() {
   const { data: stats, isLoading, isError } = useQuery<Stats>({
     queryKey: ["admin", "stats"],
-    queryFn: () => customFetch("/api/admin/stats").then(r => r.json()),
+    queryFn: () => customFetch("/api/admin/stats"),
     refetchInterval: 30000,
   });
 
