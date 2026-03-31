@@ -58,12 +58,18 @@ router.post("/creator/applications/:id/submit", requireAuth, async (req, res): P
 
   const platform = row.campaign.platform;
   const url = videoUrl.trim().toLowerCase();
-  if (platform === "youtube" && !url.includes("youtube.com") && !url.includes("youtu.be")) {
+  const isYouTube = url.includes("youtube.com") || url.includes("youtu.be");
+  const isInstagram = url.includes("instagram.com");
+  if (platform === "youtube" && !isYouTube) {
     res.status(400).json({ error: "validation_error", message: "YouTube URL must include youtube.com or youtu.be" });
     return;
   }
-  if (platform === "instagram" && !url.includes("instagram.com")) {
+  if (platform === "instagram" && !isInstagram) {
     res.status(400).json({ error: "validation_error", message: "Instagram URL must include instagram.com" });
+    return;
+  }
+  if (platform === "both" && !isYouTube && !isInstagram) {
+    res.status(400).json({ error: "validation_error", message: "URL must be a YouTube (youtube.com/youtu.be) or Instagram (instagram.com) link" });
     return;
   }
 
