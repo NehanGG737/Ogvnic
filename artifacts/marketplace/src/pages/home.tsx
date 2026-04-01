@@ -246,8 +246,8 @@ export default function Home() {
         <div className="container mx-auto px-4">
           <div className="grid grid-cols-3 divide-x divide-[#E5E7EB]">
             {[
-              { value: "10K+", label: "Creators" },
-              { value: "500+", label: "Campaigns" },
+              { value: "50+", label: "Creators" },
+              { value: "100+", label: "Campaigns" },
               { value: "₹10L+", label: "Paid Out" },
             ].map(({ value, label }) => (
               <div key={label} className="text-center py-3 px-2 sm:px-8">
