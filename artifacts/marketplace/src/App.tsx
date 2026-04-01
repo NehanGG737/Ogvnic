@@ -30,6 +30,7 @@ import CreatorCampaignDetail from "@/pages/creator-campaign-detail";
 import CreatorApplications from "@/pages/creator-applications";
 import AdminLogin from "@/pages/admin-login";
 import AdminViewManagement from "@/pages/admin-view-management";
+import GoogleCallback from "@/pages/google-callback";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -47,6 +48,7 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/login" component={Login} />
       <Route path="/signup" component={Signup} />
+      <Route path="/google-callback" component={GoogleCallback} />
       <Route path="/onboarding/creator" component={CreatorOnboarding} />
       <Route path="/dashboard/creator" component={CreatorDashboard} />
       <Route path="/dashboard/brand" component={BrandDashboard} />

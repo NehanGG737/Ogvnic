@@ -5,6 +5,22 @@ import { db, usersTable, creatorProfilesTable, brandProfilesTable } from "@works
 import { signToken } from "../lib/jwt";
 import { requireAuth } from "../middlewares/auth";
 
+const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
+const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
+const GOOGLE_USERINFO_URL = "https://www.googleapis.com/oauth2/v2/userinfo";
+
+function getCallbackUrl(): string {
+  const domain = process.env.REPLIT_DEV_DOMAIN;
+  if (domain) return `https://${domain}/api/auth/google/callback`;
+  return `${process.env.FRONTEND_URL ?? "http://localhost:3000"}/api/auth/google/callback`;
+}
+
+function getFrontendUrl(): string {
+  const domain = process.env.REPLIT_DEV_DOMAIN;
+  if (domain) return `https://${domain}`;
+  return process.env.FRONTEND_URL ?? "http://localhost:3000";
+}
+
 const router: IRouter = Router();
 
 router.post("/auth/signup", async (req, res): Promise<void> => {
@@ -80,6 +96,11 @@ router.post("/auth/login", async (req, res): Promise<void> => {
     return;
   }
 
+  if (!user.passwordHash) {
+    res.status(401).json({ error: "unauthorized", message: "This account uses Google sign-in. Please continue with Google." });
+    return;
+  }
+
   const valid = await bcrypt.compare(password, user.passwordHash);
   if (!valid) {
     res.status(401).json({ error: "unauthorized", message: "Invalid email or password" });
@@ -146,6 +167,129 @@ router.get("/auth/me", requireAuth, async (req, res): Promise<void> => {
     businessType,
     brandOnboardingCompleted,
   });
+});
+
+// ── Google OAuth ──────────────────────────────────────────────────────────────
+
+router.get("/auth/google", (req, res): void => {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  if (!clientId) {
+    res.status(503).json({ error: "google_auth_unavailable", message: "Google login is not configured." });
+    return;
+  }
+
+  const role = (req.query.role as string) || "creator";
+  const params = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: getCallbackUrl(),
+    response_type: "code",
+    scope: "openid email profile",
+    access_type: "offline",
+    prompt: "select_account",
+    state: role,
+  });
+
+  res.redirect(`${GOOGLE_AUTH_URL}?${params.toString()}`);
+});
+
+router.get("/auth/google/callback", async (req, res): Promise<void> => {
+  const { code, state, error } = req.query as Record<string, string>;
+  const frontendUrl = getFrontendUrl();
+
+  if (error || !code) {
+    res.redirect(`${frontendUrl}/login?error=google_cancelled`);
+    return;
+  }
+
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+
+  if (!clientId || !clientSecret) {
+    res.redirect(`${frontendUrl}/login?error=google_not_configured`);
+    return;
+  }
+
+  try {
+    // Exchange code for access token
+    const tokenRes = await fetch(GOOGLE_TOKEN_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        code,
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: getCallbackUrl(),
+        grant_type: "authorization_code",
+      }).toString(),
+    });
+
+    if (!tokenRes.ok) {
+      throw new Error("Failed to exchange code for token");
+    }
+
+    const tokenData = await tokenRes.json() as { access_token: string };
+
+    // Get user info from Google
+    const userInfoRes = await fetch(GOOGLE_USERINFO_URL, {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` },
+    });
+
+    if (!userInfoRes.ok) {
+      throw new Error("Failed to fetch user info from Google");
+    }
+
+    const googleUser = await userInfoRes.json() as {
+      id: string;
+      email: string;
+      name: string;
+      picture?: string;
+    };
+
+    const role = (state === "brand" ? "brand" : "creator") as "creator" | "brand";
+
+    // Find existing user by googleId or email
+    const [existingByGoogle] = await db
+      .select()
+      .from(usersTable)
+      .where(eq(usersTable.googleId, googleUser.id));
+
+    const [existingByEmail] = !existingByGoogle
+      ? await db.select().from(usersTable).where(eq(usersTable.email, googleUser.email.toLowerCase()))
+      : [null];
+
+    let user = existingByGoogle ?? existingByEmail;
+
+    if (user) {
+      // Update googleId if not set
+      if (!user.googleId) {
+        await db.update(usersTable).set({ googleId: googleUser.id }).where(eq(usersTable.id, user.id));
+      }
+    } else {
+      // Create new user
+      [user] = await db.insert(usersTable).values({
+        name: googleUser.name,
+        email: googleUser.email.toLowerCase(),
+        googleId: googleUser.id,
+        role,
+      }).returning();
+
+      // Create profile
+      if (role === "creator") {
+        await db.insert(creatorProfilesTable).values({ userId: user.id, niche: null });
+      } else {
+        await db.insert(brandProfilesTable).values({ userId: user.id, businessType: null, niche: null });
+      }
+    }
+
+    const token = signToken({ userId: user.id, email: user.email, role: user.role });
+
+    res.redirect(
+      `${frontendUrl}/google-callback?token=${encodeURIComponent(token)}&role=${user.role}&name=${encodeURIComponent(user.name)}`
+    );
+  } catch (err) {
+    console.error("Google OAuth error:", err);
+    res.redirect(`${frontendUrl}/login?error=google_failed`);
+  }
 });
 
 export default router;
