@@ -1,0 +1,297 @@
+Redesign the entire platform UI to look clean, modern, professional, and startup-grade. Remove clutter, remove unnecessary emojis, improve layout, spacing, typography, and visual hierarchy across ALL pages.
+
+---
+
+🎯 GOAL
+
+- Make UI look like a real funded startup
+- Clean, minimal, premium design
+- Consistent across all pages
+- Fast and smooth
+
+---
+
+🔥 1. REMOVE ALL CLUTTER
+
+---
+
+❌ REMOVE:
+
+- All unnecessary emojis
+- Random gradients
+- Overlapping UI elements
+- Extra text blocks
+- Duplicate sections
+- Heavy shadows
+
+---
+
+---
+
+🎨 2. DESIGN SYSTEM (VERY IMPORTANT)
+
+---
+
+Create a consistent design system:
+
+---
+
+COLORS:
+
+Primary:
+- Deep purple (#6C5CE7)
+
+Secondary:
+- Blue (#0984E3)
+
+Accent:
+- Soft pink (#FD79A8)
+
+Background:
+- White (#FFFFFF)
+- Light gray (#F5F6FA)
+
+Text:
+- Dark (#2D3436)
+- Light (#636E72)
+
+---
+
+---
+
+TYPOGRAPHY:
+
+- Headings: Bold, large, clean
+- Body: Medium weight
+- No fancy fonts
+
+---
+
+---
+
+SPACING:
+
+- Use consistent padding (16px / 24px / 32px)
+- Add proper margins between sections
+- No cramped UI
+
+---
+
+---
+
+🔥 3. LANDING PAGE REDESIGN
+
+---
+
+🎯 HERO SECTION:
+
+---
+
+LEFT:
+
+Headline:
+
+"Turn Your Content Into Real Earnings"
+
+---
+
+Subtext:
+
+"Earn ₹ per 1,000 views. No negotiations. No delays."
+
+---
+
+Buttons:
+
+- Start Earning
+- For Brands
+
+---
+
+---
+
+RIGHT:
+
+👉 Clean earnings card UI:
+
+- Earnings ₹
+- Views
+- Progress bar
+
+---
+
+---
+
+❌ REMOVE:
+
+- Overly colorful gradients
+- Messy backgrounds
+
+---
+
+✅ ADD:
+
+- Soft background gradient (very subtle)
+- Clean layout
+
+---
+
+---
+
+🔥 4. CARD DESIGN (GLOBAL)
+
+---
+
+All cards must follow:
+
+- White background
+- Rounded corners (12px)
+- Light shadow
+- Clean spacing
+
+---
+
+---
+
+🔥 5. CAMPAIGN CARDS
+
+---
+
+Structure:
+
+- Banner image (clean)
+- Brand logo + name
+- Title
+- Budget
+- Progress bar (working)
+- Payout per 1K
+- Button
+
+---
+
+---
+
+🔥 6. DASHBOARD CLEANUP
+
+---
+
+❌ REMOVE:
+
+- Unnecessary text sections
+- Cluttered layout
+
+---
+
+✅ KEEP:
+
+- Quick actions (top)
+- Stats cards
+- Campaigns list
+
+---
+
+---
+
+🔥 7. NAVBAR IMPROVEMENT
+
+---
+
+- Left: Logo
+- Right: Login / Profile / Notifications
+
+---
+
+Make it:
+
+- Sticky
+- Clean
+- Minimal
+
+---
+
+---
+
+🔥 8. BUTTON DESIGN
+
+---
+
+Primary button:
+
+- Solid gradient or purple
+- Rounded
+- Clean hover effect
+
+---
+
+Secondary:
+
+- Outline style
+
+---
+
+---
+
+🔥 9. MOBILE OPTIMIZATION
+
+---
+
+Fix:
+
+- Overflow issues
+- Font sizes
+- Button sizes
+
+---
+
+Ensure:
+
+- Clean stacking
+- No broken layouts
+
+---
+
+---
+
+🔥 10. PERFORMANCE CLEANUP
+
+---
+
+- Remove unused components
+- Optimize images
+- Reduce unnecessary re-renders
+
+---
+
+---
+
+🔥 11. CONSISTENCY (VERY IMPORTANT)
+
+---
+
+Ensure:
+
+- Same colors everywhere
+- Same button styles
+- Same spacing system
+- Same font usage
+
+---
+
+---
+
+🎯 FINAL RESULT
+
+---
+
+Platform should feel:
+
+- Clean
+- Professional
+- Fast
+- Trustworthy
+
+---
+
+User should think:
+
+👉 "This looks like a real company"

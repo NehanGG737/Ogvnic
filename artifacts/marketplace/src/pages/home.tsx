@@ -18,6 +18,8 @@ import {
   Sparkles,
   Users,
   Clapperboard,
+  Smartphone,
+  Flame,
 } from "lucide-react";
 
 const WHY_KRIYA = [
@@ -106,9 +108,9 @@ const STEPS = [
 ];
 
 const EARN_TIERS = [
-  { views: "1K", earn: "₹30+", icon: "📱" },
-  { views: "10K", earn: "₹300+", icon: "📈" },
-  { views: "1L", earn: "₹3,000+", icon: "🚀" },
+  { views: "1K", earn: "₹30+", icon: Smartphone, color: "text-violet-600", bg: "bg-violet-50" },
+  { views: "10K", earn: "₹300+", icon: TrendingUp, color: "text-blue-600", bg: "bg-blue-50" },
+  { views: "1L", earn: "₹3,000+", icon: Flame, color: "text-pink-600", bg: "bg-pink-50" },
 ];
 
 export default function Home() {
@@ -132,14 +134,14 @@ export default function Home() {
               </div>
 
               <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.05] text-[#0F172A]">
-                Turn Your Views{" "}
+                Turn Your Content{" "}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-600 via-pink-500 to-blue-500">
-                  Into Income
+                  Into Real Earnings
                 </span>
               </h1>
 
               <p className="text-base sm:text-lg md:text-xl text-[#6B7280] leading-relaxed max-w-lg mx-auto lg:mx-0">
-                Earn ₹ per 1,000 views. No fake deals. No waiting.
+                Earn ₹ per 1,000 views. No negotiations. No delays.
               </p>
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-start justify-center lg:justify-start gap-3">
@@ -365,9 +367,11 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-3 gap-3 md:gap-5 max-w-3xl mx-auto mb-8">
-            {EARN_TIERS.map(({ views, earn, icon }) => (
-              <div key={views} className="bg-white rounded-2xl p-7 border border-[#E5E7EB] shadow-sm text-center hover:shadow-md hover:-translate-y-0.5 transition-all">
-                <div className="text-4xl mb-3">{icon}</div>
+            {EARN_TIERS.map(({ views, earn, icon: Icon, color, bg }) => (
+              <div key={views} className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-sm text-center hover:shadow-md hover:-translate-y-0.5 transition-all">
+                <div className={`h-11 w-11 rounded-xl ${bg} flex items-center justify-center mx-auto mb-4`}>
+                  <Icon className={`h-5 w-5 ${color}`} />
+                </div>
                 <p className="text-[#6B7280] font-medium text-sm mb-1">{views} views</p>
                 <p className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-violet-600 to-pink-500">{earn}</p>
               </div>
@@ -534,7 +538,7 @@ export default function Home() {
             </div>
             <p className="text-xs sm:text-sm text-white/60 flex items-center justify-center gap-2">
               <Users className="h-4 w-4" />
-              10,000+ creators · Free to join · Instant payouts
+              50+ creators · Free to join · Instant payouts
             </p>
           </div>
         </div>
