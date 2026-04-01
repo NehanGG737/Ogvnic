@@ -66,6 +66,36 @@ router.put("/brand/profile", requireAuth, async (req, res): Promise<void> => {
   res.json(profile);
 });
 
+// PATCH /api/brand/profile/display-name — change display name (resets isVerified to false)
+router.patch("/brand/profile/display-name", requireAuth, async (req, res): Promise<void> => {
+  const userId = req.user!.userId;
+  const { displayName } = req.body;
+
+  if (!displayName || typeof displayName !== "string" || !displayName.trim()) {
+    res.status(400).json({ error: "validation_error", message: "Display name is required" });
+    return;
+  }
+  const trimmed = displayName.trim();
+  if (trimmed.length < 2 || trimmed.length > 60) {
+    res.status(400).json({ error: "validation_error", message: "Display name must be between 2 and 60 characters" });
+    return;
+  }
+
+  const [existing] = await db.select().from(brandProfilesTable).where(eq(brandProfilesTable.userId, userId));
+  if (!existing) {
+    res.status(404).json({ error: "not_found", message: "Brand profile not found. Complete onboarding first." });
+    return;
+  }
+
+  const [updated] = await db
+    .update(brandProfilesTable)
+    .set({ companyName: trimmed, isVerified: false })
+    .where(eq(brandProfilesTable.userId, userId))
+    .returning();
+
+  res.json({ companyName: updated.companyName, isVerified: updated.isVerified });
+});
+
 // PATCH /api/brand/profile/logo — upload or remove brand logo (base64 data URL)
 router.patch("/brand/profile/logo", requireAuth, async (req, res): Promise<void> => {
   const userId = req.user!.userId;

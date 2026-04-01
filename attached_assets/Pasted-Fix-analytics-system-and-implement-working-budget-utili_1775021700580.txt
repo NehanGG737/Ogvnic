@@ -1,0 +1,253 @@
+Fix analytics system and implement working budget utilization progress bar for campaigns.
+
+---
+
+🎯 GOAL
+
+- Make Analytics tab fully functional
+- Fix campaign progress bar (budget usage based)
+- Ensure real-time accurate calculations
+- Remove static / fake UI values
+
+---
+
+🔥 1. CAMPAIGN BUDGET PROGRESS BAR (CRITICAL FIX)
+
+---
+
+❌ CURRENT ISSUE:
+
+- Progress bar is static or incorrect
+- Not linked to actual data
+
+---
+
+✅ REQUIRED LOGIC:
+
+Each campaign must track:
+
+- total_budget
+- total_spent
+
+---
+
+🧠 CALCULATION:
+
+progress_percentage = (total_spent / total_budget) * 100
+
+---
+
+📊 EXAMPLES:
+
+₹50,000 budget
+
+- ₹0 spent → 0%
+- ₹25,000 spent → 50%
+- ₹50,000 spent → 100%
+
+---
+
+---
+
+🎯 UI BEHAVIOR:
+
+- Progress bar width = progress_percentage
+- Smooth animation
+- Rounded bar
+
+---
+
+🎨 COLOR LOGIC:
+
+- 0–50% → Purple
+- 50–80% → Blue
+- 80–100% → Green
+- 100% → Full + show "Completed"
+
+---
+
+---
+
+📍 TEXT DISPLAY:
+
+Show:
+
+- ₹ spent / ₹ total
+
+Example:
+
+₹25,000 / ₹50,000
+
+---
+
+---
+
+⚙️ 2. HOW total_spent IS CALCULATED
+
+---
+
+Since you are doing MANUAL VIEW TRACKING:
+
+---
+
+Each submission has:
+
+- views
+- payout_per_1k
+
+---
+
+🧠 FORMULA:
+
+earnings = (views / 1000) * payout_per_1k
+
+---
+
+👉 total_spent = sum of all creator earnings for that campaign
+
+---
+
+---
+
+🔥 3. ANALYTICS TAB (MAKE IT FULLY WORKING)
+
+---
+
+❌ CURRENT ISSUE:
+
+- Empty or not loading
+- No real data
+
+---
+
+✅ CREATE FULL ANALYTICS DASHBOARD:
+
+---
+
+📊 SECTION 1: OVERVIEW
+
+Show:
+
+- Total Earnings (₹)
+- Total Views
+- Total Campaigns
+- Active Campaigns
+
+---
+
+---
+
+📊 SECTION 2: PERFORMANCE GRAPH
+
+Create:
+
+👉 Line chart (views over time)
+
+Data:
+
+- Date
+- Views
+
+---
+
+---
+
+📊 SECTION 3: CAMPAIGN PERFORMANCE
+
+For each campaign show:
+
+- Campaign name
+- Total views generated
+- Total spent
+- Progress bar (working)
+
+---
+
+---
+
+📊 SECTION 4: SUBMISSION ANALYTICS
+
+Show:
+
+- Each video
+- Views
+- Earnings
+
+---
+
+---
+
+⚡ 4. PERFORMANCE FIX (IMPORTANT)
+
+---
+
+If analytics is slow:
+
+- Fetch aggregated data (not raw heavy queries)
+- Use caching
+- Avoid multiple API calls
+
+---
+
+---
+
+🧱 5. DATABASE REQUIREMENTS
+
+---
+
+Campaign table:
+
+- id
+- total_budget
+- payout_per_1k
+
+---
+
+Submission table:
+
+- campaign_id
+- views
+- earnings (optional pre-calculated)
+
+---
+
+---
+
+⚡ 6. AUTO UPDATE LOGIC
+
+---
+
+Whenever admin updates views:
+
+👉 Recalculate:
+
+- submission earnings
+- campaign total_spent
+- progress_percentage
+
+---
+
+---
+
+🎯 FINAL RESULT
+
+---
+
+Each campaign card should show:
+
+✔ Clean progress bar  
+✔ Real budget usage  
+✔ Real-time updates  
+✔ Smooth animation  
+
+---
+
+Analytics tab should feel like:
+
+👉 Real dashboard  
+👉 Not empty UI  
+👉 Data-driven  
+
+---
+
+This is a CORE FEATURE — must be accurate

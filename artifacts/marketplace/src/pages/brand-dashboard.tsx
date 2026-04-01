@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { DashboardLayout } from "@/components/layout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { 
   Eye, 
@@ -17,6 +18,9 @@ import {
   LayoutList,
   Camera,
   BadgeCheck,
+  Pencil,
+  Check,
+  X,
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
@@ -25,13 +29,15 @@ function BrandIdentityCard() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const logoInputRef = useRef<HTMLInputElement>(null);
+  const [editingName, setEditingName] = useState(false);
+  const [nameInput, setNameInput] = useState("");
 
   const { data: profile } = useQuery<{ companyName?: string; logoUrl?: string | null; isVerified?: boolean }>({
     queryKey: ["brand", "profile"],
     queryFn: () => customFetch("/api/brand/profile"),
   });
 
-  const { mutate: uploadLogo, isPending } = useMutation({
+  const { mutate: uploadLogo, isPending: isUploadingLogo } = useMutation({
     mutationFn: (logoUrl: string | null) =>
       customFetch("/api/brand/profile/logo", {
         method: "PATCH",
@@ -42,11 +48,23 @@ function BrandIdentityCard() {
       toast({ title: "Logo updated!" });
     },
     onError: (err: unknown) => {
-      toast({
-        title: "Upload failed",
-        description: (err as { message?: string })?.message ?? "Please try again.",
-        variant: "destructive",
-      });
+      toast({ title: "Upload failed", description: (err as { message?: string })?.message ?? "Please try again.", variant: "destructive" });
+    },
+  });
+
+  const { mutate: saveName, isPending: isSavingName } = useMutation({
+    mutationFn: (displayName: string) =>
+      customFetch("/api/brand/profile/display-name", {
+        method: "PATCH",
+        body: JSON.stringify({ displayName }),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["brand", "profile"] });
+      setEditingName(false);
+      toast({ title: "Display name updated", description: "Admin verification required to restore the verified tick." });
+    },
+    onError: (err: unknown) => {
+      toast({ title: "Failed to update name", description: (err as { message?: string })?.message ?? "Please try again.", variant: "destructive" });
     },
   });
 
@@ -60,12 +78,24 @@ function BrandIdentityCard() {
     reader.readAsDataURL(file);
   }
 
+  function startEdit() {
+    setNameInput(profile?.companyName ?? "");
+    setEditingName(true);
+  }
+
+  function cancelEdit() {
+    setEditingName(false);
+    setNameInput("");
+  }
+
   const initial = (profile?.companyName ?? "B").charAt(0).toUpperCase();
 
   return (
     <Card className="border-border/50">
-      <CardContent className="p-4">
-        <p className="text-sm font-semibold mb-3">Brand Identity</p>
+      <CardContent className="p-4 space-y-3">
+        <p className="text-sm font-semibold">Brand Identity</p>
+
+        {/* Logo + name row */}
         <div className="flex items-center gap-3">
           <div className="relative group shrink-0">
             {profile?.logoUrl ? (
@@ -78,27 +108,67 @@ function BrandIdentityCard() {
             <button
               type="button"
               onClick={() => logoInputRef.current?.click()}
-              disabled={isPending}
+              disabled={isUploadingLogo}
               className="absolute inset-0 rounded-full bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
             >
               <Camera className="h-4 w-4 text-white" />
             </button>
           </div>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-1.5">
-              <p className="font-semibold text-sm truncate">{profile?.companyName ?? "Your Brand"}</p>
-              {profile?.isVerified && <BadgeCheck className="h-4 w-4 text-blue-500 shrink-0" />}
-            </div>
+
+          <div className="flex-1 min-w-0 space-y-1">
+            {editingName ? (
+              <div className="flex items-center gap-1">
+                <Input
+                  value={nameInput}
+                  onChange={e => setNameInput(e.target.value)}
+                  onKeyDown={e => { if (e.key === "Enter") saveName(nameInput); if (e.key === "Escape") cancelEdit(); }}
+                  maxLength={60}
+                  className="h-7 text-xs px-2 py-0"
+                  autoFocus
+                  disabled={isSavingName}
+                />
+                <button
+                  type="button"
+                  onClick={() => saveName(nameInput)}
+                  disabled={isSavingName || !nameInput.trim()}
+                  className="h-7 w-7 rounded flex items-center justify-center text-emerald-600 hover:bg-emerald-50 transition-colors disabled:opacity-40"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={cancelEdit}
+                  disabled={isSavingName}
+                  className="h-7 w-7 rounded flex items-center justify-center text-muted-foreground hover:bg-muted transition-colors"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5">
+                <p className="font-semibold text-sm truncate">{profile?.companyName ?? "Your Brand"}</p>
+                {profile?.isVerified && <BadgeCheck className="h-4 w-4 text-blue-500 shrink-0" />}
+                <button
+                  type="button"
+                  onClick={startEdit}
+                  className="h-5 w-5 rounded flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0"
+                  title="Edit display name"
+                >
+                  <Pencil className="h-3 w-3" />
+                </button>
+              </div>
+            )}
             <button
               type="button"
               onClick={() => logoInputRef.current?.click()}
-              disabled={isPending}
-              className="text-xs text-primary hover:underline mt-0.5"
+              disabled={isUploadingLogo}
+              className="text-xs text-primary hover:underline"
             >
-              {isPending ? "Uploading..." : profile?.logoUrl ? "Change logo" : "Upload logo"}
+              {isUploadingLogo ? "Uploading..." : profile?.logoUrl ? "Change logo" : "Upload logo"}
             </button>
           </div>
         </div>
+
         <input
           ref={logoInputRef}
           type="file"
@@ -106,7 +176,16 @@ function BrandIdentityCard() {
           className="hidden"
           onChange={e => { const f = e.target.files?.[0]; if (f) handleFile(f); }}
         />
-        <p className="text-[11px] text-muted-foreground mt-2">Logo appears on your campaign cards · Max 2MB</p>
+
+        <p className="text-[11px] text-muted-foreground">
+          Logo &amp; name appear on your campaign cards · Max 2MB
+          {!profile?.isVerified && profile?.companyName && (
+            <span className="block mt-0.5 text-amber-600 font-medium">Pending admin verification for verified tick</span>
+          )}
+          {profile?.isVerified && (
+            <span className="block mt-0.5 text-blue-600 font-medium">Verified · Changing your name will require re-verification</span>
+          )}
+        </p>
       </CardContent>
     </Card>
   );
