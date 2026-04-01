@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, and, desc, count, sql, inArray } from "drizzle-orm";
+import { eq, and, desc, count, sql, inArray, ne, notInArray } from "drizzle-orm";
 import {
   db,
   campaignsTable,
@@ -9,6 +9,7 @@ import {
   socialAccountsTable,
   submissionsTable,
   brandProfilesTable,
+  notificationsTable,
 } from "@workspace/db";
 import { requireAuth } from "../middlewares/auth";
 
@@ -22,6 +23,7 @@ function formatCampaign(
   applicationCount = 0,
   applicationStatus: string | null = null,
   applicationId: number | null = null,
+  totalSpent = 0,
 ) {
   return {
     id: campaign.id,
@@ -48,6 +50,7 @@ function formatCampaign(
     hasApplied: applicationStatus !== null,
     applicationStatus,
     applicationId,
+    totalSpent,
   };
 }
 
@@ -59,16 +62,36 @@ router.get("/campaigns", requireAuth, async (req, res): Promise<void> => {
   const userId = req.user!.userId;
   const contentTypeFilter = req.query.contentType as string | undefined;
 
-  const baseWhere = contentTypeFilter && ["ugc", "clipping"].includes(contentTypeFilter)
-    ? and(eq(campaignsTable.status, "active"), eq(campaignsTable.contentType, contentTypeFilter))
-    : eq(campaignsTable.status, "active");
+  // Find campaigns the creator has been rejected from — exclude these from query
+  const rejectedApps = await db
+    .select({ campaignId: applicationsTable.campaignId })
+    .from(applicationsTable)
+    .where(and(
+      eq(applicationsTable.creatorId, userId),
+      eq(applicationsTable.status, "rejected"),
+    ));
+  const rejectedCampaignIds = rejectedApps.map(r => r.campaignId);
 
-  const [{ total }] = await db
+  // Build where clause excluding rejected campaigns
+  const baseConditions = [eq(campaignsTable.status, "active")];
+  if (contentTypeFilter && ["ugc", "clipping"].includes(contentTypeFilter)) {
+    baseConditions.push(eq(campaignsTable.contentType, contentTypeFilter));
+  }
+
+  // Count query (excludes rejected campaigns in SQL)
+  const countQuery = db
     .select({ total: count() })
-    .from(campaignsTable)
-    .where(baseWhere);
+    .from(campaignsTable);
+  if (rejectedCampaignIds.length > 0) {
+    const [{ total }] = await countQuery.where(and(...baseConditions, notInArray(campaignsTable.id, rejectedCampaignIds)));
+    var totalCount = total;
+  } else {
+    const [{ total }] = await countQuery.where(and(...baseConditions));
+    var totalCount = total;
+  }
 
-  const campaigns = await db
+  // Main query (also excludes rejected campaigns in SQL)
+  const mainQuery = db
     .select({
       campaign: campaignsTable,
       brandName: usersTable.name,
@@ -77,17 +100,26 @@ router.get("/campaigns", requireAuth, async (req, res): Promise<void> => {
     })
     .from(campaignsTable)
     .innerJoin(usersTable, eq(campaignsTable.brandId, usersTable.id))
-    .leftJoin(brandProfilesTable, eq(brandProfilesTable.userId, campaignsTable.brandId))
-    .where(baseWhere)
-    .orderBy(desc(campaignsTable.createdAt))
-    .limit(limit)
-    .offset(offset);
+    .leftJoin(brandProfilesTable, eq(brandProfilesTable.userId, campaignsTable.brandId));
+
+  let campaigns;
+  if (rejectedCampaignIds.length > 0) {
+    campaigns = await mainQuery
+      .where(and(...baseConditions, notInArray(campaignsTable.id, rejectedCampaignIds)))
+      .orderBy(desc(campaignsTable.createdAt))
+      .limit(limit)
+      .offset(offset);
+  } else {
+    campaigns = await mainQuery
+      .where(and(...baseConditions))
+      .orderBy(desc(campaignsTable.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
 
   const campaignIds = campaigns.map(r => r.campaign.id);
 
-  // Fetch real application counts per campaign
   const countMap = new Map<number, number>();
-  // Fetch this creator's application statuses
   const appMap = new Map<number, { status: string; id: number }>();
 
   if (campaignIds.length > 0) {
@@ -112,9 +144,19 @@ router.get("/campaigns", requireAuth, async (req, res): Promise<void> => {
   res.json({
     campaigns: campaigns.map(r => {
       const app = appMap.get(r.campaign.id);
-      return formatCampaign(r.campaign, r.brandName, r.brandLogoUrl ?? null, r.brandVerified ?? false, countMap.get(r.campaign.id) ?? 0, app?.status ?? null, app?.id ?? null);
+      return formatCampaign(
+        r.campaign,
+        r.brandName,
+        r.brandLogoUrl ?? null,
+        r.brandVerified ?? false,
+        countMap.get(r.campaign.id) ?? 0,
+        app?.status ?? null,
+        app?.id ?? null,
+        // Use persisted totalSpent from campaign row (updated by admin view-update)
+        Number(r.campaign.totalSpent ?? 0),
+      );
     }),
-    total,
+    total: totalCount,
     page,
     limit,
   });
@@ -151,6 +193,21 @@ router.get("/campaign/:id", requireAuth, async (req, res): Promise<void> => {
     .from(applicationsTable)
     .where(and(eq(applicationsTable.campaignId, campaignId), eq(applicationsTable.creatorId, userId)));
 
+  // Calculate totalSpent from approved submissions only
+  const spentRows = await db
+    .select({
+      totalViews: sql<number>`coalesce(sum(${submissionsTable.instagramViews} + ${submissionsTable.youtubeViews}), 0)`,
+    })
+    .from(submissionsTable)
+    .innerJoin(applicationsTable, eq(submissionsTable.applicationId, applicationsTable.id))
+    .where(and(
+      eq(submissionsTable.campaignId, campaignId),
+      eq(applicationsTable.status, "approved"),
+    ));
+  const totalSpent = spentRows[0]?.totalViews
+    ? Math.round((Number(spentRows[0].totalViews) / 1000) * Number(row.campaign.payoutPer1000Views) * 100) / 100
+    : Number(row.campaign.totalSpent ?? 0);
+
   let submission = null;
   if (application?.status === "approved") {
     const [sub] = await db
@@ -180,7 +237,7 @@ router.get("/campaign/:id", requireAuth, async (req, res): Promise<void> => {
   }
 
   res.json({
-    ...formatCampaign(row.campaign, row.brandName, row.brandLogoUrl ?? null, row.brandVerified ?? false, 0, application?.status ?? null, application?.id ?? null),
+    ...formatCampaign(row.campaign, row.brandName, row.brandLogoUrl ?? null, row.brandVerified ?? false, 0, application?.status ?? null, application?.id ?? null, totalSpent),
     application: application ? {
       id: application.id,
       status: application.status,
@@ -220,10 +277,21 @@ router.post("/campaigns/:id/apply", requireAuth, async (req, res): Promise<void>
     return;
   }
 
+  // Get creator name for notification
+  const [creator] = await db.select().from(usersTable).where(eq(usersTable.id, userId));
+
   const [application] = await db
     .insert(applicationsTable)
     .values({ campaignId, creatorId: userId, status: "applied" })
     .returning();
+
+  // Notify brand: a creator applied
+  await db.insert(notificationsTable).values({
+    userId: campaign.brandId,
+    type: "creator_applied",
+    title: "New Application",
+    message: `${creator?.name ?? "A creator"} applied to your campaign "${campaign.title}".`,
+  });
 
   res.status(201).json({
     id: application.id,
@@ -260,7 +328,7 @@ router.get("/brand/campaigns", requireAuth, async (req, res): Promise<void> => {
     for (const r of rows) counts[r.campaignId] = Number(r.cnt);
   }
 
-  res.json(campaigns.map(c => formatCampaign(c, brandName, counts[c.id] ?? 0)));
+  res.json(campaigns.map(c => formatCampaign(c, brandName, null, false, counts[c.id] ?? 0)));
 });
 
 // POST /api/brand/campaigns
@@ -316,7 +384,7 @@ router.post("/brand/campaigns", requireAuth, async (req, res): Promise<void> => 
     })
     .returning();
 
-  res.status(201).json(formatCampaign(campaign, brand?.name ?? "Unknown", 0));
+  res.status(201).json(formatCampaign(campaign, brand?.name ?? "Unknown", null, false, 0));
 });
 
 // GET /api/brand/campaigns/:id/applications
@@ -382,7 +450,7 @@ router.post("/brand/applications/:id/approve", requireAuth, async (req, res): Pr
 
   // Verify the application belongs to a brand-owned campaign
   const [row] = await db
-    .select({ app: applicationsTable })
+    .select({ app: applicationsTable, campaign: campaignsTable })
     .from(applicationsTable)
     .innerJoin(campaignsTable, eq(applicationsTable.campaignId, campaignsTable.id))
     .where(and(eq(applicationsTable.id, appId), eq(campaignsTable.brandId, userId)));
@@ -397,6 +465,14 @@ router.post("/brand/applications/:id/approve", requireAuth, async (req, res): Pr
     .set({ status: "approved" })
     .where(eq(applicationsTable.id, appId))
     .returning();
+
+  // Notify creator: application approved
+  await db.insert(notificationsTable).values({
+    userId: row.app.creatorId,
+    type: "application_approved",
+    title: "Application Approved",
+    message: `Your application to "${row.campaign.title}" was approved! You can now submit your content.`,
+  });
 
   res.json({
     id: updated.id,
@@ -420,7 +496,7 @@ router.post("/brand/applications/:id/reject", requireAuth, async (req, res): Pro
   }
 
   const [row] = await db
-    .select({ app: applicationsTable })
+    .select({ app: applicationsTable, campaign: campaignsTable })
     .from(applicationsTable)
     .innerJoin(campaignsTable, eq(applicationsTable.campaignId, campaignsTable.id))
     .where(and(eq(applicationsTable.id, appId), eq(campaignsTable.brandId, userId)));
@@ -435,6 +511,14 @@ router.post("/brand/applications/:id/reject", requireAuth, async (req, res): Pro
     .set({ status: "rejected", rejectionReason: reason })
     .where(eq(applicationsTable.id, appId))
     .returning();
+
+  // Notify creator: application rejected
+  await db.insert(notificationsTable).values({
+    userId: row.app.creatorId,
+    type: "application_rejected",
+    title: "Application Update",
+    message: `Your application to "${row.campaign.title}" was not selected. ${reason ? `Reason: ${reason}` : ""}`,
+  });
 
   res.json({
     id: updated.id,
@@ -459,7 +543,10 @@ router.get("/creator/applications", requireAuth, async (req, res): Promise<void>
     .from(applicationsTable)
     .innerJoin(campaignsTable, eq(applicationsTable.campaignId, campaignsTable.id))
     .innerJoin(usersTable, eq(campaignsTable.brandId, usersTable.id))
-    .where(eq(applicationsTable.creatorId, userId))
+    .where(and(
+      eq(applicationsTable.creatorId, userId),
+      ne(applicationsTable.status, "rejected"),
+    ))
     .orderBy(desc(applicationsTable.createdAt));
 
   res.json(applications.map(({ app, campaign, brandName }) => ({

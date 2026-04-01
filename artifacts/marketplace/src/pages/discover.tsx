@@ -9,7 +9,6 @@ import { DashboardLayout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  IndianRupee,
   Youtube,
   Instagram,
   Layers,
@@ -18,7 +17,6 @@ import {
   Megaphone,
   ChevronDown,
   Clock3,
-  XCircle,
   Users,
   Scissors,
   Video,
@@ -69,6 +67,7 @@ type Campaign = {
   applicationStatus: string | null;
   contentType: "ugc" | "clipping";
   bannerUrl?: string | null;
+  totalSpent?: number;
 };
 
 function PlatformIcons({ platform }: { platform: string }) {
@@ -99,7 +98,6 @@ function CampaignCard({ campaign, onApply, applying, onView }: {
   applying: boolean;
   onView: (id: number) => void;
 }) {
-  const [hovered, setHovered] = useState(false);
   const gradient = getBannerGradient(campaign.niche, campaign.platform);
   const initial = campaign.brandName.charAt(0).toUpperCase();
   const status = campaign.applicationStatus;
@@ -107,143 +105,109 @@ function CampaignCard({ campaign, onApply, applying, onView }: {
   const fmt = (n: number) =>
     new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 
-  // Estimate budget used: applicationCount * payoutPer1000Views * 1000 views average
-  const estimatedUsed = Math.min(campaign.budget, campaign.applicationCount * campaign.payoutPer1000Views * 1000);
-  const progressPct = campaign.budget > 0 ? Math.max(2, Math.round((estimatedUsed / campaign.budget) * 100)) : 2;
+  const totalSpent = campaign.totalSpent ?? 0;
+  const progressPct = campaign.budget > 0
+    ? Math.min(100, Math.round((totalSpent / campaign.budget) * 100))
+    : 0;
 
   return (
     <div
-      className="rounded-2xl overflow-hidden border border-border/50 bg-card cursor-pointer transition-all duration-200 hover:shadow-xl hover:scale-[1.02] hover:border-border flex flex-col"
+      className="rounded-2xl overflow-hidden border border-border/50 bg-white dark:bg-card shadow-sm cursor-pointer transition-all duration-200 hover:shadow-xl hover:-translate-y-0.5 hover:border-border flex flex-col"
       onClick={() => onView(campaign.id)}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
     >
-      {/* Banner */}
-      <div className={`relative h-40 overflow-hidden ${campaign.bannerUrl ? "" : `bg-gradient-to-br ${gradient}`}`}>
+      {/* Banner — full width, no overlay */}
+      <div className={`relative h-36 overflow-hidden ${campaign.bannerUrl ? "" : `bg-gradient-to-br ${gradient}`}`}>
         {campaign.bannerUrl ? (
           <img src={campaign.bannerUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
         ) : (
           <>
-            {/* Abstract pattern overlay */}
-            <div className="absolute inset-0 opacity-20">
+            <div className="absolute inset-0 opacity-15">
               <div className="absolute -top-4 -right-4 h-24 w-24 rounded-full bg-white/30" />
               <div className="absolute bottom-2 -left-6 h-16 w-16 rounded-full bg-white/20" />
             </div>
-            {/* Brand name centered on banner */}
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-white/25 font-black text-5xl uppercase tracking-tighter select-none">
+              <span className="text-white/20 font-black text-5xl uppercase tracking-tighter select-none">
                 {campaign.brandName.slice(0, 4)}
               </span>
             </div>
           </>
         )}
 
-        {/* Platform icons top-right */}
-        <div className="absolute top-3 right-3 flex items-center gap-1">
-          <PlatformIcons platform={campaign.platform} />
-        </div>
-
-        {/* Niche badge bottom-right (replaces UGC/Clipping) */}
-        <div className="absolute bottom-3 right-3">
-          <span className="text-[9px] font-bold tracking-wide px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-sm text-white capitalize">
-            {campaign.niche}
-          </span>
-        </div>
-
         {/* Status badge top-left */}
-        {status && (
-          <div className="absolute top-3 left-3">
-            <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
-              status === "approved" ? "bg-emerald-500 text-white" :
-              status === "applied" ? "bg-amber-400 text-amber-900" :
-              "bg-red-500/90 text-white"
+        {status && status !== "rejected" && (
+          <div className="absolute top-2.5 left-2.5">
+            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-sm ${
+              status === "approved" ? "bg-emerald-500 text-white" : "bg-amber-400 text-amber-900"
             }`}>
-              {status === "approved" ? "✓ Approved" :
-               status === "applied" ? "Under Review" : "Not Selected"}
+              {status === "approved" ? "✓ Approved" : "Under Review"}
             </span>
           </div>
         )}
+      </div>
 
-        {/* Hover apply overlay */}
-        <div className={`absolute inset-0 bg-black/50 flex items-center justify-center transition-opacity duration-200 ${hovered ? "opacity-100" : "opacity-0"}`}>
-          {!status ? (
-            <Button
-              size="sm"
-              className="font-bold shadow-lg"
-              onClick={(e) => { e.stopPropagation(); onApply(campaign.id); }}
-              disabled={applying}
-            >
-              {applying ? "Applying..." : "Apply Now"}
-            </Button>
-          ) : status === "approved" ? (
-            <Button
-              size="sm"
-              className="font-bold bg-emerald-500 hover:bg-emerald-600 shadow-lg"
-              onClick={(e) => { e.stopPropagation(); onView(campaign.id); }}
-            >
-              <CheckCircle2 className="h-4 w-4 mr-1" /> Submit Content
-            </Button>
-          ) : null}
+      {/* Middle info row: brand logo + name + verified | platform icons */}
+      <div className="flex items-center gap-2 px-3.5 pt-3 pb-0">
+        {campaign.brandLogoUrl ? (
+          <img
+            src={campaign.brandLogoUrl}
+            alt={campaign.brandName}
+            className="h-7 w-7 rounded-full object-cover border border-border/50 shrink-0"
+          />
+        ) : (
+          <div className={`h-7 w-7 rounded-full bg-gradient-to-br ${gradient} flex items-center justify-center text-white font-bold text-xs shrink-0`}>
+            {initial}
+          </div>
+        )}
+        <div className="flex-1 min-w-0 flex items-center gap-1">
+          <span className="text-xs font-semibold truncate">{campaign.brandName}</span>
+          {campaign.brandVerified && (
+            <CheckCircle2 className="h-3.5 w-3.5 text-blue-500 shrink-0" />
+          )}
         </div>
+        <PlatformIcons platform={campaign.platform} />
       </div>
 
       {/* Card body */}
-      <div className="p-3.5 flex flex-col gap-2.5 flex-1">
-        {/* Brand identity */}
-        <div className="flex items-center gap-2">
-          {campaign.brandLogoUrl ? (
-            <img
-              src={campaign.brandLogoUrl}
-              alt={campaign.brandName}
-              className="h-6 w-6 rounded-full object-cover border border-border/50 shrink-0"
-            />
-          ) : (
-            <div className={`h-6 w-6 rounded-full bg-gradient-to-br ${gradient} flex items-center justify-center text-white font-bold text-xs shrink-0`}>
-              {initial}
-            </div>
-          )}
-          <span className="text-xs font-semibold truncate">{campaign.brandName}</span>
-          {campaign.brandVerified && (
-            <CheckCircle2 className="h-3.5 w-3.5 text-blue-500 shrink-0" title="Verified brand" />
-          )}
-        </div>
-
+      <div className="px-3.5 pt-2.5 pb-3.5 flex flex-col gap-2.5 flex-1">
         {/* Title */}
         <h3 className="font-bold text-sm leading-snug line-clamp-2 text-foreground">
           {campaign.title}
         </h3>
 
-        {/* Budget progress */}
+        {/* Budget + progress bar */}
         <div className="space-y-1">
           <div className="flex items-center justify-between text-[11px]">
             <span className="text-muted-foreground font-medium">
-              {fmt(estimatedUsed)} / {fmt(campaign.budget)}
+              {fmt(totalSpent)} / {fmt(campaign.budget)}
             </span>
-            <span className="flex items-center gap-1 text-muted-foreground">
-              <Users className="h-3 w-3" />
-              {campaign.applicationCount.toLocaleString("en-IN")}
-            </span>
+            <span className="text-muted-foreground">{progressPct}%</span>
           </div>
           <div className="h-1.5 bg-muted rounded-full overflow-hidden">
             <div
-              className="h-full bg-primary rounded-full"
+              className="h-full bg-primary rounded-full transition-all duration-500 ease-out"
               style={{ width: `${progressPct}%` }}
             />
           </div>
         </div>
 
-        {/* Footer: payout + deadline */}
-        <div className="flex items-center justify-between pt-0.5">
-          <Badge className="bg-blue-500/10 text-blue-600 border-blue-400/30 text-xs font-bold px-2 py-0.5 hover:bg-blue-500/10">
-            ₹{campaign.payoutPer1000Views}/1K
-          </Badge>
+        {/* Stats row: creator count + payout + time */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="flex items-center gap-1 text-[11px] text-muted-foreground">
+              <Users className="h-3 w-3" />
+              {campaign.applicationCount.toLocaleString("en-IN")}
+            </span>
+            <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-bold px-1.5 py-0.5 hover:bg-primary/10">
+              ₹{campaign.payoutPer1000Views}/1K
+            </Badge>
+          </div>
           <span className="text-[11px] text-muted-foreground flex items-center gap-1">
             <Clock className="h-3 w-3" /> {campaign.deadlineDays}d
           </span>
         </div>
 
-        {/* Action button (below the card, always visible) */}
-        <div className="mt-auto pt-0.5">
+        {/* Full-width action button */}
+        <div className="mt-auto">
           {status === "approved" ? (
             <Button
               size="sm"
@@ -255,16 +219,9 @@ function CampaignCard({ campaign, onApply, applying, onView }: {
           ) : status === "applied" ? (
             <Button
               disabled size="sm" variant="outline"
-              className="w-full gap-1.5 border-amber-400/40 text-amber-600 bg-amber-50 text-xs"
+              className="w-full gap-1.5 border-amber-400/40 text-amber-600 bg-amber-50 dark:bg-amber-950/20 text-xs"
             >
               <Clock3 className="h-3.5 w-3.5" /> Under Review
-            </Button>
-          ) : status === "rejected" ? (
-            <Button
-              disabled size="sm" variant="outline"
-              className="w-full gap-1.5 border-red-400/30 text-red-500 text-xs"
-            >
-              <XCircle className="h-3.5 w-3.5" /> Not Selected
             </Button>
           ) : (
             <Button

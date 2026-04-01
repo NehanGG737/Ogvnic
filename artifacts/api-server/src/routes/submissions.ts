@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, and, desc, or } from "drizzle-orm";
+import { eq, and, desc, or, inArray, sql } from "drizzle-orm";
 import {
   db,
   applicationsTable,
@@ -149,10 +149,20 @@ router.post("/creator/applications/:id/submit", requireAuth, async (req, res): P
     })
     .returning();
 
+  // Notify creator: content submitted
   await db.insert(notificationsTable).values({
     userId,
     type: "submission",
+    title: "Content Submitted",
     message: `Your content for "${row.campaign.title}" has been submitted. Views will be verified within 12–24 hours.`,
+  });
+
+  // Notify brand: creator submitted content
+  await db.insert(notificationsTable).values({
+    userId: row.campaign.brandId,
+    type: "content_submitted",
+    title: "New Content Submission",
+    message: `A creator submitted content for your campaign "${row.campaign.title}". Review it in your dashboard.`,
   });
 
   res.status(201).json(formatSubmission(submission, row.campaign.payoutPer1000Views));
@@ -320,7 +330,50 @@ async function applyViewUpdate(
       await tx.insert(notificationsTable).values({
         userId: sub.creatorId,
         type: "earning",
+        title: "Earnings Updated",
         message: `You earned ₹${earningsDelta} for your submission in "${campaign.title}".`,
+      });
+    }
+
+    // Notify creator: content is being tracked (fires regardless of earnings delta)
+    await tx.insert(notificationsTable).values({
+      userId: sub.creatorId,
+      type: "content_approved",
+      title: "Content Approved",
+      message: `Your content for "${campaign.title}" has been approved and views are being tracked.`,
+    });
+
+    // Recalculate and persist totalSpent on the campaign row from all approved submissions
+    const [spentResult] = await tx
+      .select({
+        totalViews: sql<number>`coalesce(sum(${submissionsTable.instagramViews} + ${submissionsTable.youtubeViews}), 0)`,
+      })
+      .from(submissionsTable)
+      .innerJoin(applicationsTable, eq(submissionsTable.applicationId, applicationsTable.id))
+      .where(and(
+        eq(submissionsTable.campaignId, campaign.id),
+        eq(applicationsTable.status, "approved"),
+      ));
+
+    const newTotalSpent = spentResult
+      ? Math.round((Number(spentResult.totalViews) / 1000) * Number(campaign.payoutPer1000Views) * 100) / 100
+      : 0;
+
+    await tx
+      .update(campaignsTable)
+      .set({ totalSpent: String(newTotalSpent) })
+      .where(eq(campaignsTable.id, campaign.id));
+
+    // Check if campaign budget is exhausted → notify brand: campaign completed
+    const budget = Number(campaign.budget);
+    const wasBelowBudget = Number(campaign.totalSpent ?? 0) < budget;
+    const isNowAtOrOverBudget = newTotalSpent >= budget;
+    if (wasBelowBudget && isNowAtOrOverBudget) {
+      await tx.insert(notificationsTable).values({
+        userId: campaign.brandId,
+        type: "campaign_completed",
+        title: "Campaign Budget Reached",
+        message: `Your campaign "${campaign.title}" has reached its budget. Total spent: ₹${newTotalSpent}.`,
       });
     }
 

@@ -19,12 +19,10 @@ import {
   Video,
   TrendingUp,
   ArrowUpRight,
-  Search,
   BarChart2,
   Link2,
   Clock3,
   CheckCircle2,
-  XCircle,
   Users,
   Youtube,
   Instagram,
@@ -79,6 +77,7 @@ type Campaign = {
   applicationStatus: string | null;
   contentType: "ugc" | "clipping";
   bannerUrl?: string | null;
+  totalSpent?: number;
 };
 
 type CampaignsResponse = {
@@ -88,14 +87,18 @@ type CampaignsResponse = {
   limit: number;
 };
 
-function PlatformIcons({ platform }: { platform: string }) {
+function PlatformIconsRow({ platform }: { platform: string }) {
   return (
     <div className="flex items-center gap-1">
       {(platform === "youtube" || platform === "both") && (
-        <Youtube className="h-3.5 w-3.5 text-white/80" />
+        <div className="h-5 w-5 rounded bg-black/10 dark:bg-white/10 flex items-center justify-center">
+          <Youtube className="h-3 w-3 text-foreground/70" />
+        </div>
       )}
       {(platform === "instagram" || platform === "both") && (
-        <Instagram className="h-3.5 w-3.5 text-white/80" />
+        <div className="h-5 w-5 rounded bg-black/10 dark:bg-white/10 flex items-center justify-center">
+          <Instagram className="h-3 w-3 text-foreground/70" />
+        </div>
       )}
     </div>
   );
@@ -113,113 +116,113 @@ function CampaignCard({
     new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(n);
 
   const gradient = getBannerGradient(campaign.niche, campaign.platform);
-  const budgetUsedPct = Math.min(100, Math.round(
-    (campaign.applicationCount * campaign.payoutPer1000Views * 1000) / campaign.budget * 100
-  ));
   const initial = campaign.brandName.charAt(0).toUpperCase();
   const { applicationStatus } = campaign;
+  const totalSpent = campaign.totalSpent ?? 0;
+  const budgetUsedPct = campaign.budget > 0
+    ? Math.min(100, Math.round((totalSpent / campaign.budget) * 100))
+    : 0;
 
   return (
-    <Card
-      className="border-border/60 overflow-hidden hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 flex flex-col cursor-pointer group"
+    <div
+      className="rounded-2xl overflow-hidden border border-border/50 bg-white dark:bg-card shadow-sm cursor-pointer transition-all duration-200 hover:shadow-xl hover:-translate-y-0.5 hover:border-border flex flex-col"
       onClick={() => onView(campaign.id)}
     >
-      <div className={`relative h-28 flex flex-col justify-between p-3 ${campaign.bannerUrl ? "" : `bg-gradient-to-br ${gradient}`}`}>
+      {/* Banner — full width, no overlay */}
+      <div className={`relative h-28 overflow-hidden ${campaign.bannerUrl ? "" : `bg-gradient-to-br ${gradient}`}`}>
         {campaign.bannerUrl && (
           <img src={campaign.bannerUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
         )}
-        <div className="relative flex justify-end">
-          <PlatformIcons platform={campaign.platform} />
-        </div>
-        <div className="relative flex items-center gap-2">
-          {campaign.brandLogoUrl ? (
-            <img
-              src={campaign.brandLogoUrl}
-              alt={campaign.brandName}
-              className="h-7 w-7 rounded-full object-cover border-2 border-white/40 shrink-0"
-            />
-          ) : (
-            <div className="h-7 w-7 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center text-white font-bold text-xs border border-white/30 shrink-0">
-              {initial}
-            </div>
-          )}
-          <div className="min-w-0">
-            <div className="flex items-center gap-1">
-              <p className="text-white/90 text-xs font-semibold leading-none truncate">{campaign.brandName}</p>
-              {campaign.brandVerified && (
-                <CheckCircle2 className="h-3 w-3 text-blue-400 shrink-0" />
-              )}
-            </div>
-            <p className="text-white/60 text-[10px] mt-0.5 capitalize">{campaign.niche}</p>
+        {!campaign.bannerUrl && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <span className="text-white/20 font-black text-4xl uppercase tracking-tighter select-none">
+              {campaign.brandName.slice(0, 4)}
+            </span>
           </div>
-        </div>
-        {/* Niche badge bottom-right */}
-        <div className="absolute bottom-2 right-2 z-10">
-          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-black/40 backdrop-blur-sm text-white capitalize">
-            {campaign.niche}
-          </span>
-        </div>
+        )}
 
-        {applicationStatus && (
+        {/* Status badge */}
+        {applicationStatus && applicationStatus !== "rejected" && (
           <div className="absolute top-2 left-2 z-10">
-            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-              applicationStatus === "approved" ? "bg-emerald-500 text-white" :
-              applicationStatus === "applied" ? "bg-amber-400 text-amber-900" :
-              "bg-red-500 text-white"
+            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full backdrop-blur-sm ${
+              applicationStatus === "approved" ? "bg-emerald-500 text-white" : "bg-amber-400 text-amber-900"
             }`}>
-              {applicationStatus === "approved" ? "Approved" :
-               applicationStatus === "applied" ? "Applied" : "Rejected"}
+              {applicationStatus === "approved" ? "✓ Approved" : "Under Review"}
             </span>
           </div>
         )}
       </div>
 
-      <CardContent className="p-3 flex-1 flex flex-col gap-2.5">
-        <h3 className="font-bold text-sm leading-snug line-clamp-2 group-hover:text-primary transition-colors">
+      {/* Middle row: brand logo + name + verified | platform icons */}
+      <div className="flex items-center gap-2 px-3 pt-2.5 pb-0">
+        {campaign.brandLogoUrl ? (
+          <img
+            src={campaign.brandLogoUrl}
+            alt={campaign.brandName}
+            className="h-6 w-6 rounded-full object-cover border border-border/50 shrink-0"
+          />
+        ) : (
+          <div className={`h-6 w-6 rounded-full bg-gradient-to-br ${gradient} flex items-center justify-center text-white font-bold text-[10px] shrink-0`}>
+            {initial}
+          </div>
+        )}
+        <div className="flex-1 min-w-0 flex items-center gap-1">
+          <p className="text-xs font-semibold truncate">{campaign.brandName}</p>
+          {campaign.brandVerified && (
+            <CheckCircle2 className="h-3 w-3 text-blue-500 shrink-0" />
+          )}
+        </div>
+        <PlatformIconsRow platform={campaign.platform} />
+      </div>
+
+      <div className="p-3 flex-1 flex flex-col gap-2">
+        <h3 className="font-bold text-sm leading-snug line-clamp-2 text-foreground">
           {campaign.title}
         </h3>
 
         <div>
           <div className="flex items-center justify-between text-[10px] text-muted-foreground mb-1">
-            <span className="font-medium">{fmt(campaign.budget)} budget</span>
-            <span className="flex items-center gap-1">
-              <Users className="h-2.5 w-2.5" />
-              {campaign.applicationCount}
-            </span>
+            <span className="font-medium">{fmt(totalSpent)} / {fmt(campaign.budget)}</span>
+            <span>{budgetUsedPct}%</span>
           </div>
           <div className="h-1.5 bg-muted rounded-full overflow-hidden">
-            <div className="h-full bg-primary rounded-full transition-all" style={{ width: `${Math.max(2, budgetUsedPct)}%` }} />
+            <div
+              className="h-full bg-primary rounded-full transition-all duration-500 ease-out"
+              style={{ width: `${budgetUsedPct}%` }}
+            />
           </div>
         </div>
 
         <div className="flex items-center justify-between">
-          <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-bold px-2 py-0.5">
-            ₹{campaign.payoutPer1000Views}/1K
-          </Badge>
-          <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
+            <span className="flex items-center gap-0.5 text-[10px] text-muted-foreground">
+              <Users className="h-2.5 w-2.5" />
+              {campaign.applicationCount}
+            </span>
+            <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-bold px-1.5 py-0.5 hover:bg-primary/10">
+              ₹{campaign.payoutPer1000Views}/1K
+            </Badge>
+          </div>
+          <span className="text-[10px] text-muted-foreground flex items-center gap-0.5">
             <Clock3 className="h-2.5 w-2.5" /> {campaign.deadlineDays}d
           </span>
         </div>
 
         {applicationStatus === "approved" ? (
-          <Button size="sm" className="w-full gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold" onClick={(e) => { e.stopPropagation(); onView(campaign.id); }}>
+          <Button size="sm" className="w-full gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs" onClick={(e) => { e.stopPropagation(); onView(campaign.id); }}>
             <CheckCircle2 className="h-3.5 w-3.5" /> Submit Content
           </Button>
         ) : applicationStatus === "applied" ? (
-          <Button disabled size="sm" variant="outline" className="w-full gap-1.5 border-amber-500/30 text-amber-600 bg-amber-500/5">
+          <Button disabled size="sm" variant="outline" className="w-full gap-1.5 border-amber-500/30 text-amber-600 bg-amber-500/5 text-xs">
             <Clock3 className="h-3.5 w-3.5" /> Under Review
           </Button>
-        ) : applicationStatus === "rejected" ? (
-          <Button disabled size="sm" variant="outline" className="w-full gap-1.5 border-red-400/30 text-red-500 bg-red-500/5">
-            <XCircle className="h-3.5 w-3.5" /> Not Selected
-          </Button>
         ) : (
-          <Button size="sm" className="w-full font-bold" onClick={(e) => { e.stopPropagation(); onApply(campaign.id); }} disabled={applying}>
+          <Button size="sm" className="w-full font-bold text-xs" onClick={(e) => { e.stopPropagation(); onApply(campaign.id); }} disabled={applying}>
             {applying ? "Applying..." : "Apply Now"}
           </Button>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }
 

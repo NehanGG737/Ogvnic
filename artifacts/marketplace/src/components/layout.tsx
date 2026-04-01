@@ -1,11 +1,135 @@
-import React from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { removeToken } from "@/lib/auth";
 import { useGetMe, getGetMeQueryKey } from "@workspace/api-client-react";
+import { customFetch } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, Rocket, LayoutDashboard, Menu, X, Users, ShieldCheck, Megaphone, FileText, Banknote, BarChart3, Eye } from "lucide-react";
+import { useQueryClient, useQuery, useMutation } from "@tanstack/react-query";
+import { LogOut, Rocket, Menu, X, Users, ShieldCheck, Megaphone, FileText, Banknote, BarChart3, Eye, Bell } from "lucide-react";
+
+type Notification = {
+  id: number;
+  type: string;
+  title: string | null;
+  message: string;
+  read: boolean;
+  createdAt: string;
+};
+
+function formatRelativeTime(dateStr: string): string {
+  const diff = Date.now() - new Date(dateStr).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  return `${days}d ago`;
+}
+
+function NotificationBell() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const queryClient = useQueryClient();
+
+  const { data: notifications = [] } = useQuery<Notification[]>({
+    queryKey: ["notifications"],
+    queryFn: () => customFetch("/api/notifications"),
+    refetchInterval: 30_000,
+    staleTime: 15_000,
+  });
+
+  const unreadCount = notifications.filter(n => !n.read).length;
+
+  const { mutate: markOne } = useMutation({
+    mutationFn: (id: number) => customFetch(`/api/notifications/${id}/read`, { method: "PATCH" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+  });
+
+  const { mutate: markAll } = useMutation({
+    mutationFn: () => customFetch("/api/notifications/read-all", { method: "PATCH" }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+  });
+
+  // Close on outside click
+  useEffect(() => {
+    if (!open) return;
+    function handler(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [open]);
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="relative h-9 w-9 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+        aria-label="Notifications"
+      >
+        <Bell className="h-4.5 w-4.5" style={{ width: "18px", height: "18px" }} />
+        {unreadCount > 0 && (
+          <span className="absolute -top-0.5 -right-0.5 h-4.5 min-w-[18px] rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center px-1 leading-none" style={{ height: "18px" }}>
+            {unreadCount > 99 ? "99+" : unreadCount}
+          </span>
+        )}
+      </button>
+
+      {open && (
+        <div className="absolute right-0 top-11 z-50 w-80 rounded-2xl border border-border bg-card shadow-2xl overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 border-b">
+            <span className="font-bold text-sm">Notifications</span>
+            {unreadCount > 0 && (
+              <button
+                onClick={() => markAll()}
+                className="text-[11px] font-medium text-primary hover:text-primary/80 transition-colors"
+              >
+                Mark all read
+              </button>
+            )}
+          </div>
+
+          <div className="max-h-80 overflow-y-auto divide-y divide-border/50">
+            {notifications.length === 0 ? (
+              <div className="py-8 text-center text-sm text-muted-foreground">
+                <Bell className="h-8 w-8 mx-auto mb-2 opacity-30" />
+                No notifications yet
+              </div>
+            ) : (
+              notifications.map(n => (
+                <div
+                  key={n.id}
+                  className={`px-4 py-3 flex items-start gap-3 hover:bg-accent/50 transition-colors ${!n.read ? "bg-primary/5" : ""}`}
+                >
+                  <div className={`h-2 w-2 rounded-full mt-1.5 shrink-0 ${!n.read ? "bg-primary" : "bg-transparent"}`} />
+                  <div className="flex-1 min-w-0">
+                    {n.title && (
+                      <p className="text-xs font-semibold leading-snug">{n.title}</p>
+                    )}
+                    <p className={`text-[11px] leading-snug mt-0.5 ${n.title ? "text-muted-foreground" : "text-foreground text-xs"}`}>{n.message}</p>
+                    <p className="text-[10px] text-muted-foreground mt-1">{formatRelativeTime(n.createdAt)}</p>
+                  </div>
+                  {!n.read && (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); markOne(n.id); }}
+                      className="text-[10px] text-primary hover:text-primary/80 shrink-0 mt-0.5"
+                    >
+                      Mark read
+                    </button>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function PublicLayout({ children }: { children: React.ReactNode }) {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
@@ -131,13 +255,15 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             <span className="font-bold text-xl tracking-tight hidden sm:inline-block text-primary">OGVNIC</span>
           </Link>
           
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <NotificationBell />
+
             <div className="hidden sm:flex flex-col items-end">
               <span className="text-sm font-semibold leading-none">{user.name}</span>
               <span className="text-xs text-muted-foreground capitalize">{user.role}</span>
             </div>
             
-            <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold border border-primary/20">
+            <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold border border-primary/20 text-sm">
               {user.name.charAt(0).toUpperCase()}
             </div>
             

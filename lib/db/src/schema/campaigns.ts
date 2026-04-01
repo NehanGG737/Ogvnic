@@ -18,6 +18,7 @@ export const campaignsTable = pgTable("campaigns", {
   requiredAssets: text("required_assets"),
   videoSourceLinks: text("video_source_links"),
   bannerUrl: text("banner_url"),
+  totalSpent: numeric("total_spent", { precision: 12, scale: 2 }).notNull().default("0"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

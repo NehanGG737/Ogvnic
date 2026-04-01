@@ -321,15 +321,50 @@ router.get("/notifications", requireAuth, async (req, res): Promise<void> => {
     .from(notificationsTable)
     .where(eq(notificationsTable.userId, userId))
     .orderBy(desc(notificationsTable.createdAt))
-    .limit(20);
+    .limit(30);
 
   res.json(notifications.map(n => ({
     id: n.id,
     type: n.type,
+    title: n.title ?? null,
     message: n.message,
     read: n.read,
     createdAt: n.createdAt,
   })));
+});
+
+// PATCH /api/notifications/:id/read — mark single notification as read
+router.patch("/notifications/:id/read", requireAuth, async (req, res): Promise<void> => {
+  const userId = req.user!.userId;
+  const notifId = parseInt(req.params.id, 10);
+  if (isNaN(notifId)) {
+    res.status(400).json({ error: "validation_error", message: "Invalid notification id" });
+    return;
+  }
+
+  const [updated] = await db
+    .update(notificationsTable)
+    .set({ read: true })
+    .where(and(eq(notificationsTable.id, notifId), eq(notificationsTable.userId, userId)))
+    .returning();
+
+  if (!updated) {
+    res.status(404).json({ error: "not_found", message: "Notification not found" });
+    return;
+  }
+
+  res.json({ id: updated.id, read: updated.read });
+});
+
+// PATCH /api/notifications/read-all — mark all notifications as read
+router.patch("/notifications/read-all", requireAuth, async (req, res): Promise<void> => {
+  const userId = req.user!.userId;
+  await db
+    .update(notificationsTable)
+    .set({ read: true })
+    .where(and(eq(notificationsTable.userId, userId), eq(notificationsTable.read, false)));
+
+  res.json({ success: true });
 });
 
 export default router;
