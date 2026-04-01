@@ -1,0 +1,320 @@
+Rebrand the entire platform to OGVNIC and redesign the landing page to a modern, premium, Gen Z-focused UI.
+
+---
+
+🎯 GOAL
+
+- Replace all branding with "OGVNIC"
+- Add custom logo (provided by user)
+- Create visually stunning landing page
+- Make it mobile-first and high-conversion
+
+---
+
+🔥 1. REBRANDING (GLOBAL CHANGE)
+
+---
+
+Replace everywhere:
+
+- Kriya → OGVNIC
+
+---
+
+Update:
+
+- Navbar logo text
+- Page title
+- Meta title
+- Footer text
+
+---
+
+---
+
+🎨 LOGO INTEGRATION
+
+---
+
+Add logo:
+
+- Navbar (left side)
+- Favicon (if possible)
+- Footer
+
+---
+
+Logo style:
+
+- Height: 32–40px
+- Keep spacing clean
+- Align with text
+
+---
+
+---
+
+🎨 2. LANDING PAGE — COMPLETE REDESIGN
+
+---
+
+❌ REMOVE:
+
+- Old dull gradients
+- Washed-out colors
+- Flat boring sections
+
+---
+
+✅ NEW DESIGN STYLE:
+
+👉 Modern startup + Gen Z vibe
+
+---
+
+🎨 COLOR SYSTEM:
+
+Primary Gradient:
+- Purple → Pink → Blue
+
+Background:
+- Clean white or light gradient
+
+Accent:
+- Neon glow effects (subtle)
+
+---
+
+---
+
+🔥 3. HERO SECTION (MOST IMPORTANT)
+
+---
+
+🧱 LAYOUT:
+
+LEFT:
+
+Big bold headline:
+
+"Turn Your Views Into Real Money"
+
+---
+
+Subtext:
+
+"Brands pay you ₹ per 1,000 views. No followers needed. Just post and earn."
+
+---
+
+CTA BUTTONS:
+
+- Start Earning
+- For Brands
+
+---
+
+RIGHT:
+
+👉 Floating earning card UI mock:
+
+- ₹ earnings
+- Views
+- Progress bar
+
+---
+
+---
+
+✨ ADD:
+
+- Floating blur gradient blobs
+- Soft animation
+
+---
+
+---
+
+🔥 4. TRUST STRIP
+
+---
+
+Add below hero:
+
+- 10K+ creators
+- 500+ campaigns
+- ₹10L+ paid
+
+---
+
+---
+
+🔥 5. HOW IT WORKS (IMPROVED)
+
+---
+
+3 clean cards:
+
+1. Connect account
+2. Post content
+3. Get paid
+
+---
+
+Use:
+
+- Icons
+- Clean spacing
+- Hover animations
+
+---
+
+---
+
+🔥 6. CONTENT TYPES SECTION (NEW — IMPORTANT)
+
+---
+
+Add:
+
+👉 "Choose Your Content Style"
+
+---
+
+Two cards:
+
+---
+
+🎬 UGC
+
+- Create original content
+- Follow brand script
+
+---
+
+✂️ Clipping
+
+- Clip from provided videos
+- Fast & easy content
+
+---
+
+---
+
+🔥 7. EARNINGS EXAMPLE SECTION
+
+---
+
+Show:
+
+₹30 / 1K views
+
+---
+
+Examples:
+
+- 1K → ₹30
+- 10K → ₹300
+- 1L → ₹3,000
+- 10L → ₹30,000
+
+---
+
+Make it visual + clean
+
+---
+
+---
+
+🔥 8. WHY OGVNIC SECTION
+
+---
+
+Grid layout:
+
+- Instant earnings
+- Verified campaigns
+- Fast payouts
+- Real analytics
+- Smart matching
+- Growth boost
+
+---
+
+---
+
+🔥 9. SOCIAL PROOF (VERY IMPORTANT)
+
+---
+
+Add:
+
+Creator testimonials:
+
+- ₹ earned
+- Real quotes
+
+---
+
+---
+
+🔥 10. FINAL CTA
+
+---
+
+Big section:
+
+"Ready to start earning?"
+
+Buttons:
+
+- Join as Creator
+- Launch Campaign
+
+---
+
+---
+
+📱 11. MOBILE OPTIMIZATION
+
+---
+
+Ensure:
+
+- Stacked layout
+- Proper spacing
+- Large buttons
+- No overflow issues
+
+---
+
+---
+
+⚡ 12. PERFORMANCE
+
+---
+
+- Remove heavy gradients
+- Optimize images
+- Lazy load sections
+
+---
+
+---
+
+🎯 FINAL RESULT
+
+---
+
+Landing page should feel:
+
+🔥 Premium  
+🔥 Modern  
+🔥 Trustworthy  
+🔥 Startup-level  
+
+---
+
+User should instantly understand:
+
+👉 “I can earn money here”

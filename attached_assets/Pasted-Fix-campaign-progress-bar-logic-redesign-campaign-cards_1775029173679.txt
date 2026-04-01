@@ -1,0 +1,334 @@
+Fix campaign progress bar logic, redesign campaign cards UI, implement rejection visibility logic, and add full notification system.
+
+---
+
+🎯 GOAL
+
+- Make budget progress bar 100% accurate
+- Redesign campaign cards like modern marketplace UI
+- Hide rejected campaigns for creators
+- Add working notification system
+
+---
+
+🔥 1. FIX PROGRESS BAR (CRITICAL)
+
+---
+
+❌ CURRENT ISSUE:
+
+- Bar not reflecting real budget usage
+
+---
+
+✅ CORRECT LOGIC:
+
+Each campaign:
+
+- total_budget
+- total_spent
+
+---
+
+🧠 CALCULATION:
+
+progress = (total_spent / total_budget) * 100
+
+---
+
+---
+
+⚠️ IMPORTANT RULE:
+
+👉 Bar ONLY increases when money is spent  
+👉 NOT based on time  
+👉 NOT random/static  
+
+---
+
+---
+
+📊 EXAMPLES:
+
+₹50,000 budget:
+
+- ₹5,000 spent → 10%
+- ₹25,000 spent → 50%
+- ₹50,000 spent → 100%
+
+---
+
+---
+
+🎨 UI:
+
+- Width = progress %
+- Smooth animation
+- Rounded edges
+
+---
+
+---
+
+📍 DISPLAY:
+
+Replace old layout with:
+
+₹ spent / ₹ total
+
+Example:
+
+₹10,000 / ₹50,000
+
+---
+
+---
+
+🔥 2. HOW total_spent WORKS (MANUAL SYSTEM)
+
+---
+
+Since views are manual:
+
+Each submission:
+
+earnings = (views / 1000) * payout_per_1k
+
+---
+
+👉 total_spent = sum of all submission earnings
+
+---
+
+---
+
+⚡ AUTO UPDATE:
+
+Whenever admin updates views:
+
+- Update submission earnings
+- Update campaign total_spent
+- Update progress bar instantly
+
+---
+
+---
+
+🎨 3. COMPLETE UI REDESIGN (MATCH REFERENCE IMAGE 2)
+
+---
+
+❌ REMOVE CURRENT STYLE
+
+---
+
+✅ NEW CARD DESIGN:
+
+---
+
+🧱 STRUCTURE:
+
+TOP:
+- Banner image (clean, no overlay)
+
+---
+
+MIDDLE:
+- Brand logo (left)
+- Brand name
+- Verified tick
+- Platform icons (right)
+
+---
+
+TITLE:
+- Campaign title (bold)
+
+---
+
+BOTTOM SECTION:
+
+- Budget text:
+  ₹50,000 budget
+
+- Progress bar (working)
+
+- Small stats:
+  👤 number of creators
+
+- Payout badge:
+  ₹15/1K
+
+- Time remaining:
+  30d
+
+---
+
+BOTTOM BUTTON:
+
+- Apply Now
+- OR Submit Content
+
+---
+
+---
+
+🎯 DESIGN STYLE:
+
+- White cards
+- Soft shadows
+- Rounded corners
+- Clean spacing
+- No clutter
+
+---
+
+---
+
+🚫 4. REJECTED CAMPAIGN LOGIC
+
+---
+
+❌ CURRENT ISSUE:
+
+Rejected campaigns still visible
+
+---
+
+✅ FIX:
+
+If creator is rejected:
+
+👉 REMOVE campaign from:
+
+- Discover
+- Dashboard
+- My campaigns
+
+---
+
+---
+
+🧠 BACKEND LOGIC:
+
+application_status:
+
+- pending
+- accepted
+- rejected
+
+---
+
+IF rejected:
+
+👉 Do NOT return campaign in creator API
+
+---
+
+---
+
+🔔 5. NOTIFICATION SYSTEM (VERY IMPORTANT)
+
+---
+
+Create notification system:
+
+---
+
+🧱 DATABASE:
+
+notifications table:
+
+- id
+- user_id
+- title
+- message
+- type
+- is_read
+- created_at
+
+---
+
+---
+
+🔔 EVENTS TO TRIGGER:
+
+---
+
+CREATOR:
+
+- Application accepted
+- Application rejected
+- Content approved
+- Earnings updated
+- Account verified
+
+---
+
+BRAND:
+
+- Creator applied
+- Content submitted
+- Campaign completed
+
+---
+
+---
+
+🎨 UI:
+
+Top-right bell icon 🔔
+
+---
+
+Dropdown shows:
+
+- Latest notifications
+- Mark as read
+- Timestamp
+
+---
+
+---
+
+📱 OPTIONAL:
+
+Add badge:
+
+🔴 number of unread notifications
+
+---
+
+---
+
+⚡ PERFORMANCE RULES
+
+---
+
+- Optimize queries
+- Avoid heavy loops
+- Cache campaign data if needed
+- Lazy load campaigns
+
+---
+
+---
+
+🎯 FINAL RESULT
+
+---
+
+Platform should:
+
+✔ Show real budget usage  
+✔ Look clean like modern marketplace  
+✔ Hide rejected campaigns  
+✔ Notify users in real-time  
+
+---
+
+This turns your app into:
+
+🔥 Real product  
+🔥 Trustworthy system  
+🔥 Scalable marketplace  

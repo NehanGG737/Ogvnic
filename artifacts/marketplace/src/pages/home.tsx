@@ -385,7 +385,7 @@ export default function Home() {
       <section className="py-16 md:py-24 bg-white border-y">
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center mb-10 md:mb-14">
-            <p className="text-xs sm:text-sm font-bold text-blue-600 uppercase tracking-widest mb-3">Why Kriya</p>
+            <p className="text-xs sm:text-sm font-bold text-blue-600 uppercase tracking-widest mb-3">Why OGVNIC</p>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[#0F172A]">Built for real creators</h2>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -477,7 +477,7 @@ export default function Home() {
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center mb-10 md:mb-14">
             <p className="text-xs sm:text-sm font-bold text-emerald-600 uppercase tracking-widest mb-3">Real People, Real Results</p>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[#0F172A]">Creators love Kriya</h2>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-[#0F172A]">Creators love OGVNIC</h2>
           </div>
           <div className="grid md:grid-cols-3 gap-6">
             {TESTIMONIALS.map((t) => (
@@ -517,7 +517,7 @@ export default function Home() {
               Start earning with your content today
             </h2>
             <p className="text-base sm:text-xl text-white/80">
-              Join thousands of Indian creators already earning on Kriya.
+              Join thousands of Indian creators already earning on OGVNIC.
             </p>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
               <Link href="/signup" className="block">

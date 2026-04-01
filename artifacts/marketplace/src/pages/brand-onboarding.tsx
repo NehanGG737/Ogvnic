@@ -84,7 +84,7 @@ export default function BrandOnboarding() {
       queryClient.setQueryData(getGetMeQueryKey(), (old: Record<string, unknown> | undefined) =>
         old ? { ...old, brandOnboardingCompleted: true } : old
       );
-      toast({ title: "Profile saved!", description: "Welcome to Kriya. Your profile is under review." });
+      toast({ title: "Profile saved!", description: "Welcome to OGVNIC. Your profile is under review." });
       navigate("/dashboard/brand");
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Something went wrong";
@@ -98,9 +98,9 @@ export default function BrandOnboarding() {
     <div className="min-h-[100dvh] bg-gradient-to-br from-background via-primary/5 to-background flex items-center justify-center p-4">
       <div className="w-full max-w-2xl space-y-6">
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 text-primary font-bold text-2xl">
-            <Rocket className="h-7 w-7" />
-            Kriya
+          <div className="inline-flex items-center gap-2 font-bold text-2xl">
+            <img src="/ogvnic-logo.png" alt="OGVNIC" className="h-8 w-8 object-contain" />
+            <span className="text-primary">OGVNIC</span>
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight">Set up your brand</h1>
           <p className="text-muted-foreground">Tell us about your business to start running campaigns with Indian creators.</p>

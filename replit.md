@@ -2,7 +2,7 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Creator-Brand Marketplace platform where creators earn money by posting short-form content (YouTube Shorts / Instagram Reels) and brands pay creators based on performance (₹ per 1000 views).
+pnpm workspace monorepo using TypeScript. **OGVNIC** — a Creator-Brand Marketplace platform where creators earn money by posting short-form content (YouTube Shorts / Instagram Reels) and brands pay creators based on performance (₹ per 1000 views). Logo stored at `artifacts/marketplace/public/ogvnic-logo.png`.
 
 ## Stack
 

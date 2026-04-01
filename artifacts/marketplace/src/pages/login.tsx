@@ -92,9 +92,9 @@ export default function Login() {
           animate={{ opacity: 1, x: 0 }}
           className="mx-auto w-full max-w-sm lg:w-96"
         >
-          <div className="flex items-center gap-2 text-primary mb-8">
-            <Rocket className="h-8 w-8" />
-            <span className="font-bold text-2xl tracking-tight">Kriya</span>
+          <div className="flex items-center gap-2 mb-8">
+            <img src="/ogvnic-logo.png" alt="OGVNIC" className="h-9 w-9 object-contain" />
+            <span className="font-bold text-2xl tracking-tight text-primary">OGVNIC</span>
           </div>
 
           <h2 className="text-3xl font-extrabold tracking-tight text-foreground mb-2">

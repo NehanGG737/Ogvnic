@@ -90,7 +90,7 @@ export default function CreatorOnboarding() {
       >
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 text-primary font-bold text-2xl mb-2">
-            <span className="text-3xl">Kriya</span>
+            <span className="text-3xl">OGVNIC</span>
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight mt-2">Set up your creator profile</h1>
           <p className="text-muted-foreground mt-2">Tell us about yourself so brands can find you.</p>

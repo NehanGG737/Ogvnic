@@ -14,9 +14,9 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
     <div className="min-h-[100dvh] flex flex-col font-sans">
       <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
         <div className="container mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 text-primary">
-            <Rocket className="h-6 w-6" />
-            <span className="font-bold text-xl tracking-tight">Kriya</span>
+          <Link href="/" className="flex items-center gap-2">
+            <img src="/ogvnic-logo.png" alt="OGVNIC" className="h-8 w-8 object-contain" />
+            <span className="font-bold text-xl tracking-tight text-primary">OGVNIC</span>
           </Link>
           
           <nav className="hidden md:flex items-center gap-6">
@@ -55,12 +55,12 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
       
       <footer className="border-t bg-card py-12">
         <div className="container mx-auto px-4 md:px-6 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-2 text-primary opacity-50">
-            <Rocket className="h-5 w-5" />
-            <span className="font-bold text-lg">Kriya</span>
+          <div className="flex items-center gap-2 opacity-60">
+            <img src="/ogvnic-logo.png" alt="OGVNIC" className="h-6 w-6 object-contain" />
+            <span className="font-bold text-lg text-primary">OGVNIC</span>
           </div>
           <p className="text-sm text-muted-foreground text-center md:text-left">
-            © {new Date().getFullYear()} Kriya Marketplace. Powering India's creator economy.
+            © {new Date().getFullYear()} OGVNIC. Powering India's creator economy.
           </p>
         </div>
       </footer>
@@ -126,9 +126,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     <div className="min-h-[100dvh] flex flex-col bg-background">
       <header className="sticky top-0 z-40 w-full border-b bg-card/80 backdrop-blur-md">
         <div className="container mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
-          <Link href={dashboardLink} className="flex items-center gap-2 text-primary">
-            <Rocket className="h-6 w-6" />
-            <span className="font-bold text-xl tracking-tight hidden sm:inline-block">Kriya</span>
+          <Link href={dashboardLink} className="flex items-center gap-2">
+            <img src="/ogvnic-logo.png" alt="OGVNIC" className="h-8 w-8 object-contain" />
+            <span className="font-bold text-xl tracking-tight hidden sm:inline-block text-primary">OGVNIC</span>
           </Link>
           
           <div className="flex items-center gap-4">
@@ -219,8 +219,8 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
       {/* Sidebar */}
       <aside className={`fixed md:static inset-y-0 left-0 z-40 w-64 bg-card border-r flex flex-col transition-transform duration-200 ${sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}>
         <div className="h-16 flex items-center gap-2 px-5 border-b shrink-0">
-          <Rocket className="h-6 w-6 text-primary" />
-          <span className="font-bold text-xl text-primary tracking-tight">Kriya</span>
+          <img src="/ogvnic-logo.png" alt="OGVNIC" className="h-7 w-7 object-contain" />
+          <span className="font-bold text-xl text-primary tracking-tight">OGVNIC</span>
           <span className="ml-auto text-xs font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full">Admin</span>
         </div>
 
@@ -268,8 +268,8 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
           <button className="p-2 -ml-2" onClick={() => setSidebarOpen(true)}>
             <Menu className="h-5 w-5" />
           </button>
-          <Rocket className="h-5 w-5 text-primary" />
-          <span className="font-bold text-primary">Kriya Admin</span>
+          <img src="/ogvnic-logo.png" alt="OGVNIC" className="h-6 w-6 object-contain" />
+          <span className="font-bold text-primary">OGVNIC Admin</span>
         </header>
 
         <main className="flex-1 overflow-y-auto p-4 md:p-8 pb-20">
