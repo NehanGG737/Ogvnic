@@ -21,6 +21,7 @@ import {
   Pencil,
   Check,
   X,
+  FileText,
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
@@ -362,6 +363,10 @@ export default function BrandDashboard() {
                 <Button variant="outline" className="w-full justify-start h-12" onClick={() => navigate("/brand/my-campaigns")}>
                   <LayoutList className="mr-2 h-4 w-4 text-blue-500" />
                   My Campaigns
+                </Button>
+                <Button variant="outline" className="w-full justify-start h-12" onClick={() => navigate("/brand/applications")}>
+                  <FileText className="mr-2 h-4 w-4 text-violet-500" />
+                  Applications
                 </Button>
                 <Button variant="outline" className="w-full justify-start h-12" onClick={() => navigate("/brand/find-creators")}>
                   <Users className="mr-2 h-4 w-4 text-orange-500" />

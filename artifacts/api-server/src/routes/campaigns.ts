@@ -40,6 +40,7 @@ function formatCampaign(
     deadlineDays: campaign.deadlineDays,
     status: campaign.status,
     contentType: (campaign.contentType ?? "ugc") as "ugc" | "clipping",
+    autoApprove: campaign.autoApprove ?? false,
     script: campaign.script ?? null,
     contentGuidelines: campaign.contentGuidelines ?? null,
     requiredAssets: campaign.requiredAssets ?? null,
@@ -257,6 +258,17 @@ router.post("/campaigns/:id/apply", requireAuth, async (req, res): Promise<void>
     return;
   }
 
+  // Check creator status — restricted creators cannot apply
+  const [creatorProfile] = await db
+    .select({ creatorStatus: creatorProfilesTable.creatorStatus })
+    .from(creatorProfilesTable)
+    .where(eq(creatorProfilesTable.userId, userId));
+
+  if (creatorProfile?.creatorStatus === "restricted") {
+    res.status(403).json({ error: "restricted", message: "Your account is restricted. You cannot apply to campaigns." });
+    return;
+  }
+
   // Check campaign exists and is active
   const [campaign] = await db
     .select()
@@ -280,24 +292,39 @@ router.post("/campaigns/:id/apply", requireAuth, async (req, res): Promise<void>
   // Get creator name for notification
   const [creator] = await db.select().from(usersTable).where(eq(usersTable.id, userId));
 
+  // Auto-approve if campaign has that setting enabled
+  const autoApproved = campaign.autoApprove === true;
+  const applicationStatus = autoApproved ? "approved" : "applied";
+
   const [application] = await db
     .insert(applicationsTable)
-    .values({ campaignId, creatorId: userId, status: "applied" })
+    .values({ campaignId, creatorId: userId, status: applicationStatus })
     .returning();
 
-  // Notify brand: a creator applied
-  await db.insert(notificationsTable).values({
-    userId: campaign.brandId,
-    type: "creator_applied",
-    title: "New Application",
-    message: `${creator?.name ?? "A creator"} applied to your campaign "${campaign.title}".`,
-  });
+  if (autoApproved) {
+    // Notify creator they were auto-approved
+    await db.insert(notificationsTable).values({
+      userId,
+      type: "application_approved",
+      title: "Application Approved",
+      message: `You've been automatically approved for "${campaign.title}". Submit your content to start earning!`,
+    });
+  } else {
+    // Notify brand: a creator applied
+    await db.insert(notificationsTable).values({
+      userId: campaign.brandId,
+      type: "creator_applied",
+      title: "New Application",
+      message: `${creator?.name ?? "A creator"} applied to your campaign "${campaign.title}".`,
+    });
+  }
 
   res.status(201).json({
     id: application.id,
     campaignId: application.campaignId,
     creatorId: application.creatorId,
     status: application.status,
+    autoApproved,
     rejectionReason: application.rejectionReason ?? null,
     createdAt: application.createdAt,
   });
@@ -394,6 +421,7 @@ router.post("/brand/campaigns", requireAuth, async (req, res): Promise<void> => 
       deadlineDays: Number(deadlineDays),
       status: "pending",
       contentType: (contentType as "ugc" | "clipping") ?? "ugc",
+      autoApprove: req.body.autoApprove === true,
       script: script?.trim() || null,
       contentGuidelines: contentGuidelines?.trim() || null,
       requiredAssets: requiredAssets?.trim() || null,

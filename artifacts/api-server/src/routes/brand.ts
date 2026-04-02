@@ -201,6 +201,7 @@ router.get("/brand/campaigns/:id", requireAuth, async (req, res): Promise<void> 
     payoutPer1000Views: Number(campaign.payoutPer1000Views),
     deadlineDays: campaign.deadlineDays,
     status: campaign.status,
+    autoApprove: campaign.autoApprove ?? false,
     createdAt: campaign.createdAt,
     totalViews,
     totalSpent,
@@ -307,6 +308,126 @@ router.get("/brand/find-creators", requireAuth, async (req, res): Promise<void> 
   }));
 
   res.json({ creators, total: rows.length, page });
+});
+
+// GET /api/brand/applications — all applications across brand's campaigns
+router.get("/brand/applications", requireAuth, async (req, res): Promise<void> => {
+  const userId = req.user!.userId;
+  const campaignIdFilter = req.query.campaignId ? parseInt(String(req.query.campaignId), 10) : null;
+  const statusFilter = req.query.status as string | undefined;
+
+  const brandCampaigns = await db
+    .select({ id: campaignsTable.id, title: campaignsTable.title })
+    .from(campaignsTable)
+    .where(eq(campaignsTable.brandId, userId));
+
+  if (brandCampaigns.length === 0) {
+    res.json({ applications: [], campaigns: [] });
+    return;
+  }
+
+  const campaignIds = campaignIdFilter
+    ? brandCampaigns.filter(c => c.id === campaignIdFilter).map(c => c.id)
+    : brandCampaigns.map(c => c.id);
+
+  if (campaignIds.length === 0) {
+    res.json({ applications: [], campaigns: brandCampaigns });
+    return;
+  }
+
+  const baseWhere = inArray(applicationsTable.campaignId, campaignIds);
+  const whereClause = statusFilter && ["applied", "approved", "rejected"].includes(statusFilter)
+    ? and(baseWhere, eq(applicationsTable.status, statusFilter))
+    : baseWhere;
+
+  const rows = await db
+    .select({
+      app: applicationsTable,
+      creatorName: usersTable.name,
+      creatorNiche: creatorProfilesTable.niche,
+      creatorPlatform: creatorProfilesTable.platform,
+      creatorStatus: creatorProfilesTable.creatorStatus,
+      campaignTitle: campaignsTable.title,
+    })
+    .from(applicationsTable)
+    .innerJoin(usersTable, eq(applicationsTable.creatorId, usersTable.id))
+    .innerJoin(campaignsTable, eq(applicationsTable.campaignId, campaignsTable.id))
+    .leftJoin(creatorProfilesTable, eq(applicationsTable.creatorId, creatorProfilesTable.userId))
+    .where(whereClause)
+    .orderBy(desc(applicationsTable.createdAt));
+
+  const creatorIds = [...new Set(rows.map(r => r.app.creatorId))];
+  const verifiedCounts: Record<number, number> = {};
+  const pastCampaignCounts: Record<number, number> = {};
+
+  if (creatorIds.length > 0) {
+    const verRows = await db
+      .select({ userId: socialAccountsTable.userId, cnt: count() })
+      .from(socialAccountsTable)
+      .where(and(inArray(socialAccountsTable.userId, creatorIds), eq(socialAccountsTable.verified, true)))
+      .groupBy(socialAccountsTable.userId);
+    for (const r of verRows) verifiedCounts[r.userId] = Number(r.cnt);
+
+    const pastRows = await db
+      .select({ creatorId: applicationsTable.creatorId, cnt: count() })
+      .from(applicationsTable)
+      .where(and(inArray(applicationsTable.creatorId, creatorIds), eq(applicationsTable.status, "approved")))
+      .groupBy(applicationsTable.creatorId);
+    for (const r of pastRows) pastCampaignCounts[r.creatorId] = Number(r.cnt);
+  }
+
+  const applications = rows.map(({ app, creatorName, creatorNiche, creatorPlatform, creatorStatus, campaignTitle }) => ({
+    id: app.id,
+    campaignId: app.campaignId,
+    campaignTitle,
+    creatorId: app.creatorId,
+    creatorName,
+    creatorNiche: creatorNiche ?? null,
+    creatorPlatform: creatorPlatform ?? null,
+    creatorStatus: creatorStatus ?? "active",
+    status: app.status,
+    rejectionReason: app.rejectionReason ?? null,
+    createdAt: app.createdAt,
+    verifiedAccounts: verifiedCounts[app.creatorId] ?? 0,
+    pastCampaigns: pastCampaignCounts[app.creatorId] ?? 0,
+    trustScore: Math.min(100, ((verifiedCounts[app.creatorId] ?? 0) * 30) + ((pastCampaignCounts[app.creatorId] ?? 0) * 15)),
+  }));
+
+  res.json({ applications, campaigns: brandCampaigns });
+});
+
+// PATCH /api/brand/campaigns/:id/auto-approve — toggle auto-approve setting
+router.patch("/brand/campaigns/:id/auto-approve", requireAuth, async (req, res): Promise<void> => {
+  const userId = req.user!.userId;
+  const campaignId = parseInt(req.params.id, 10);
+  if (isNaN(campaignId)) {
+    res.status(400).json({ error: "validation_error", message: "Invalid campaign id" });
+    return;
+  }
+
+  const { autoApprove } = req.body;
+  if (typeof autoApprove !== "boolean") {
+    res.status(400).json({ error: "validation_error", message: "autoApprove must be a boolean" });
+    return;
+  }
+
+  const [existing] = await db
+    .select()
+    .from(campaignsTable)
+    .where(and(eq(campaignsTable.id, campaignId), eq(campaignsTable.brandId, userId)));
+
+  if (!existing) {
+    res.status(404).json({ error: "not_found", message: "Campaign not found" });
+    return;
+  }
+
+  const [updated] = await db
+    .update(campaignsTable)
+    .set({ autoApprove })
+    .where(eq(campaignsTable.id, campaignId))
+    .returning();
+
+  res.json({ id: updated.id, autoApprove: updated.autoApprove });
 });
 
 // GET /api/brand/analytics

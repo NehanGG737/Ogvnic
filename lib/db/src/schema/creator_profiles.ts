@@ -13,6 +13,7 @@ export const creatorProfilesTable = pgTable("creator_profiles", {
   experienceLevel: text("experience_level"),
   onboardingCompleted: boolean("onboarding_completed").notNull().default(false),
   upiId: text("upi_id"),
+  creatorStatus: text("creator_status").notNull().default("active"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

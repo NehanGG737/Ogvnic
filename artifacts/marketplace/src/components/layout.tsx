@@ -6,7 +6,7 @@ import { customFetch } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQueryClient, useQuery, useMutation } from "@tanstack/react-query";
-import { LogOut, Rocket, Menu, X, Users, ShieldCheck, Megaphone, FileText, Banknote, BarChart3, Eye, Bell } from "lucide-react";
+import { LogOut, Rocket, Menu, X, Users, ShieldCheck, Megaphone, FileText, Banknote, BarChart3, Eye, Bell, UserCog } from "lucide-react";
 
 type Notification = {
   id: number;
@@ -293,6 +293,7 @@ const ADMIN_NAV = [
   { href: "/admin", label: "Dashboard", icon: BarChart3 },
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/views", label: "View Management", icon: Eye },
+  { href: "/admin/creators", label: "Creator Status", icon: UserCog },
   { href: "/admin/creator-verification", label: "Creator Verify", icon: ShieldCheck },
   { href: "/admin/brand-verification", label: "Brand Verify", icon: Rocket },
   { href: "/admin/campaign-approval", label: "Campaign Approval", icon: Megaphone },

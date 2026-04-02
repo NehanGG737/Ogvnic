@@ -78,6 +78,7 @@ export default function BrandCreateCampaign() {
   const [bannerFileName, setBannerFileName] = useState<string>("");
   const [bannerError, setBannerError] = useState("");
   const bannerInputRef = useRef<HTMLInputElement>(null);
+  const [autoApprove, setAutoApprove] = useState(false);
   const [error, setError] = useState("");
 
   const { mutate, isPending } = useCreateCampaign({
@@ -155,6 +156,7 @@ export default function BrandCreateCampaign() {
         payoutPer1000Views: Number(payout),
         deadlineDays: deadline,
         contentType: contentType as ContentType,
+        autoApprove,
         script: contentType === "ugc" ? script.trim() : undefined,
         contentGuidelines: contentGuidelines.trim() || undefined,
         requiredAssets: requiredAssets.trim() || undefined,
@@ -511,6 +513,26 @@ export default function BrandCreateCampaign() {
                   </div>
                 </div>
               )}
+
+              {/* ── Auto-Approve Toggle ── */}
+              <div className="rounded-xl border border-border bg-muted/30 p-4 flex items-start gap-4">
+                <div className="flex-1 space-y-0.5">
+                  <p className="font-semibold text-sm text-foreground">Auto-Approve Creators</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    When enabled, creators can join this campaign instantly without manual approval. Turn off to review each application yourself.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={autoApprove}
+                  onClick={() => setAutoApprove(v => !v)}
+                  disabled={isPending}
+                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50 ${autoApprove ? "bg-primary" : "bg-input"}`}
+                >
+                  <span className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-background shadow-lg ring-0 transition-transform duration-200 ${autoApprove ? "translate-x-5" : "translate-x-0"}`} />
+                </button>
+              </div>
 
               {error && (
                 <p className="text-sm text-destructive bg-destructive/10 rounded-lg px-4 py-3">{error}</p>

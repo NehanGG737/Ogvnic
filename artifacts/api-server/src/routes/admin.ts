@@ -320,6 +320,107 @@ router.get("/admin/applications", requireAuth, requireAdmin, async (req, res): P
   res.json({ applications: rows, total, page, limit });
 });
 
+// GET /api/admin/creators — list creators with status and social info for fraud management
+router.get("/admin/creators", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const page = Math.max(1, parseInt(String(req.query.page ?? "1"), 10));
+  const limit = 20;
+  const offset = (page - 1) * limit;
+  const statusFilter = req.query.status as string | undefined;
+
+  const whereClause = statusFilter && ["active", "flagged", "restricted"].includes(statusFilter)
+    ? eq(creatorProfilesTable.creatorStatus, statusFilter)
+    : undefined;
+
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(creatorProfilesTable)
+    .where(whereClause);
+
+  const rows = await db
+    .select({
+      userId: usersTable.id,
+      name: usersTable.name,
+      email: usersTable.email,
+      userStatus: usersTable.status,
+      creatorStatus: creatorProfilesTable.creatorStatus,
+      niche: creatorProfilesTable.niche,
+      platform: creatorProfilesTable.platform,
+      experienceLevel: creatorProfilesTable.experienceLevel,
+      createdAt: usersTable.createdAt,
+    })
+    .from(creatorProfilesTable)
+    .innerJoin(usersTable, eq(creatorProfilesTable.userId, usersTable.id))
+    .where(whereClause)
+    .orderBy(desc(usersTable.createdAt))
+    .limit(limit)
+    .offset(offset);
+
+  const creatorIds = rows.map(r => r.userId);
+  const verifiedCounts: Record<number, number> = {};
+  const approvedCounts: Record<number, number> = {};
+
+  if (creatorIds.length > 0) {
+    const verRows = await db
+      .select({ userId: socialAccountsTable.userId, cnt: count() })
+      .from(socialAccountsTable)
+      .where(and(inArray(socialAccountsTable.userId, creatorIds), eq(socialAccountsTable.verified, true)))
+      .groupBy(socialAccountsTable.userId);
+    for (const r of verRows) verifiedCounts[r.userId] = Number(r.cnt);
+
+    const appRows = await db
+      .select({ creatorId: applicationsTable.creatorId, cnt: count() })
+      .from(applicationsTable)
+      .where(and(inArray(applicationsTable.creatorId, creatorIds), eq(applicationsTable.status, "approved")))
+      .groupBy(applicationsTable.creatorId);
+    for (const r of appRows) approvedCounts[r.creatorId] = Number(r.cnt);
+  }
+
+  const creators = rows.map(r => ({
+    ...r,
+    verifiedAccounts: verifiedCounts[r.userId] ?? 0,
+    approvedCampaigns: approvedCounts[r.userId] ?? 0,
+    trustScore: Math.min(100, ((verifiedCounts[r.userId] ?? 0) * 30) + ((approvedCounts[r.userId] ?? 0) * 15)),
+  }));
+
+  res.json({ creators, total, page, limit });
+});
+
+// PATCH /api/admin/creators/:id/status — set creator status (active / flagged / restricted)
+router.patch("/admin/creators/:id/status", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const userId = parseInt(req.params.id, 10);
+  if (isNaN(userId)) { res.status(400).json({ error: "Invalid id" }); return; }
+
+  const { status } = req.body;
+  if (!["active", "flagged", "restricted"].includes(status)) {
+    res.status(400).json({ error: "Status must be active, flagged, or restricted" });
+    return;
+  }
+
+  const [profile] = await db
+    .update(creatorProfilesTable)
+    .set({ creatorStatus: status })
+    .where(eq(creatorProfilesTable.userId, userId))
+    .returning();
+
+  if (!profile) { res.status(404).json({ error: "Creator not found" }); return; }
+  res.json({ userId, creatorStatus: profile.creatorStatus });
+});
+
+// DELETE /api/admin/applications/:id — remove creator from campaign
+router.delete("/admin/applications/:id", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const id = parseInt(req.params.id, 10);
+  if (isNaN(id)) { res.status(400).json({ error: "Invalid id" }); return; }
+
+  await db.delete(submissionsTable).where(eq(submissionsTable.applicationId, id));
+  const [deleted] = await db
+    .delete(applicationsTable)
+    .where(eq(applicationsTable.id, id))
+    .returning();
+
+  if (!deleted) { res.status(404).json({ error: "Application not found" }); return; }
+  res.json({ success: true, id });
+});
+
 // Legacy alias endpoints so old admin pages still work
 router.get("/admin/campaigns", requireAuth, requireAdmin, async (req, res): Promise<void> => {
   res.redirect("/api/admin/campaign-approval?" + new URLSearchParams(req.query as any).toString());

@@ -13,6 +13,7 @@ export const campaignsTable = pgTable("campaigns", {
   deadlineDays: integer("deadline_days").notNull(),
   status: text("status").notNull().default("pending"),
   contentType: text("content_type").notNull().default("ugc"),
+  autoApprove: boolean("auto_approve").notNull().default(false),
   script: text("script"),
   contentGuidelines: text("content_guidelines"),
   requiredAssets: text("required_assets"),
