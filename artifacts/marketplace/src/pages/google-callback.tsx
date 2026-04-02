@@ -12,10 +12,22 @@ export default function GoogleCallback() {
     const params = new URLSearchParams(window.location.search);
     const token = params.get("token");
     const role = params.get("role");
+    const name = params.get("name");
     const error = params.get("error");
 
     if (error || !token) {
-      setLocation("/login?error=google_failed");
+      if (window.opener) {
+        window.opener.postMessage({ type: "google-auth-error", error: error ?? "unknown" }, window.location.origin);
+        window.close();
+      } else {
+        setLocation("/login?error=google_failed");
+      }
+      return;
+    }
+
+    if (window.opener) {
+      window.opener.postMessage({ type: "google-auth-success", token, role, name }, window.location.origin);
+      window.close();
       return;
     }
 

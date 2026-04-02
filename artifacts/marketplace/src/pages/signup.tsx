@@ -35,6 +35,49 @@ const signupSchema = z.object({
 
 type SignupFormValues = z.infer<typeof signupSchema>;
 
+function openGooglePopup(
+  role: string,
+  onSuccess: (token: string, role: string) => void,
+  onError: () => void,
+) {
+  const width = 500;
+  const height = 620;
+  const left = window.screen.width / 2 - width / 2;
+  const top = window.screen.height / 2 - height / 2;
+  const popup = window.open(
+    `/api/auth/google?role=${role}`,
+    "google-auth",
+    `width=${width},height=${height},left=${left},top=${top},toolbar=no,menubar=no,resizable=yes`,
+  );
+
+  if (!popup) {
+    onError();
+    return;
+  }
+
+  const handleMessage = (event: MessageEvent) => {
+    if (event.origin !== window.location.origin) return;
+    if (event.data?.type === "google-auth-success") {
+      window.removeEventListener("message", handleMessage);
+      clearInterval(pollClosed);
+      onSuccess(event.data.token, event.data.role);
+    }
+    if (event.data?.type === "google-auth-error") {
+      window.removeEventListener("message", handleMessage);
+      clearInterval(pollClosed);
+      onError();
+    }
+  };
+  window.addEventListener("message", handleMessage);
+
+  const pollClosed = setInterval(() => {
+    if (popup?.closed) {
+      clearInterval(pollClosed);
+      window.removeEventListener("message", handleMessage);
+    }
+  }, 500);
+}
+
 export default function Signup() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -114,9 +157,21 @@ export default function Signup() {
           </p>
 
           {/* Google sign-up — role passed via URL so Google users skip email form */}
-          <a
-            href={`/api/auth/google?role=${selectedRole}`}
-            target="_top"
+          <button
+            type="button"
+            onClick={() =>
+              openGooglePopup(
+                selectedRole,
+                (token, role) => {
+                  setToken(token);
+                  queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
+                  toast({ title: "Account created!", description: "Welcome to OGVNIC." });
+                  if (role === "brand") setLocation("/dashboard/brand");
+                  else setLocation("/dashboard/creator");
+                },
+                () => toast({ title: "Google sign-in failed", description: "Please try again.", variant: "destructive" }),
+              )
+            }
             className="flex items-center justify-center gap-3 w-full h-12 rounded-xl border border-border bg-white hover:bg-[#F5F6FA] text-sm font-semibold text-[#2D3436] transition-all shadow-sm mb-6"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" xmlns="http://www.w3.org/2000/svg">
@@ -126,7 +181,7 @@ export default function Signup() {
               <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
             </svg>
             Continue with Google as {selectedRole === "brand" ? "Brand" : "Creator"}
-          </a>
+          </button>
 
           <div className="relative mb-6">
             <div className="absolute inset-0 flex items-center">
