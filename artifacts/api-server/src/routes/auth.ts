@@ -10,12 +10,14 @@ const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 const GOOGLE_USERINFO_URL = "https://www.googleapis.com/oauth2/v2/userinfo";
 
 function getCallbackUrl(): string {
+  if (process.env.GOOGLE_CALLBACK_URL) return process.env.GOOGLE_CALLBACK_URL;
   const domain = process.env.REPLIT_DEV_DOMAIN;
   if (domain) return `https://${domain}/api/auth/google/callback`;
   return `${process.env.FRONTEND_URL ?? "http://localhost:3000"}/api/auth/google/callback`;
 }
 
 function getFrontendUrl(): string {
+  if (process.env.APP_URL) return process.env.APP_URL;
   const domain = process.env.REPLIT_DEV_DOMAIN;
   if (domain) return `https://${domain}`;
   return process.env.FRONTEND_URL ?? "http://localhost:3000";
