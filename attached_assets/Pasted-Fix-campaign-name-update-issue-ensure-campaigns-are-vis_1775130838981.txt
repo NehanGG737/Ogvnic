@@ -1,0 +1,223 @@
+Fix campaign name update issue, ensure campaigns are visible to creators, and implement niche-based pricing system with limits.
+
+---
+
+🎯 GOAL
+
+- Updated campaign names reflect everywhere
+- All campaigns visible to creators (if eligible)
+- Add niche system
+- Enforce pricing rules based on niche
+
+---
+
+🔥 1. FIX CAMPAIGN NAME NOT UPDATING
+
+---
+
+❌ CURRENT ISSUE:
+
+- Brand updates campaign name
+- But old name still shows in creator side
+
+---
+
+✅ FIX:
+
+Ensure:
+
+👉 Campaign name is always fetched from latest database value
+
+---
+
+🧠 CHECK:
+
+- No cached old data
+- No hardcoded values
+- No stale state
+
+---
+
+---
+
+⚙️ BACKEND FIX:
+
+When updating campaign:
+
+- Update DB properly
+- Return updated campaign object
+
+---
+
+---
+
+⚡ FRONTEND FIX:
+
+- Refetch campaigns after update
+OR
+- Use real-time state update
+
+---
+
+---
+
+🔥 2. ENSURE CAMPAIGNS VISIBLE TO ALL CREATORS
+
+---
+
+❌ CURRENT ISSUE:
+
+- Campaigns not appearing
+
+---
+
+✅ FIX:
+
+All campaigns should be visible IF:
+
+- campaign.status = active
+- creator is NOT rejected
+
+---
+
+---
+
+🧠 FILTER LOGIC:
+
+Show campaigns where:
+
+- status = active
+- creator NOT in rejected list
+
+---
+
+---
+
+🔥 3. NICHE SYSTEM (VERY IMPORTANT)
+
+---
+
+Add niche field in campaign:
+
+---
+
+📂 OPTIONS:
+
+- Tech
+- Finance
+- Fitness
+- Education
+- Entertainment
+- Gaming
+- AI
+- Crypto
+- Lifestyle
+- Business
+- Other (custom input)
+
+---
+
+---
+
+🎨 UI:
+
+- Dropdown while creating campaign
+- Show niche on campaign card
+
+---
+
+---
+
+🔥 4. NICHE-BASED PRICING SYSTEM
+
+---
+
+Add rules:
+
+---
+
+📊 MAX PAYOUT PER 1K VIEWS:
+
+- Tech → ₹50 max
+- Finance → ₹50 max
+- AI → ₹50 max
+- Business → ₹50 max
+
+- Fitness → ₹40 max
+- Education → ₹40 max
+- Gaming → ₹40 max
+
+- Entertainment → ₹30 max
+- Lifestyle → ₹30 max
+
+- Other → ₹30 max
+
+---
+
+---
+
+⚠️ VALIDATION:
+
+While creating campaign:
+
+IF payout_per_1k > niche_limit:
+
+👉 Show error:
+"Payout exceeds allowed limit for this niche"
+
+---
+
+---
+
+💡 MINIMUM RULE:
+
+- Minimum ₹20 per 1K views
+
+---
+
+---
+
+🔥 5. UI DISPLAY IMPROVEMENTS
+
+---
+
+On campaign card show:
+
+- Niche (small label)
+- ₹ per 1K clearly
+- Budget
+
+---
+
+---
+
+🔥 6. PERFORMANCE FIX
+
+---
+
+- Remove unnecessary re-fetch loops
+- Optimize campaign queries
+- Ensure fast loading
+
+---
+
+---
+
+🎯 FINAL RESULT
+
+---
+
+✔ Campaign names update instantly  
+✔ All campaigns visible properly  
+✔ Niche system implemented  
+✔ Smart pricing enforced  
+✔ Platform feels structured & fair  
+
+---
+
+This improves:
+
+🔥 Trust  
+🔥 Marketplace quality  
+🔥 Brand control  
+🔥 Creator clarity  

@@ -1,22 +1,25 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 import {
   useGetBrandCampaigns,
   getGetBrandCampaignsQueryKey,
   useGetCampaignApplications,
   useApproveApplication,
   useRejectApplication,
+  customFetch,
 } from "@workspace/api-client-react";
 import { DashboardLayout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import {
   Select,
@@ -37,6 +40,7 @@ import {
   Youtube,
   Instagram,
   Layers,
+  Pencil,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -231,10 +235,36 @@ function ApplicationsPanel({ campaignId, onClose }: { campaignId: number; onClos
 
 export default function BrandMyCampaigns() {
   const [, navigate] = useLocation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
   const [selectedCampaign, setSelectedCampaign] = useState<{ id: number; title: string } | null>(null);
+  const [renamingCampaign, setRenamingCampaign] = useState<{ id: number; title: string } | null>(null);
+  const [renameTitle, setRenameTitle] = useState("");
 
   const { data: campaigns, isLoading } = useGetBrandCampaigns({
     query: { queryKey: getGetBrandCampaignsQueryKey() },
+  });
+
+  const { mutate: renameMutate, isPending: renaming } = useMutation({
+    mutationFn: ({ id, title }: { id: number; title: string }) =>
+      customFetch(`/api/brand/campaigns/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ title }),
+        headers: { "Content-Type": "application/json" },
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: getGetBrandCampaignsQueryKey() });
+      setRenamingCampaign(null);
+      setRenameTitle("");
+      toast({ title: "Campaign renamed successfully" });
+    },
+    onError: (err: unknown) => {
+      toast({
+        title: "Rename failed",
+        description: (err as { message?: string })?.message ?? "Could not rename campaign.",
+        variant: "destructive",
+      });
+    },
   });
 
   const fmt = (n: number) =>
@@ -312,7 +342,20 @@ export default function BrandMyCampaigns() {
                         <Users className="h-4 w-4" />
                         {campaign.applicationCount}
                       </div>
-                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setRenamingCampaign({ id: campaign.id, title: campaign.title });
+                            setRenameTitle(campaign.title);
+                          }}
+                          className="h-7 w-7 flex items-center justify-center rounded-md hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
+                          title="Rename campaign"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                        <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                      </div>
                     </div>
                   </div>
                 </CardContent>
@@ -340,6 +383,52 @@ export default function BrandMyCampaigns() {
               onClose={() => setSelectedCampaign(null)}
             />
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Rename campaign dialog */}
+      <Dialog
+        open={!!renamingCampaign}
+        onOpenChange={open => { if (!open) { setRenamingCampaign(null); setRenameTitle(""); } }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Pencil className="h-5 w-5 text-primary" />
+              Rename Campaign
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 py-2">
+            <Label htmlFor="rename-title">New Campaign Title</Label>
+            <Input
+              id="rename-title"
+              value={renameTitle}
+              onChange={e => setRenameTitle(e.target.value)}
+              placeholder="Enter new campaign name..."
+              maxLength={120}
+              onKeyDown={e => {
+                if (e.key === "Enter" && renameTitle.trim().length >= 3) {
+                  renameMutate({ id: renamingCampaign!.id, title: renameTitle });
+                }
+              }}
+            />
+            <p className="text-xs text-muted-foreground">3–120 characters</p>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => { setRenamingCampaign(null); setRenameTitle(""); }}
+              disabled={renaming}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => renameMutate({ id: renamingCampaign!.id, title: renameTitle })}
+              disabled={renaming || renameTitle.trim().length < 3}
+            >
+              {renaming ? "Saving..." : "Save"}
+            </Button>
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </DashboardLayout>

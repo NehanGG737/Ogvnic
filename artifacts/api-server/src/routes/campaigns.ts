@@ -331,6 +331,18 @@ router.get("/brand/campaigns", requireAuth, async (req, res): Promise<void> => {
   res.json(campaigns.map(c => formatCampaign(c, brandName, null, false, counts[c.id] ?? 0)));
 });
 
+// Niche-based max payout limits (₹ per 1K views)
+const NICHE_MAX_PAYOUT: Record<string, number> = {
+  tech: 50, finance: 50, ai: 50, business: 50, crypto: 50,
+  fitness: 40, education: 40, gaming: 40,
+  entertainment: 30, lifestyle: 30, other: 30,
+};
+const MIN_PAYOUT = 20;
+
+function getNicheMaxPayout(niche: string): number {
+  return NICHE_MAX_PAYOUT[niche?.toLowerCase()] ?? 30;
+}
+
 // POST /api/brand/campaigns
 router.post("/brand/campaigns", requireAuth, async (req, res): Promise<void> => {
   const userId = req.user!.userId;
@@ -352,8 +364,14 @@ router.post("/brand/campaigns", requireAuth, async (req, res): Promise<void> => 
     res.status(400).json({ error: "validation_error", message: "deadlineDays must be 7, 15, or 30" });
     return;
   }
-  if (Number(payoutPer1000Views) < 15) {
-    res.status(400).json({ error: "validation_error", message: "Minimum payout is ₹15 per 1K views" });
+  const payoutNum = Number(payoutPer1000Views);
+  if (payoutNum < MIN_PAYOUT) {
+    res.status(400).json({ error: "validation_error", message: `Minimum payout is ₹${MIN_PAYOUT} per 1K views` });
+    return;
+  }
+  const nicheMax = getNicheMaxPayout(niche);
+  if (payoutNum > nicheMax) {
+    res.status(400).json({ error: "validation_error", message: `Payout exceeds allowed limit for ${niche} niche. Maximum is ₹${nicheMax}/1K views.` });
     return;
   }
   if (Number(budget) <= 0) {
@@ -385,6 +403,45 @@ router.post("/brand/campaigns", requireAuth, async (req, res): Promise<void> => 
     .returning();
 
   res.status(201).json(formatCampaign(campaign, brand?.name ?? "Unknown", null, false, 0));
+});
+
+// PATCH /api/brand/campaigns/:id — update campaign title
+router.patch("/brand/campaigns/:id", requireAuth, async (req, res): Promise<void> => {
+  const userId = req.user!.userId;
+  const campaignId = parseInt(req.params.id, 10);
+  if (isNaN(campaignId)) {
+    res.status(400).json({ error: "validation_error", message: "Invalid campaign id" });
+    return;
+  }
+
+  const { title } = req.body;
+  if (!title || typeof title !== "string" || !title.trim()) {
+    res.status(400).json({ error: "validation_error", message: "Campaign title is required" });
+    return;
+  }
+  if (title.trim().length < 3 || title.trim().length > 120) {
+    res.status(400).json({ error: "validation_error", message: "Title must be 3–120 characters" });
+    return;
+  }
+
+  const [existing] = await db
+    .select()
+    .from(campaignsTable)
+    .where(and(eq(campaignsTable.id, campaignId), eq(campaignsTable.brandId, userId)));
+
+  if (!existing) {
+    res.status(404).json({ error: "not_found", message: "Campaign not found" });
+    return;
+  }
+
+  const [updated] = await db
+    .update(campaignsTable)
+    .set({ title: title.trim() })
+    .where(eq(campaignsTable.id, campaignId))
+    .returning();
+
+  const [brand] = await db.select().from(usersTable).where(eq(usersTable.id, userId));
+  res.json(formatCampaign(updated, brand?.name ?? "Unknown", null, false, 0));
 });
 
 // GET /api/brand/campaigns/:id/applications

@@ -11,7 +11,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent } from "@/components/ui/card";
 import { IndianRupee, Youtube, Instagram, Layers, ArrowLeft, Video, Scissors, Plus, Trash2, CheckCircle2, ImagePlus, X } from "lucide-react";
 
-const NICHES = ["Tech", "Fitness", "Finance", "Entertainment", "Education", "Lifestyle", "Gaming", "Beauty", "Food", "Travel", "Other"];
+const NICHES = ["Tech", "Finance", "AI", "Crypto", "Business", "Fitness", "Education", "Gaming", "Entertainment", "Lifestyle", "Other"];
+
+const NICHE_MAX_PAYOUT: Record<string, number> = {
+  Tech: 50, Finance: 50, AI: 50, Crypto: 50, Business: 50,
+  Fitness: 40, Education: 40, Gaming: 40,
+  Entertainment: 30, Lifestyle: 30, Other: 30,
+};
+const MIN_PAYOUT = 20;
 
 type Platform = "youtube" | "instagram" | "both";
 type ContentType = "ugc" | "clipping";
@@ -117,7 +124,14 @@ export default function BrandCreateCampaign() {
     if (!platform) { setError("Please select a platform."); return; }
     if (!niche) { setError("Please select a content niche."); return; }
     if (!budget || Number(budget) <= 0) { setError("Budget must be greater than ₹0."); return; }
-    if (!payout || Number(payout) < 15) { setError("Minimum payout is ₹15 per 1K views."); return; }
+    if (!payout || Number(payout) < MIN_PAYOUT) { setError(`Minimum payout is ₹${MIN_PAYOUT} per 1K views.`); return; }
+    if (niche) {
+      const maxAllowed = NICHE_MAX_PAYOUT[niche] ?? 30;
+      if (Number(payout) > maxAllowed) {
+        setError(`Payout exceeds the ₹${maxAllowed}/1K limit for ${niche} niche.`);
+        return;
+      }
+    }
     if (!deadline) { setError("Please select a deadline."); return; }
 
     if (contentType === "ugc" && !script.trim()) {
@@ -348,15 +362,18 @@ export default function BrandCreateCampaign() {
                     <Input
                       id="payout"
                       type="number"
-                      min={15}
-                      placeholder="Min ₹15"
+                      min={MIN_PAYOUT}
+                      placeholder={`Min ₹${MIN_PAYOUT}`}
                       value={payout}
                       onChange={e => setPayout(e.target.value)}
                       disabled={isPending}
                       className="pl-9"
                     />
                   </div>
-                  <p className="text-xs text-muted-foreground">Minimum ₹15 per 1K views</p>
+                  <p className="text-xs text-muted-foreground">
+                    Min ₹{MIN_PAYOUT}/1K views
+                    {niche && ` · Max ₹${NICHE_MAX_PAYOUT[niche] ?? 30}/1K for ${niche}`}
+                  </p>
                 </div>
               </div>
 

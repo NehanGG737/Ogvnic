@@ -32,15 +32,16 @@ import { useToast } from "@/hooks/use-toast";
 // Niche → gradient for banner backgrounds
 const NICHE_GRADIENTS: Record<string, string> = {
   fitness: "from-orange-500 via-red-600 to-red-800",
-  food: "from-yellow-400 via-orange-500 to-orange-700",
   tech: "from-blue-500 via-indigo-600 to-indigo-800",
-  fashion: "from-pink-400 via-rose-500 to-purple-700",
-  travel: "from-teal-400 via-cyan-500 to-blue-600",
   gaming: "from-violet-500 via-purple-600 to-purple-900",
-  beauty: "from-rose-300 via-pink-500 to-fuchsia-700",
   education: "from-sky-400 via-blue-500 to-cyan-700",
   finance: "from-emerald-500 via-teal-600 to-teal-800",
   lifestyle: "from-purple-400 via-violet-500 to-indigo-700",
+  entertainment: "from-pink-500 via-rose-500 to-orange-600",
+  ai: "from-cyan-500 via-blue-600 to-indigo-700",
+  crypto: "from-amber-400 via-orange-500 to-yellow-600",
+  business: "from-slate-500 via-gray-600 to-zinc-700",
+  other: "from-slate-600 via-slate-700 to-slate-900",
 };
 
 function getBannerGradient(niche: string, platform: string) {
@@ -188,6 +189,16 @@ function CampaignCard({ campaign, onApply, applying, onView }: {
               style={{ width: `${progressPct}%` }}
             />
           </div>
+        </div>
+
+        {/* Niche + content type row */}
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground capitalize">
+            {campaign.niche}
+          </span>
+          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground capitalize">
+            {campaign.contentType === "ugc" ? "UGC" : "Clipping"}
+          </span>
         </div>
 
         {/* Stats row: creator count + payout + time */}
