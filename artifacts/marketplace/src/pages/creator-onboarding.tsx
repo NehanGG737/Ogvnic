@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { useQueryClient } from "@tanstack/react-query";
-import { customFetch } from "@workspace/api-client-react";
-import { useMutation } from "@tanstack/react-query";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
+import {
+  customFetch,
+  getGetCreatorProfileQueryKey,
+} from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, Youtube, Instagram, Layers } from "lucide-react";
 
-const ALL_NICHES = [
+const NICHE_OPTIONS = [
   { value: "tech", label: "Tech" },
   { value: "ai", label: "AI" },
   { value: "finance", label: "Finance" },
@@ -28,6 +31,7 @@ const ALL_NICHES = [
   { value: "food", label: "Food" },
   { value: "motivation", label: "Motivation" },
   { value: "productivity", label: "Productivity" },
+  { value: "other", label: "Other" },
 ];
 
 const PLATFORMS = [
@@ -50,9 +54,12 @@ export default function CreatorOnboarding() {
 
   const [step, setStep] = useState(0);
   const [selectedNiches, setSelectedNiches] = useState<string[]>([]);
+  const [customNiche, setCustomNiche] = useState("");
   const [platform, setPlatform] = useState("");
   const [experienceLevel, setExperienceLevel] = useState("");
   const [error, setError] = useState("");
+
+  const hasOther = selectedNiches.includes("other");
 
   const { mutate, isPending } = useMutation({
     mutationFn: (data: { niches: string[]; platform: string; experienceLevel: string }) =>
@@ -62,8 +69,12 @@ export default function CreatorOnboarding() {
         body: JSON.stringify(data),
       }),
     onSuccess: () => {
-      queryClient.removeQueries({ queryKey: ["creator-profile"] });
-      queryClient.removeQueries({ queryKey: ["creator-onboarding"] });
+      // Immediately update cache so dashboard reads onboardingCompleted=true
+      // before any background refetch completes (prevents redirect loop)
+      queryClient.setQueryData(getGetCreatorProfileQueryKey(), (old: unknown) => ({
+        ...(typeof old === "object" && old !== null ? old : {}),
+        onboardingCompleted: true,
+      }));
       navigate("/dashboard/creator");
     },
     onError: (err: unknown) => {
@@ -74,7 +85,10 @@ export default function CreatorOnboarding() {
   function toggleNiche(value: string) {
     setError("");
     setSelectedNiches(prev => {
-      if (prev.includes(value)) return prev.filter(n => n !== value);
+      if (prev.includes(value)) {
+        if (value === "other") setCustomNiche("");
+        return prev.filter(n => n !== value);
+      }
       if (prev.length >= 3) return prev;
       return [...prev, value];
     });
@@ -87,12 +101,18 @@ export default function CreatorOnboarding() {
         setError("Please select at least one niche.");
         return;
       }
-    }
-    if (step === 1) {
-      if (!platform) {
-        setError("Please select your primary platform.");
+      if (hasOther && customNiche.trim().length < 3) {
+        setError("Please describe your niche (at least 3 characters).");
         return;
       }
+      if (hasOther && customNiche.trim().length > 30) {
+        setError("Niche description must be 30 characters or less.");
+        return;
+      }
+    }
+    if (step === 1 && !platform) {
+      setError("Please select your primary platform.");
+      return;
     }
     setStep(s => s + 1);
   }
@@ -108,7 +128,13 @@ export default function CreatorOnboarding() {
       setError("Please select your experience level.");
       return;
     }
-    mutate({ niches: selectedNiches, platform, experienceLevel });
+
+    // Replace "other" in niches with the custom value
+    const resolvedNiches = selectedNiches.map(n =>
+      n === "other" ? customNiche.trim().toLowerCase() : n
+    );
+
+    mutate({ niches: resolvedNiches, platform, experienceLevel });
   }
 
   const progress = ((step + 1) / STEPS.length) * 100;
@@ -148,9 +174,11 @@ export default function CreatorOnboarding() {
           </div>
         </div>
 
-        {/* Step Content */}
+        {/* Step Card */}
         <div className="bg-card border border-border/60 rounded-2xl shadow-sm overflow-hidden">
           <AnimatePresence mode="wait">
+
+            {/* Step 1: Niches */}
             {step === 0 && (
               <motion.div
                 key="step-niches"
@@ -166,7 +194,7 @@ export default function CreatorOnboarding() {
                 </p>
 
                 <div className="flex flex-wrap gap-2">
-                  {ALL_NICHES.map(n => {
+                  {NICHE_OPTIONS.map(n => {
                     const selected = selectedNiches.includes(n.value);
                     const maxed = selectedNiches.length >= 3 && !selected;
                     return (
@@ -190,7 +218,31 @@ export default function CreatorOnboarding() {
                   })}
                 </div>
 
-                {selectedNiches.length > 0 && (
+                {/* "Other" custom niche input */}
+                <AnimatePresence>
+                  {hasOther && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0, marginTop: 0 }}
+                      animate={{ opacity: 1, height: "auto", marginTop: 16 }}
+                      exit={{ opacity: 0, height: 0, marginTop: 0 }}
+                      transition={{ duration: 0.25 }}
+                    >
+                      <Input
+                        placeholder="Enter your niche (e.g. Personal Branding)"
+                        value={customNiche}
+                        onChange={e => { setCustomNiche(e.target.value); setError(""); }}
+                        maxLength={30}
+                        className="rounded-xl"
+                        autoFocus
+                      />
+                      <p className="text-xs text-muted-foreground mt-1">
+                        3–30 characters · {customNiche.length}/30
+                      </p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
+                {selectedNiches.length > 0 && !hasOther && (
                   <p className="text-xs text-muted-foreground mt-4">
                     {selectedNiches.length}/3 selected
                     {selectedNiches.length === 3 && " — max reached"}
@@ -199,6 +251,7 @@ export default function CreatorOnboarding() {
               </motion.div>
             )}
 
+            {/* Step 2: Platform */}
             {step === 1 && (
               <motion.div
                 key="step-platform"
@@ -233,6 +286,7 @@ export default function CreatorOnboarding() {
               </motion.div>
             )}
 
+            {/* Step 3: Experience */}
             {step === 2 && (
               <motion.div
                 key="step-experience"
@@ -277,9 +331,9 @@ export default function CreatorOnboarding() {
             )}
           </AnimatePresence>
 
-          {/* Error */}
+          {/* Error message */}
           {error && (
-            <div className="px-6 pb-2 sm:px-8">
+            <div className="px-6 sm:px-8 pb-2">
               <p className="text-sm text-destructive bg-destructive/10 rounded-lg px-4 py-3">{error}</p>
             </div>
           )}
@@ -299,7 +353,11 @@ export default function CreatorOnboarding() {
                 Next →
               </Button>
             ) : (
-              <Button onClick={handleFinish} disabled={isPending} className="rounded-xl font-bold px-8">
+              <Button
+                onClick={handleFinish}
+                disabled={isPending}
+                className="rounded-xl font-bold px-8"
+              >
                 {isPending ? "Finishing..." : "Start earning →"}
               </Button>
             )}
