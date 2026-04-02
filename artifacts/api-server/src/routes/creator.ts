@@ -26,6 +26,7 @@ router.get("/creator/profile", requireAuth, async (req, res): Promise<void> => {
     platform: profile.platform ?? null,
     experienceLevel: profile.experienceLevel ?? null,
     onboardingCompleted: profile.onboardingCompleted,
+    upiId: profile.upiId ?? null,
   });
 });
 
@@ -97,6 +98,35 @@ router.post("/creator/onboarding", requireAuth, async (req, res): Promise<void> 
     experienceLevel: profile.experienceLevel ?? null,
     onboardingCompleted: profile.onboardingCompleted,
   });
+});
+
+// PATCH /api/creator/upi-id — save or update creator's UPI ID
+router.patch("/creator/upi-id", requireAuth, async (req, res): Promise<void> => {
+  const userId = req.user!.userId;
+  const { upiId } = req.body;
+
+  if (!upiId || typeof upiId !== "string" || !upiId.trim()) {
+    res.status(400).json({ error: "validation_error", message: "UPI ID is required" });
+    return;
+  }
+  if (!upiId.trim().includes("@")) {
+    res.status(400).json({ error: "validation_error", message: "Invalid UPI ID. Must contain '@' (e.g. name@upi)" });
+    return;
+  }
+
+  const [existing] = await db.select().from(creatorProfilesTable).where(eq(creatorProfilesTable.userId, userId));
+  if (!existing) {
+    res.status(404).json({ error: "not_found", message: "Creator profile not found. Complete onboarding first." });
+    return;
+  }
+
+  const [updated] = await db
+    .update(creatorProfilesTable)
+    .set({ upiId: upiId.trim() })
+    .where(eq(creatorProfilesTable.userId, userId))
+    .returning();
+
+  res.json({ upiId: updated.upiId });
 });
 
 export default router;

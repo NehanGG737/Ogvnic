@@ -392,7 +392,7 @@ router.post("/brand/campaigns", requireAuth, async (req, res): Promise<void> => 
       budget: String(budget),
       payoutPer1000Views: String(payoutPer1000Views),
       deadlineDays: Number(deadlineDays),
-      status: "active",
+      status: "pending",
       contentType: (contentType as "ugc" | "clipping") ?? "ugc",
       script: script?.trim() || null,
       contentGuidelines: contentGuidelines?.trim() || null,

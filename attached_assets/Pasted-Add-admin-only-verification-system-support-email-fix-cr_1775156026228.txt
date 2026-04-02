@@ -1,0 +1,260 @@
+Add admin-only verification system, support email, fix creator campaign visibility issue, and add UPI payout system.
+
+---
+
+🎯 GOAL
+
+- Add support email across platform
+- Make verification fully manual (admin only)
+- Ensure campaigns visible to new creators
+- Add UPI payout input system
+
+---
+
+🔥 1. ADD SUPPORT EMAIL (GLOBAL)
+
+---
+
+Add email:
+
+👉 support@ogvnic.com
+
+---
+
+📍 PLACE IT:
+
+- Footer (all pages)
+- Contact section
+- Signup/login pages
+- Help / support section (if exists)
+
+---
+
+---
+
+🔥 2. CREATOR VERIFICATION — ADMIN ONLY
+
+---
+
+❌ REMOVE:
+
+- Any automatic verification
+
+---
+
+✅ NEW FLOW:
+
+- Creator submits account
+- Status = "Pending Verification"
+
+---
+
+🧠 ADMIN PANEL:
+
+Add:
+
+- Creator list
+- View Instagram / YouTube links
+- Button:
+
+  ✔ Verify  
+  ❌ Reject  
+
+---
+
+---
+
+🎯 RESULT:
+
+Only admin can verify creators
+
+---
+
+---
+
+🔥 3. CAMPAIGN VERIFICATION — ADMIN APPROVAL REQUIRED
+
+---
+
+❌ CURRENT ISSUE:
+
+Campaigns may go live without control
+
+---
+
+✅ FIX:
+
+When brand creates campaign:
+
+👉 status = "Pending Approval"
+
+---
+
+---
+
+🧠 ADMIN PANEL:
+
+Add:
+
+- Campaign verification section
+
+Show:
+
+- Campaign details
+- Brand name
+- Budget
+- Payout per 1K
+- Niche
+
+---
+
+Buttons:
+
+✔ Approve → status = active  
+❌ Reject → status = rejected  
+
+---
+
+---
+
+🎯 RESULT:
+
+Only approved campaigns visible to creators
+
+---
+
+---
+
+🔥 4. FIX: NEW CREATORS NOT SEEING CAMPAIGNS
+
+---
+
+❌ CURRENT ISSUE:
+
+New creators → no campaigns visible
+
+---
+
+---
+
+✅ FIX LOGIC:
+
+Show campaigns IF:
+
+- campaign.status = active
+- creator is verified
+- creator is NOT rejected for that campaign
+
+---
+
+---
+
+⚠️ IMPORTANT:
+
+If creator is NOT verified:
+
+👉 Show message:
+
+"Verify your account to access campaigns"
+
+---
+
+---
+
+🔥 5. CREATOR PAYOUT SYSTEM (UPI)
+
+---
+
+Add payout section:
+
+---
+
+🧾 FIELD:
+
+- UPI ID input
+
+---
+
+VALIDATION:
+
+- Must contain "@"
+- Example: name@upi
+
+---
+
+---
+
+🧠 DATABASE:
+
+Add:
+
+- upi_id
+- payout_status
+
+---
+
+---
+
+🎨 UI:
+
+In wallet section:
+
+- Enter UPI ID
+- Save button
+- Edit option
+
+---
+
+---
+
+💰 WITHDRAW RULE:
+
+- Minimum withdrawal: ₹500
+
+---
+
+---
+
+📊 DISPLAY:
+
+Show:
+
+- Current balance
+- Withdraw button
+- Payment history
+
+---
+
+---
+
+🔥 6. ADMIN PAYOUT CONTROL (IMPORTANT)
+
+---
+
+Admin panel:
+
+- View withdrawal requests
+- Approve / Reject
+
+---
+
+---
+
+🎯 FINAL RESULT
+
+---
+
+✔ Platform controlled by admin  
+✔ Verified creators only  
+✔ Verified campaigns only  
+✔ UPI payouts ready  
+✔ New users see campaigns properly  
+
+---
+
+This makes platform:
+
+🔥 Trustworthy  
+🔥 Safe  
+🔥 Scalable  
+🔥 India-ready  

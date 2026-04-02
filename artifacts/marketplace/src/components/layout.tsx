@@ -177,15 +177,23 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       
-      <footer className="border-t bg-card py-12">
+      <footer className="border-t bg-card py-10">
         <div className="container mx-auto px-4 md:px-6 flex flex-col md:flex-row justify-between items-center gap-4">
           <div className="flex items-center gap-2 opacity-60">
             <img src="/ogvnic-logo.png" alt="OGVNIC" className="h-6 w-6 object-contain" />
             <span className="font-bold text-lg text-primary">OGVNIC</span>
           </div>
-          <p className="text-sm text-muted-foreground text-center md:text-left">
-            © {new Date().getFullYear()} OGVNIC. Powering India's creator economy.
-          </p>
+          <div className="flex flex-col items-center md:items-end gap-1">
+            <p className="text-sm text-muted-foreground text-center md:text-right">
+              © {new Date().getFullYear()} OGVNIC. Powering India's creator economy.
+            </p>
+            <a
+              href="mailto:support@ogvnic.com"
+              className="text-sm text-primary hover:underline font-medium"
+            >
+              support@ogvnic.com
+            </a>
+          </div>
         </div>
       </footer>
     </div>

@@ -23,6 +23,8 @@ import {
   CheckCircle2,
   XCircle,
   AlertCircle,
+  Wallet as WalletIcon,
+  Pencil,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { customFetch } from "@workspace/api-client-react";
@@ -88,6 +90,31 @@ export default function Wallet() {
     accountNumber: "",
     ifscCode: "",
   });
+  const [editingUpi, setEditingUpi] = useState(false);
+  const [upiInput, setUpiInput] = useState("");
+
+  const { data: creatorProfile } = useQuery<{ upiId: string | null }>({
+    queryKey: ["creator-profile-upi"],
+    queryFn: () => customFetch("/api/creator/profile"),
+    retry: false,
+  });
+
+  const { mutate: saveUpi, isPending: savingUpi } = useMutation({
+    mutationFn: (upiId: string) =>
+      customFetch("/api/creator/upi-id", {
+        method: "PATCH",
+        body: JSON.stringify({ upiId }),
+        headers: { "Content-Type": "application/json" },
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["creator-profile-upi"] });
+      setEditingUpi(false);
+      toast({ title: "UPI ID saved!" });
+    },
+    onError: (err: unknown) => {
+      toast({ title: "Failed to save UPI ID", description: (err as { message?: string })?.message, variant: "destructive" });
+    },
+  });
 
   const { data: wallet, isLoading: walletLoading, isError: walletError } = useQuery<WalletData>({
     queryKey: ["wallet"],
@@ -130,9 +157,15 @@ export default function Wallet() {
     },
   });
 
+  const savedUpiId = creatorProfile?.upiId ?? null;
   const canWithdraw = wallet ? wallet.balance >= 500 : false;
   const displayTx = allTx.length > 0 ? allTx : (txData?.transactions ?? []);
   const hasMoreTx = txData ? displayTx.length < txData.total : false;
+
+  function openWithdraw() {
+    setForm(f => ({ ...f, upiId: savedUpiId ?? "" }));
+    setShowWithdraw(true);
+  }
 
   function handleWithdraw() {
     const amount = parseFloat(form.amount);
@@ -146,6 +179,10 @@ export default function Wallet() {
     }
     if (paymentMethod === "upi" && !form.upiId.trim()) {
       toast({ title: "UPI ID required", variant: "destructive" });
+      return;
+    }
+    if (paymentMethod === "upi" && !form.upiId.includes("@")) {
+      toast({ title: "Invalid UPI ID", description: "Must contain '@' (e.g. name@upi)", variant: "destructive" });
       return;
     }
     if (paymentMethod === "bank" && (!form.bankName.trim() || !form.accountNumber.trim() || !form.ifscCode.trim())) {
@@ -174,7 +211,7 @@ export default function Wallet() {
           </div>
           <Button
             className="rounded-full font-bold px-6 gap-2"
-            onClick={() => setShowWithdraw(true)}
+            onClick={openWithdraw}
             disabled={!canWithdraw || walletLoading}
           >
             <ArrowDownLeft className="h-4 w-4" />
@@ -244,6 +281,60 @@ export default function Wallet() {
             </>
           )}
         </div>
+
+        {/* UPI ID Section */}
+        <Card className="border-border/60">
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0">
+                  <WalletIcon className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="font-semibold text-sm">Payout UPI ID</p>
+                  {savedUpiId ? (
+                    <p className="text-sm text-muted-foreground mt-0.5">{savedUpiId}</p>
+                  ) : (
+                    <p className="text-sm text-muted-foreground/70 mt-0.5">Not set — add your UPI ID to withdraw earnings</p>
+                  )}
+                </div>
+              </div>
+              <button
+                onClick={() => { setUpiInput(savedUpiId ?? ""); setEditingUpi(true); }}
+                className="h-8 w-8 flex items-center justify-center rounded-lg hover:bg-muted transition-colors text-muted-foreground hover:text-foreground shrink-0"
+                title={savedUpiId ? "Edit UPI ID" : "Add UPI ID"}
+              >
+                <Pencil className="h-4 w-4" />
+              </button>
+            </div>
+
+            {editingUpi && (
+              <div className="mt-4 space-y-3 border-t pt-4">
+                <Label htmlFor="upi-input">UPI ID</Label>
+                <Input
+                  id="upi-input"
+                  placeholder="yourname@upi"
+                  value={upiInput}
+                  onChange={e => setUpiInput(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.key === "Enter" && upiInput.includes("@")) saveUpi(upiInput);
+                  }}
+                />
+                <p className="text-xs text-muted-foreground">Must contain "@" — e.g. name@ybl, name@paytm</p>
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    onClick={() => saveUpi(upiInput)}
+                    disabled={savingUpi || !upiInput.includes("@")}
+                  >
+                    {savingUpi ? "Saving..." : "Save"}
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => setEditingUpi(false)}>Cancel</Button>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
         {/* Transaction History */}
         <div className="space-y-3">

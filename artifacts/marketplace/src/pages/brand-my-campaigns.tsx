@@ -67,7 +67,12 @@ function PlatformBadge({ platform }: { platform: string }) {
 }
 
 function StatusDot({ status }: { status: string }) {
-  const colors: Record<string, string> = { active: "bg-green-500", paused: "bg-amber-500", completed: "bg-gray-400" };
+  const colors: Record<string, string> = {
+    active: "bg-green-500",
+    paused: "bg-amber-500",
+    completed: "bg-gray-400",
+    pending: "bg-blue-400 animate-pulse",
+  };
   return <span className={`inline-block h-2 w-2 rounded-full ${colors[status] ?? "bg-gray-400"}`} />;
 }
 
@@ -358,6 +363,14 @@ export default function BrandMyCampaigns() {
                       </div>
                     </div>
                   </div>
+                  {campaign.status === "pending" && (
+                    <div className="mt-3 pt-3 border-t border-border/50 flex items-center gap-2 text-xs text-blue-600">
+                      <Clock className="h-3.5 w-3.5 shrink-0" />
+                      <span>
+                        <span className="font-semibold">Under review</span> — your campaign is awaiting admin approval before creators can discover it.
+                      </span>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             ))}

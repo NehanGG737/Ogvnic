@@ -147,6 +147,13 @@ export default function Login() {
               Sign up
             </Link>
           </div>
+
+          <div className="mt-3 text-center text-xs text-muted-foreground/70">
+            Need help?{" "}
+            <a href="mailto:support@ogvnic.com" className="text-primary hover:underline">
+              support@ogvnic.com
+            </a>
+          </div>
         </motion.div>
       </div>
 

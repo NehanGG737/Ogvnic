@@ -1,9 +1,12 @@
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import {
   useListCampaigns,
   useApplyToCampaign,
+  useGetMe,
+  getGetMeQueryKey,
+  customFetch,
 } from "@workspace/api-client-react";
 import { DashboardLayout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
@@ -20,6 +23,7 @@ import {
   Users,
   Scissors,
   Video,
+  ShieldCheck,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -282,6 +286,18 @@ export default function Discover() {
   const [contentTypeFilter, setContentTypeFilter] = useState<"all" | "ugc" | "clipping">("all");
   const limit = 12;
 
+  const { data: me } = useGetMe({ query: { queryKey: getGetMeQueryKey(), retry: false } });
+
+  const { data: socialAccounts = [] } = useQuery<Array<{ id: number; verified: boolean }>>({
+    queryKey: ["creator-social-accounts"],
+    queryFn: () => customFetch("/api/creator/accounts"),
+    enabled: me?.role === "creator",
+    retry: false,
+  });
+
+  const isCreator = me?.role === "creator";
+  const hasVerifiedAccount = socialAccounts.some(a => a.verified);
+
   const { data, isLoading, isFetching } = useListCampaigns(
     { page, limit },
     {
@@ -324,6 +340,35 @@ export default function Discover() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
+        {/* Verification gate — shown only to creators without a verified account */}
+        {isCreator && !hasVerifiedAccount && (
+          <div className="flex flex-col items-center justify-center py-20 gap-5 text-center">
+            <div className="h-20 w-20 rounded-3xl bg-amber-500/10 flex items-center justify-center text-amber-500">
+              <ShieldCheck className="h-10 w-10" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-bold">Verify your account first</h2>
+              <p className="text-muted-foreground max-w-sm mt-2">
+                Add your YouTube or Instagram account and get it verified to unlock access to brand campaigns.
+              </p>
+            </div>
+            <Button
+              className="rounded-full font-bold px-8"
+              onClick={() => navigate("/creator/accounts")}
+            >
+              Add Social Account
+            </Button>
+            <p className="text-xs text-muted-foreground">
+              Need help?{" "}
+              <a href="mailto:support@ogvnic.com" className="text-primary hover:underline">
+                support@ogvnic.com
+              </a>
+            </p>
+          </div>
+        )}
+
+        {(!isCreator || hasVerifiedAccount) && (
+        <>
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight">All Campaigns</h1>
@@ -394,6 +439,8 @@ export default function Discover() {
               </div>
             )}
           </>
+        )}
+        </>
         )}
       </div>
     </DashboardLayout>
