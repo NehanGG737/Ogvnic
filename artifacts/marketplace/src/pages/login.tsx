@@ -107,6 +107,7 @@ export default function Login() {
           {/* Google sign-in */}
           <a
             href="/api/auth/google?role=creator"
+            target="_top"
             className="flex items-center justify-center gap-3 w-full h-12 rounded-xl border border-border bg-white hover:bg-[#F5F6FA] text-sm font-semibold text-[#2D3436] transition-all shadow-sm mb-6"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" xmlns="http://www.w3.org/2000/svg">
