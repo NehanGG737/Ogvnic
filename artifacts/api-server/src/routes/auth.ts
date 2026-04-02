@@ -1,27 +1,14 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
-import crypto from "crypto";
 import { db, usersTable, creatorProfilesTable, brandProfilesTable } from "@workspace/db";
 import { signToken } from "../lib/jwt";
 import { requireAuth } from "../middlewares/auth";
-import { sendVerificationEmail } from "../lib/email";
-
-function getFrontendUrl(): string {
-  if (process.env.APP_URL) return process.env.APP_URL;
-  const domain = process.env.REPLIT_DEV_DOMAIN;
-  if (domain) return `https://${domain}`;
-  return process.env.FRONTEND_URL ?? "http://localhost:3000";
-}
-
-function generateVerificationToken(): string {
-  return crypto.randomBytes(32).toString("hex");
-}
 
 const router: IRouter = Router();
 
 router.post("/auth/signup", async (req, res): Promise<void> => {
-  const { name, email, password, role, niche, businessType } = req.body;
+  const { name, email, password, role, businessType } = req.body;
 
   if (!name || !email || !password || !role) {
     res.status(400).json({ error: "validation_error", message: "name, email, password and role are required" });
@@ -45,35 +32,22 @@ router.post("/auth/signup", async (req, res): Promise<void> => {
   }
 
   const passwordHash = await bcrypt.hash(password, 8);
-  const emailVerificationToken = generateVerificationToken();
 
   const [user] = await db.insert(usersTable).values({
     name,
     email: email.toLowerCase(),
     passwordHash,
     role,
-    emailVerified: false,
-    emailVerificationToken,
+    emailVerified: true,
+    emailVerificationToken: null,
   }).returning();
 
   if (role === "creator") {
-    await db.insert(creatorProfilesTable).values({ userId: user.id, niche: niche ?? null });
+    await db.insert(creatorProfilesTable).values({ userId: user.id });
   } else if (role === "brand") {
     await db.insert(brandProfilesTable).values({ userId: user.id, businessType: businessType ?? null, niche: null });
   }
 
-  // Send verification email (logs to console if SMTP not configured)
-  try {
-    await sendVerificationEmail(user.email, user.name, emailVerificationToken);
-  } catch (err) {
-    console.error("Failed to send verification email:", err);
-  }
-
-  const profileData = role === "creator"
-    ? { niche: niche ?? null, businessType: null }
-    : { niche: null, businessType: businessType ?? null };
-
-  // Return a limited token (user must verify email before logging in)
   const token = signToken({ userId: user.id, email: user.email, role: user.role });
 
   res.status(201).json({
@@ -84,8 +58,7 @@ router.post("/auth/signup", async (req, res): Promise<void> => {
       email: user.email,
       role: user.role,
       createdAt: user.createdAt,
-      emailVerified: false,
-      ...profileData,
+      emailVerified: true,
     },
   });
 });
@@ -116,15 +89,6 @@ router.post("/auth/login", async (req, res): Promise<void> => {
     return;
   }
 
-  if (!user.emailVerified) {
-    res.status(403).json({
-      error: "email_not_verified",
-      message: "Please verify your email address before logging in.",
-      email: user.email,
-    });
-    return;
-  }
-
   const token = signToken({ userId: user.id, email: user.email, role: user.role });
 
   let niche: string | null = null;
@@ -146,7 +110,7 @@ router.post("/auth/login", async (req, res): Promise<void> => {
       email: user.email,
       role: user.role,
       createdAt: user.createdAt,
-      emailVerified: user.emailVerified,
+      emailVerified: true,
       niche,
       businessType,
     },
@@ -182,81 +146,11 @@ router.get("/auth/me", requireAuth, async (req, res): Promise<void> => {
     email: user.email,
     role: user.role,
     createdAt: user.createdAt,
-    emailVerified: user.emailVerified,
+    emailVerified: true,
     niche,
     businessType,
     brandOnboardingCompleted,
   });
-});
-
-// ── Email Verification ────────────────────────────────────────────────────────
-
-router.get("/auth/verify-email", async (req, res): Promise<void> => {
-  const { token } = req.query as { token?: string };
-  const frontendUrl = getFrontendUrl();
-
-  if (!token) {
-    res.redirect(`${frontendUrl}/verify-email?error=missing_token`);
-    return;
-  }
-
-  const [user] = await db
-    .select()
-    .from(usersTable)
-    .where(eq(usersTable.emailVerificationToken, token));
-
-  if (!user) {
-    res.redirect(`${frontendUrl}/verify-email?error=invalid_token`);
-    return;
-  }
-
-  if (user.emailVerified) {
-    // Already verified — just redirect to login
-    res.redirect(`${frontendUrl}/login?verified=already`);
-    return;
-  }
-
-  await db
-    .update(usersTable)
-    .set({ emailVerified: true, emailVerificationToken: null })
-    .where(eq(usersTable.id, user.id));
-
-  const jwt = signToken({ userId: user.id, email: user.email, role: user.role });
-
-  res.redirect(`${frontendUrl}/verify-email?success=1&token=${encodeURIComponent(jwt)}&role=${user.role}`);
-});
-
-router.post("/auth/resend-verification", async (req, res): Promise<void> => {
-  const { email } = req.body;
-
-  if (!email) {
-    res.status(400).json({ error: "validation_error", message: "email is required" });
-    return;
-  }
-
-  const [user] = await db.select().from(usersTable).where(eq(usersTable.email, email.toLowerCase()));
-
-  if (!user) {
-    // Don't reveal whether the email exists
-    res.json({ message: "If that email is registered, a verification link has been sent." });
-    return;
-  }
-
-  if (user.emailVerified) {
-    res.json({ message: "Email is already verified. Please log in." });
-    return;
-  }
-
-  const newToken = generateVerificationToken();
-  await db.update(usersTable).set({ emailVerificationToken: newToken }).where(eq(usersTable.id, user.id));
-
-  try {
-    await sendVerificationEmail(user.email, user.name, newToken);
-  } catch (err) {
-    console.error("Failed to resend verification email:", err);
-  }
-
-  res.json({ message: "Verification email sent." });
 });
 
 export default router;

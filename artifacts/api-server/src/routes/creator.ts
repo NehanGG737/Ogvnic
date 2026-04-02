@@ -18,11 +18,19 @@ router.get("/creator/profile", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
+  let niches: string[] = [];
+  try {
+    niches = profile.niches ? JSON.parse(profile.niches) : [];
+  } catch {
+    niches = [];
+  }
+
   res.json({
     id: profile.id,
     userId: profile.userId,
     fullName: profile.fullName ?? null,
     niche: profile.niche ?? null,
+    niches,
     platform: profile.platform ?? null,
     experienceLevel: profile.experienceLevel ?? null,
     onboardingCompleted: profile.onboardingCompleted,
@@ -32,24 +40,30 @@ router.get("/creator/profile", requireAuth, async (req, res): Promise<void> => {
 
 router.post("/creator/onboarding", requireAuth, async (req, res): Promise<void> => {
   const userId = req.user!.userId;
-  const { fullName, niche, platform, experienceLevel, customNiche } = req.body;
+  const { niches, platform, experienceLevel } = req.body;
 
-  if (!fullName || !niche || !platform || !experienceLevel) {
-    res.status(400).json({ error: "validation_error", message: "fullName, niche, platform, and experienceLevel are required" });
+  if (!niches || !Array.isArray(niches) || niches.length === 0) {
+    res.status(400).json({ error: "validation_error", message: "Select at least one niche" });
     return;
   }
 
-  if (!["youtube", "instagram", "both"].includes(platform)) {
+  if (niches.length > 3) {
+    res.status(400).json({ error: "validation_error", message: "You can select at most 3 niches" });
+    return;
+  }
+
+  if (!platform || !["youtube", "instagram", "both"].includes(platform)) {
     res.status(400).json({ error: "validation_error", message: "platform must be youtube, instagram, or both" });
     return;
   }
 
-  if (!["beginner", "intermediate", "advanced"].includes(experienceLevel)) {
+  if (!experienceLevel || !["beginner", "intermediate", "advanced"].includes(experienceLevel)) {
     res.status(400).json({ error: "validation_error", message: "experienceLevel must be beginner, intermediate, or advanced" });
     return;
   }
 
-  const resolvedNiche = niche === "other" ? (customNiche ?? niche) : niche;
+  const nichesJson = JSON.stringify(niches);
+  const primaryNiche = niches[0] ?? null;
 
   const [existing] = await db
     .select()
@@ -62,26 +76,21 @@ router.post("/creator/onboarding", requireAuth, async (req, res): Promise<void> 
     [profile] = await db
       .update(creatorProfilesTable)
       .set({
-        fullName,
-        niche: resolvedNiche,
+        niches: nichesJson,
+        niche: primaryNiche,
         platform,
         experienceLevel,
         onboardingCompleted: true,
       })
       .where(eq(creatorProfilesTable.userId, userId))
       .returning();
-
-    await db
-      .update(usersTable)
-      .set({ name: fullName })
-      .where(eq(usersTable.id, userId));
   } else {
     [profile] = await db
       .insert(creatorProfilesTable)
       .values({
         userId,
-        fullName,
-        niche: resolvedNiche,
+        niches: nichesJson,
+        niche: primaryNiche,
         platform,
         experienceLevel,
         onboardingCompleted: true,
@@ -89,11 +98,19 @@ router.post("/creator/onboarding", requireAuth, async (req, res): Promise<void> 
       .returning();
   }
 
+  let parsedNiches: string[] = [];
+  try {
+    parsedNiches = profile.niches ? JSON.parse(profile.niches) : [];
+  } catch {
+    parsedNiches = [];
+  }
+
   res.json({
     id: profile.id,
     userId: profile.userId,
     fullName: profile.fullName ?? null,
     niche: profile.niche ?? null,
+    niches: parsedNiches,
     platform: profile.platform ?? null,
     experienceLevel: profile.experienceLevel ?? null,
     onboardingCompleted: profile.onboardingCompleted,

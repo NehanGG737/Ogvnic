@@ -1,194 +1,318 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCompleteCreatorOnboarding, getGetCreatorProfileQueryKey } from "@workspace/api-client-react";
+import { customFetch } from "@workspace/api-client-react";
+import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import { Check, Youtube, Instagram, Layers } from "lucide-react";
 
-const NICHES = ["Tech", "Fitness", "Finance", "Entertainment", "Education", "Other"];
+const ALL_NICHES = [
+  { value: "tech", label: "Tech" },
+  { value: "ai", label: "AI" },
+  { value: "finance", label: "Finance" },
+  { value: "crypto", label: "Crypto" },
+  { value: "business", label: "Business" },
+  { value: "startups", label: "Startups" },
+  { value: "marketing", label: "Marketing" },
+  { value: "education", label: "Education" },
+  { value: "fitness", label: "Fitness" },
+  { value: "health", label: "Health" },
+  { value: "gaming", label: "Gaming" },
+  { value: "entertainment", label: "Entertainment" },
+  { value: "comedy", label: "Comedy" },
+  { value: "lifestyle", label: "Lifestyle" },
+  { value: "fashion", label: "Fashion" },
+  { value: "beauty", label: "Beauty" },
+  { value: "travel", label: "Travel" },
+  { value: "food", label: "Food" },
+  { value: "motivation", label: "Motivation" },
+  { value: "productivity", label: "Productivity" },
+];
+
 const PLATFORMS = [
-  { value: "youtube", label: "YouTube" },
-  { value: "instagram", label: "Instagram" },
-  { value: "both", label: "Both" },
+  { value: "youtube", label: "YouTube", icon: <Youtube className="h-5 w-5" /> },
+  { value: "instagram", label: "Instagram", icon: <Instagram className="h-5 w-5" /> },
+  { value: "both", label: "Both", icon: <Layers className="h-5 w-5" /> },
 ];
+
 const EXPERIENCE_LEVELS = [
-  { value: "beginner", label: "Beginner" },
-  { value: "intermediate", label: "Intermediate" },
-  { value: "advanced", label: "Advanced" },
+  { value: "beginner", label: "Beginner", desc: "Just getting started" },
+  { value: "intermediate", label: "Intermediate", desc: "Some experience" },
+  { value: "advanced", label: "Advanced", desc: "Full-time creator" },
 ];
+
+const STEPS = ["Niches", "Platform", "Experience"];
 
 export default function CreatorOnboarding() {
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
-  const [fullName, setFullName] = useState("");
-  const [niche, setNiche] = useState("");
-  const [customNiche, setCustomNiche] = useState("");
+
+  const [step, setStep] = useState(0);
+  const [selectedNiches, setSelectedNiches] = useState<string[]>([]);
   const [platform, setPlatform] = useState("");
   const [experienceLevel, setExperienceLevel] = useState("");
-  const [formError, setFormError] = useState("");
+  const [error, setError] = useState("");
 
-  const { mutate, isPending } = useCompleteCreatorOnboarding({
-    mutation: {
-      onSuccess: () => {
-        queryClient.removeQueries({ queryKey: getGetCreatorProfileQueryKey() });
-        navigate("/dashboard/creator");
-      },
-      onError: (err: unknown) => {
-        const message = (err as { message?: string })?.message ?? "Something went wrong. Please try again.";
-        setFormError(message);
-      },
+  const { mutate, isPending } = useMutation({
+    mutationFn: (data: { niches: string[]; platform: string; experienceLevel: string }) =>
+      customFetch("/api/creator/onboarding", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      }),
+    onSuccess: () => {
+      queryClient.removeQueries({ queryKey: ["creator-profile"] });
+      queryClient.removeQueries({ queryKey: ["creator-onboarding"] });
+      navigate("/dashboard/creator");
+    },
+    onError: (err: unknown) => {
+      setError((err as { message?: string })?.message ?? "Something went wrong. Please try again.");
     },
   });
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setFormError("");
-
-    if (!fullName.trim()) {
-      setFormError("Please enter your full name.");
-      return;
-    }
-    if (!niche) {
-      setFormError("Please select your content niche.");
-      return;
-    }
-    if (niche === "Other" && customNiche.trim().length < 5) {
-      setFormError("Custom niche must be at least 5 characters.");
-      return;
-    }
-    if (!platform) {
-      setFormError("Please select your primary platform.");
-      return;
-    }
-    if (!experienceLevel) {
-      setFormError("Please select your experience level.");
-      return;
-    }
-
-    mutate({
-      data: {
-        fullName: fullName.trim(),
-        niche: niche === "Other" ? "other" : niche.toLowerCase(),
-        customNiche: niche === "Other" ? customNiche.trim() : undefined,
-        platform: platform as "youtube" | "instagram" | "both",
-        experienceLevel: experienceLevel as "beginner" | "intermediate" | "advanced",
-      },
+  function toggleNiche(value: string) {
+    setError("");
+    setSelectedNiches(prev => {
+      if (prev.includes(value)) return prev.filter(n => n !== value);
+      if (prev.length >= 3) return prev;
+      return [...prev, value];
     });
   }
 
+  function nextStep() {
+    setError("");
+    if (step === 0) {
+      if (selectedNiches.length === 0) {
+        setError("Please select at least one niche.");
+        return;
+      }
+    }
+    if (step === 1) {
+      if (!platform) {
+        setError("Please select your primary platform.");
+        return;
+      }
+    }
+    setStep(s => s + 1);
+  }
+
+  function prevStep() {
+    setError("");
+    setStep(s => s - 1);
+  }
+
+  function handleFinish() {
+    setError("");
+    if (!experienceLevel) {
+      setError("Please select your experience level.");
+      return;
+    }
+    mutate({ niches: selectedNiches, platform, experienceLevel });
+  }
+
+  const progress = ((step + 1) / STEPS.length) * 100;
+
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="w-full max-w-lg"
-      >
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+      <div className="w-full max-w-lg">
+
+        {/* Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 text-primary font-bold text-2xl mb-2">
-            <span className="text-3xl">OGVNIC</span>
+          <div className="inline-flex items-center gap-2 text-primary font-bold text-xl mb-2">
+            <span>OGVNIC</span>
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight mt-2">Set up your creator profile</h1>
-          <p className="text-muted-foreground mt-2">Tell us about yourself so brands can find you.</p>
+          <h1 className="text-3xl font-extrabold tracking-tight mt-1">Set up your profile</h1>
+          <p className="text-muted-foreground mt-1 text-sm">Takes 30 seconds — no fluff.</p>
         </div>
 
-        <Card className="shadow-lg border-border/60">
-          <CardContent className="p-8">
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="space-y-2">
-                <Label htmlFor="fullName">Full Name</Label>
-                <Input
-                  id="fullName"
-                  placeholder="Your full name"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  disabled={isPending}
-                  autoComplete="name"
-                />
-              </div>
+        {/* Progress bar */}
+        <div className="mb-6">
+          <div className="flex justify-between mb-2">
+            {STEPS.map((label, i) => (
+              <span
+                key={label}
+                className={`text-xs font-semibold ${i <= step ? "text-primary" : "text-muted-foreground/50"}`}
+              >
+                {label}
+              </span>
+            ))}
+          </div>
+          <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+            <motion.div
+              className="h-full bg-primary rounded-full"
+              initial={{ width: 0 }}
+              animate={{ width: `${progress}%` }}
+              transition={{ duration: 0.35, ease: "easeOut" }}
+            />
+          </div>
+        </div>
 
-              <div className="space-y-2">
-                <Label>Content Niche</Label>
-                <Select value={niche} onValueChange={setNiche} disabled={isPending}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select a niche" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {NICHES.map((n) => (
-                      <SelectItem key={n} value={n}>{n}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                {niche === "Other" && (
-                  <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }}>
-                    <Input
-                      placeholder="Describe your niche (min 5 characters)"
-                      value={customNiche}
-                      onChange={(e) => setCustomNiche(e.target.value)}
-                      disabled={isPending}
-                      className="mt-2"
-                    />
-                  </motion.div>
+        {/* Step Content */}
+        <div className="bg-card border border-border/60 rounded-2xl shadow-sm overflow-hidden">
+          <AnimatePresence mode="wait">
+            {step === 0 && (
+              <motion.div
+                key="step-niches"
+                initial={{ opacity: 0, x: 30 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -30 }}
+                transition={{ duration: 0.25 }}
+                className="p-6 sm:p-8"
+              >
+                <h2 className="text-xl font-bold mb-1">What do you create?</h2>
+                <p className="text-sm text-muted-foreground mb-5">
+                  Pick up to 3 niches that best describe your content.
+                </p>
+
+                <div className="flex flex-wrap gap-2">
+                  {ALL_NICHES.map(n => {
+                    const selected = selectedNiches.includes(n.value);
+                    const maxed = selectedNiches.length >= 3 && !selected;
+                    return (
+                      <button
+                        key={n.value}
+                        type="button"
+                        onClick={() => toggleNiche(n.value)}
+                        disabled={maxed}
+                        className={`px-4 py-2 rounded-full text-sm font-semibold border-2 transition-all ${
+                          selected
+                            ? "border-primary bg-primary text-primary-foreground shadow"
+                            : maxed
+                            ? "border-border text-muted-foreground/40 cursor-not-allowed"
+                            : "border-border text-foreground hover:border-primary/60 hover:bg-muted"
+                        }`}
+                      >
+                        {selected && <Check className="inline h-3.5 w-3.5 mr-1 -mt-0.5" />}
+                        {n.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {selectedNiches.length > 0 && (
+                  <p className="text-xs text-muted-foreground mt-4">
+                    {selectedNiches.length}/3 selected
+                    {selectedNiches.length === 3 && " — max reached"}
+                  </p>
                 )}
-              </div>
+              </motion.div>
+            )}
 
-              <div className="space-y-2">
-                <Label>Primary Platform</Label>
+            {step === 1 && (
+              <motion.div
+                key="step-platform"
+                initial={{ opacity: 0, x: 30 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -30 }}
+                transition={{ duration: 0.25 }}
+                className="p-6 sm:p-8"
+              >
+                <h2 className="text-xl font-bold mb-1">Where do you post?</h2>
+                <p className="text-sm text-muted-foreground mb-6">
+                  Your primary content platform.
+                </p>
+
                 <div className="grid grid-cols-3 gap-3">
-                  {PLATFORMS.map((p) => (
+                  {PLATFORMS.map(p => (
                     <button
                       key={p.value}
                       type="button"
-                      onClick={() => setPlatform(p.value)}
-                      disabled={isPending}
-                      className={`rounded-xl border-2 py-3 text-sm font-semibold transition-all ${
+                      onClick={() => { setPlatform(p.value); setError(""); }}
+                      className={`flex flex-col items-center justify-center gap-2 rounded-2xl border-2 py-5 text-sm font-bold transition-all ${
                         platform === p.value
-                          ? "border-primary bg-primary/10 text-primary"
-                          : "border-border text-muted-foreground hover:border-primary/50"
+                          ? "border-primary bg-primary/10 text-primary shadow"
+                          : "border-border text-muted-foreground hover:border-primary/40 hover:bg-muted"
                       }`}
                     >
+                      {p.icon}
                       {p.label}
                     </button>
                   ))}
                 </div>
-              </div>
+              </motion.div>
+            )}
 
-              <div className="space-y-2">
-                <Label>Experience Level</Label>
-                <div className="grid grid-cols-3 gap-3">
-                  {EXPERIENCE_LEVELS.map((l) => (
+            {step === 2 && (
+              <motion.div
+                key="step-experience"
+                initial={{ opacity: 0, x: 30 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -30 }}
+                transition={{ duration: 0.25 }}
+                className="p-6 sm:p-8"
+              >
+                <h2 className="text-xl font-bold mb-1">How experienced are you?</h2>
+                <p className="text-sm text-muted-foreground mb-6">
+                  Helps us match you with the right campaigns.
+                </p>
+
+                <div className="flex flex-col gap-3">
+                  {EXPERIENCE_LEVELS.map(l => (
                     <button
                       key={l.value}
                       type="button"
-                      onClick={() => setExperienceLevel(l.value)}
-                      disabled={isPending}
-                      className={`rounded-xl border-2 py-3 text-sm font-semibold transition-all ${
+                      onClick={() => { setExperienceLevel(l.value); setError(""); }}
+                      className={`flex items-center gap-4 rounded-2xl border-2 px-5 py-4 text-left transition-all ${
                         experienceLevel === l.value
-                          ? "border-primary bg-primary/10 text-primary"
-                          : "border-border text-muted-foreground hover:border-primary/50"
+                          ? "border-primary bg-primary/10 text-primary shadow"
+                          : "border-border hover:border-primary/40 hover:bg-muted"
                       }`}
                     >
-                      {l.label}
+                      <div className={`h-5 w-5 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                        experienceLevel === l.value ? "border-primary bg-primary" : "border-muted-foreground/30"
+                      }`}>
+                        {experienceLevel === l.value && <Check className="h-3 w-3 text-primary-foreground" />}
+                      </div>
+                      <div>
+                        <p className="font-bold text-base">{l.label}</p>
+                        <p className={`text-xs mt-0.5 ${experienceLevel === l.value ? "text-primary/70" : "text-muted-foreground"}`}>
+                          {l.desc}
+                        </p>
+                      </div>
                     </button>
                   ))}
                 </div>
-              </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
-              {formError && (
-                <p className="text-sm text-destructive bg-destructive/10 rounded-lg px-4 py-3">{formError}</p>
-              )}
+          {/* Error */}
+          {error && (
+            <div className="px-6 pb-2 sm:px-8">
+              <p className="text-sm text-destructive bg-destructive/10 rounded-lg px-4 py-3">{error}</p>
+            </div>
+          )}
 
-              <Button type="submit" className="w-full h-12 text-base font-bold rounded-xl" disabled={isPending}>
-                {isPending ? "Saving..." : "Complete Setup"}
+          {/* Navigation */}
+          <div className="flex items-center justify-between gap-3 px-6 pb-6 sm:px-8 pt-4">
+            {step > 0 ? (
+              <Button variant="outline" onClick={prevStep} disabled={isPending} className="rounded-xl">
+                Back
               </Button>
-            </form>
-          </CardContent>
-        </Card>
-      </motion.div>
+            ) : (
+              <div />
+            )}
+
+            {step < STEPS.length - 1 ? (
+              <Button onClick={nextStep} className="rounded-xl font-bold px-8">
+                Next →
+              </Button>
+            ) : (
+              <Button onClick={handleFinish} disabled={isPending} className="rounded-xl font-bold px-8">
+                {isPending ? "Finishing..." : "Start earning →"}
+              </Button>
+            )}
+          </div>
+        </div>
+
+        <p className="text-center text-xs text-muted-foreground mt-6">
+          Need help?{" "}
+          <a href="mailto:support@ogvnic.com" className="text-primary hover:underline">
+            support@ogvnic.com
+          </a>
+        </p>
+      </div>
     </div>
   );
 }

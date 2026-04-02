@@ -5,7 +5,7 @@ import * as z from "zod";
 import { useSignup } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, Video, Building2 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -19,15 +19,14 @@ import {
 import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
+const TOKEN_KEY = "marketplace_token";
 
 const signupSchema = z.object({
   name: z.string().min(2, { message: "Name is required" }),
   email: z.string().email({ message: "Please enter a valid email address" }),
   password: z.string().min(6, { message: "Password must be at least 6 characters" }),
   role: z.enum(["creator", "brand"]),
-  niche: z.string().optional(),
-  businessType: z.string().optional(),
 });
 
 type SignupFormValues = z.infer<typeof signupSchema>;
@@ -43,8 +42,6 @@ export default function Signup() {
       email: "",
       password: "",
       role: "creator",
-      niche: "",
-      businessType: "",
     },
   });
 
@@ -52,14 +49,24 @@ export default function Signup() {
 
   const { mutate: signup, isPending } = useSignup({
     mutation: {
-      onSuccess: (_data, variables) => {
-        const email = variables.data.email;
-        setLocation(`/verify-pending?email=${encodeURIComponent(email)}`);
+      onSuccess: (data) => {
+        const token = (data as { token?: string }).token;
+        const role = (data as { user?: { role?: string } }).user?.role;
+        if (token) {
+          localStorage.setItem(TOKEN_KEY, token);
+        }
+        if (role === "creator") {
+          setLocation("/onboarding/creator");
+        } else if (role === "brand") {
+          setLocation("/dashboard/brand");
+        } else {
+          setLocation("/dashboard");
+        }
       },
       onError: (error) => {
         toast({
           title: "Signup failed",
-          description: error.data?.message || "Something went wrong. Please try again.",
+          description: (error as { data?: { message?: string } }).data?.message || "Something went wrong. Please try again.",
           variant: "destructive",
         });
       },
@@ -184,80 +191,14 @@ export default function Signup() {
                 )}
               />
 
-              <AnimatePresence mode="wait">
-                {selectedRole === "creator" && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                  >
-                    <FormField
-                      control={form.control}
-                      name="niche"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="font-semibold">Content Niche</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger className="h-11 bg-muted/50 border-transparent focus:border-primary">
-                                <SelectValue placeholder="Select a niche" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="comedy">Comedy & Entertainment</SelectItem>
-                              <SelectItem value="tech">Tech & Gadgets</SelectItem>
-                              <SelectItem value="finance">Finance & Crypto</SelectItem>
-                              <SelectItem value="fashion">Fashion & Lifestyle</SelectItem>
-                              <SelectItem value="education">Education</SelectItem>
-                              <SelectItem value="gaming">Gaming</SelectItem>
-                              <SelectItem value="other">Other</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </motion.div>
-                )}
-
-                {selectedRole === "brand" && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                  >
-                    <FormField
-                      control={form.control}
-                      name="businessType"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="font-semibold">Industry</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger className="h-11 bg-muted/50 border-transparent focus:border-primary">
-                                <SelectValue placeholder="Select an industry" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="ecommerce">E-commerce / D2C</SelectItem>
-                              <SelectItem value="fintech">Fintech</SelectItem>
-                              <SelectItem value="edtech">EdTech</SelectItem>
-                              <SelectItem value="saas">SaaS / Software</SelectItem>
-                              <SelectItem value="fmcg">FMCG</SelectItem>
-                              <SelectItem value="agency">Agency</SelectItem>
-                              <SelectItem value="other">Other</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </motion.div>
-                )}
-              </AnimatePresence>
+              {selectedRole === "creator" && (
+                <p className="text-xs text-muted-foreground bg-muted/50 rounded-lg px-4 py-3">
+                  You'll pick your content niches in the next step.
+                </p>
+              )}
 
               <Button type="submit" className="w-full h-12 text-lg font-bold rounded-xl mt-4" disabled={isPending}>
-                {isPending ? "Creating account..." : "Sign up"}
+                {isPending ? "Creating account..." : "Get started →"}
               </Button>
             </form>
           </Form>

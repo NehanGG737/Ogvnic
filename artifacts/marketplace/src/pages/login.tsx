@@ -60,11 +60,6 @@ export default function Login() {
         }
       },
       onError: (error: any) => {
-        if (error.data?.error === "email_not_verified") {
-          const email = error.data?.email ?? form.getValues("email");
-          setLocation(`/verify-pending?email=${encodeURIComponent(email)}`);
-          return;
-        }
         toast({
           title: "Login failed",
           description: error.data?.message || "Invalid credentials. Please try again.",

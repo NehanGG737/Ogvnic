@@ -7,6 +7,7 @@ export const creatorProfilesTable = pgTable("creator_profiles", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }).unique(),
   niche: text("niche"),
+  niches: text("niches"),
   fullName: text("full_name"),
   platform: text("platform"),
   experienceLevel: text("experience_level"),

@@ -1,0 +1,219 @@
+Improve creator onboarding by removing duplicate fields, removing email verification during signup, and adding full niche selection system.
+
+---
+
+🎯 GOAL
+
+- Remove repeated questions from onboarding
+- Make onboarding faster and cleaner
+- Remove email verification friction
+- Add complete niche selection system
+
+---
+
+🔥 1. REMOVE DUPLICATE FIELDS FROM ONBOARDING
+
+---
+
+❌ REMOVE from onboarding:
+
+- Name (already in signup)
+- Email (already in signup)
+- Password (already in signup)
+
+---
+
+---
+
+✅ KEEP ONLY UNIQUE FIELDS:
+
+- Niche (VERY IMPORTANT)
+- Primary platform
+- Experience level
+
+---
+
+---
+
+🔥 2. REMOVE EMAIL VERIFICATION (IMPORTANT)
+
+---
+
+❌ REMOVE:
+
+- Email OTP
+- Email confirmation step
+- Verification emails
+
+---
+
+---
+
+✅ NEW FLOW:
+
+Signup → Direct login → Onboarding
+
+---
+
+---
+
+🎯 RESULT:
+
+- Faster signup
+- Less drop-off
+- Better UX
+
+---
+
+---
+
+🔥 3. FULL NICHE SYSTEM (VERY IMPORTANT)
+
+---
+
+Replace basic niche dropdown with:
+
+---
+
+📂 MULTI-SELECT NICHE OPTIONS:
+
+- Tech
+- AI
+- Finance
+- Crypto
+- Business
+- Startups
+- Marketing
+- Education
+- Fitness
+- Health
+- Gaming
+- Entertainment
+- Comedy
+- Lifestyle
+- Fashion
+- Beauty
+- Travel
+- Food
+- Motivation
+- Productivity
+
+---
+
+---
+
+🧠 FEATURES:
+
+- Allow multiple niche selection (max 3)
+- Required field
+
+---
+
+---
+
+🎨 UI:
+
+- Modern tag selection (click to select)
+- Highlight selected niches
+- Clean layout
+
+---
+
+---
+
+🔥 4. PLATFORM SELECTION
+
+---
+
+Options:
+
+- YouTube
+- Instagram
+- Both
+
+---
+
+Make it:
+
+- Simple toggle buttons
+
+---
+
+---
+
+🔥 5. EXPERIENCE LEVEL
+
+---
+
+Options:
+
+- Beginner
+- Intermediate
+- Advanced
+
+---
+
+---
+
+🔥 6. ONBOARDING FLOW IMPROVEMENT
+
+---
+
+Step-based UI:
+
+Step 1: Select niches  
+Step 2: Select platform  
+Step 3: Experience  
+
+---
+
+Add:
+
+- Progress bar (top)
+
+---
+
+---
+
+🔥 7. SAVE DATA PROPERLY
+
+---
+
+Store in:
+
+creator_profile:
+
+- niches (array)
+- platform
+- experience_level
+
+---
+
+---
+
+🔥 8. POST-ONBOARDING
+
+---
+
+After completion:
+
+👉 Redirect to dashboard
+
+---
+
+---
+
+🎯 FINAL RESULT
+
+---
+
+✔ Fast onboarding  
+✔ No duplicate inputs  
+✔ Better data quality  
+✔ Cleaner UX  
+
+---
+
+Users should feel:
+
+👉 "This is quick and easy"
