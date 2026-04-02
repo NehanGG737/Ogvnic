@@ -54,6 +54,7 @@ export interface UserProfile {
   createdAt: string;
   niche?: string | null;
   businessType?: string | null;
+  emailVerified: boolean;
 }
 
 export interface AuthResponse {

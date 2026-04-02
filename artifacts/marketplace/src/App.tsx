@@ -6,6 +6,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import Home from "@/pages/home";
 import Login from "@/pages/login";
 import Signup from "@/pages/signup";
+import VerifyPending from "@/pages/verify-pending";
+import VerifyEmail from "@/pages/verify-email";
 import CreatorOnboarding from "@/pages/creator-onboarding";
 import CreatorDashboard from "@/pages/creator-dashboard";
 import BrandDashboard from "@/pages/brand-dashboard";
@@ -30,7 +32,6 @@ import CreatorCampaignDetail from "@/pages/creator-campaign-detail";
 import CreatorApplications from "@/pages/creator-applications";
 import AdminLogin from "@/pages/admin-login";
 import AdminViewManagement from "@/pages/admin-view-management";
-import GoogleCallback from "@/pages/google-callback";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -48,7 +49,8 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/login" component={Login} />
       <Route path="/signup" component={Signup} />
-      <Route path="/google-callback" component={GoogleCallback} />
+      <Route path="/verify-pending" component={VerifyPending} />
+      <Route path="/verify-email" component={VerifyEmail} />
       <Route path="/onboarding/creator" component={CreatorOnboarding} />
       <Route path="/dashboard/creator" component={CreatorDashboard} />
       <Route path="/dashboard/brand" component={BrandDashboard} />

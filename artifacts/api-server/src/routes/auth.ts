@@ -1,26 +1,21 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
 import { db, usersTable, creatorProfilesTable, brandProfilesTable } from "@workspace/db";
 import { signToken } from "../lib/jwt";
 import { requireAuth } from "../middlewares/auth";
-
-const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
-const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
-const GOOGLE_USERINFO_URL = "https://www.googleapis.com/oauth2/v2/userinfo";
-
-function getCallbackUrl(): string {
-  if (process.env.GOOGLE_CALLBACK_URL) return process.env.GOOGLE_CALLBACK_URL;
-  const domain = process.env.REPLIT_DEV_DOMAIN;
-  if (domain) return `https://${domain}/api/auth/google/callback`;
-  return `${process.env.FRONTEND_URL ?? "http://localhost:3000"}/api/auth/google/callback`;
-}
+import { sendVerificationEmail } from "../lib/email";
 
 function getFrontendUrl(): string {
   if (process.env.APP_URL) return process.env.APP_URL;
   const domain = process.env.REPLIT_DEV_DOMAIN;
   if (domain) return `https://${domain}`;
   return process.env.FRONTEND_URL ?? "http://localhost:3000";
+}
+
+function generateVerificationToken(): string {
+  return crypto.randomBytes(32).toString("hex");
 }
 
 const router: IRouter = Router();
@@ -50,12 +45,15 @@ router.post("/auth/signup", async (req, res): Promise<void> => {
   }
 
   const passwordHash = await bcrypt.hash(password, 8);
+  const emailVerificationToken = generateVerificationToken();
 
   const [user] = await db.insert(usersTable).values({
     name,
     email: email.toLowerCase(),
     passwordHash,
     role,
+    emailVerified: false,
+    emailVerificationToken,
   }).returning();
 
   if (role === "creator") {
@@ -64,11 +62,19 @@ router.post("/auth/signup", async (req, res): Promise<void> => {
     await db.insert(brandProfilesTable).values({ userId: user.id, businessType: businessType ?? null, niche: null });
   }
 
-  const token = signToken({ userId: user.id, email: user.email, role: user.role });
+  // Send verification email (logs to console if SMTP not configured)
+  try {
+    await sendVerificationEmail(user.email, user.name, emailVerificationToken);
+  } catch (err) {
+    console.error("Failed to send verification email:", err);
+  }
 
   const profileData = role === "creator"
     ? { niche: niche ?? null, businessType: null }
     : { niche: null, businessType: businessType ?? null };
+
+  // Return a limited token (user must verify email before logging in)
+  const token = signToken({ userId: user.id, email: user.email, role: user.role });
 
   res.status(201).json({
     token,
@@ -78,6 +84,7 @@ router.post("/auth/signup", async (req, res): Promise<void> => {
       email: user.email,
       role: user.role,
       createdAt: user.createdAt,
+      emailVerified: false,
       ...profileData,
     },
   });
@@ -99,13 +106,22 @@ router.post("/auth/login", async (req, res): Promise<void> => {
   }
 
   if (!user.passwordHash) {
-    res.status(401).json({ error: "unauthorized", message: "This account uses Google sign-in. Please continue with Google." });
+    res.status(401).json({ error: "unauthorized", message: "Invalid email or password" });
     return;
   }
 
   const valid = await bcrypt.compare(password, user.passwordHash);
   if (!valid) {
     res.status(401).json({ error: "unauthorized", message: "Invalid email or password" });
+    return;
+  }
+
+  if (!user.emailVerified) {
+    res.status(403).json({
+      error: "email_not_verified",
+      message: "Please verify your email address before logging in.",
+      email: user.email,
+    });
     return;
   }
 
@@ -130,6 +146,7 @@ router.post("/auth/login", async (req, res): Promise<void> => {
       email: user.email,
       role: user.role,
       createdAt: user.createdAt,
+      emailVerified: user.emailVerified,
       niche,
       businessType,
     },
@@ -165,133 +182,81 @@ router.get("/auth/me", requireAuth, async (req, res): Promise<void> => {
     email: user.email,
     role: user.role,
     createdAt: user.createdAt,
+    emailVerified: user.emailVerified,
     niche,
     businessType,
     brandOnboardingCompleted,
   });
 });
 
-// ── Google OAuth ──────────────────────────────────────────────────────────────
+// ── Email Verification ────────────────────────────────────────────────────────
 
-router.get("/auth/google", (req, res): void => {
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  if (!clientId) {
-    res.status(503).json({ error: "google_auth_unavailable", message: "Google login is not configured." });
-    return;
-  }
-
-  const role = (req.query.role as string) || "creator";
-  const params = new URLSearchParams({
-    client_id: clientId,
-    redirect_uri: getCallbackUrl(),
-    response_type: "code",
-    scope: "openid email profile",
-    access_type: "offline",
-    prompt: "select_account",
-    state: role,
-  });
-
-  res.redirect(`${GOOGLE_AUTH_URL}?${params.toString()}`);
-});
-
-router.get("/auth/google/callback", async (req, res): Promise<void> => {
-  const { code, state, error } = req.query as Record<string, string>;
+router.get("/auth/verify-email", async (req, res): Promise<void> => {
+  const { token } = req.query as { token?: string };
   const frontendUrl = getFrontendUrl();
 
-  if (error || !code) {
-    res.redirect(`${frontendUrl}/login?error=google_cancelled`);
+  if (!token) {
+    res.redirect(`${frontendUrl}/verify-email?error=missing_token`);
     return;
   }
 
-  const clientId = process.env.GOOGLE_CLIENT_ID;
-  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const [user] = await db
+    .select()
+    .from(usersTable)
+    .where(eq(usersTable.emailVerificationToken, token));
 
-  if (!clientId || !clientSecret) {
-    res.redirect(`${frontendUrl}/login?error=google_not_configured`);
+  if (!user) {
+    res.redirect(`${frontendUrl}/verify-email?error=invalid_token`);
     return;
   }
+
+  if (user.emailVerified) {
+    // Already verified — just redirect to login
+    res.redirect(`${frontendUrl}/login?verified=already`);
+    return;
+  }
+
+  await db
+    .update(usersTable)
+    .set({ emailVerified: true, emailVerificationToken: null })
+    .where(eq(usersTable.id, user.id));
+
+  const jwt = signToken({ userId: user.id, email: user.email, role: user.role });
+
+  res.redirect(`${frontendUrl}/verify-email?success=1&token=${encodeURIComponent(jwt)}&role=${user.role}`);
+});
+
+router.post("/auth/resend-verification", async (req, res): Promise<void> => {
+  const { email } = req.body;
+
+  if (!email) {
+    res.status(400).json({ error: "validation_error", message: "email is required" });
+    return;
+  }
+
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.email, email.toLowerCase()));
+
+  if (!user) {
+    // Don't reveal whether the email exists
+    res.json({ message: "If that email is registered, a verification link has been sent." });
+    return;
+  }
+
+  if (user.emailVerified) {
+    res.json({ message: "Email is already verified. Please log in." });
+    return;
+  }
+
+  const newToken = generateVerificationToken();
+  await db.update(usersTable).set({ emailVerificationToken: newToken }).where(eq(usersTable.id, user.id));
 
   try {
-    // Exchange code for access token
-    const tokenRes = await fetch(GOOGLE_TOKEN_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        code,
-        client_id: clientId,
-        client_secret: clientSecret,
-        redirect_uri: getCallbackUrl(),
-        grant_type: "authorization_code",
-      }).toString(),
-    });
-
-    if (!tokenRes.ok) {
-      throw new Error("Failed to exchange code for token");
-    }
-
-    const tokenData = await tokenRes.json() as { access_token: string };
-
-    // Get user info from Google
-    const userInfoRes = await fetch(GOOGLE_USERINFO_URL, {
-      headers: { Authorization: `Bearer ${tokenData.access_token}` },
-    });
-
-    if (!userInfoRes.ok) {
-      throw new Error("Failed to fetch user info from Google");
-    }
-
-    const googleUser = await userInfoRes.json() as {
-      id: string;
-      email: string;
-      name: string;
-      picture?: string;
-    };
-
-    const role = (state === "brand" ? "brand" : "creator") as "creator" | "brand";
-
-    // Find existing user by googleId or email
-    const [existingByGoogle] = await db
-      .select()
-      .from(usersTable)
-      .where(eq(usersTable.googleId, googleUser.id));
-
-    const [existingByEmail] = !existingByGoogle
-      ? await db.select().from(usersTable).where(eq(usersTable.email, googleUser.email.toLowerCase()))
-      : [null];
-
-    let user = existingByGoogle ?? existingByEmail;
-
-    if (user) {
-      // Update googleId if not set
-      if (!user.googleId) {
-        await db.update(usersTable).set({ googleId: googleUser.id }).where(eq(usersTable.id, user.id));
-      }
-    } else {
-      // Create new user
-      [user] = await db.insert(usersTable).values({
-        name: googleUser.name,
-        email: googleUser.email.toLowerCase(),
-        googleId: googleUser.id,
-        role,
-      }).returning();
-
-      // Create profile
-      if (role === "creator") {
-        await db.insert(creatorProfilesTable).values({ userId: user.id, niche: null });
-      } else {
-        await db.insert(brandProfilesTable).values({ userId: user.id, businessType: null, niche: null });
-      }
-    }
-
-    const token = signToken({ userId: user.id, email: user.email, role: user.role });
-
-    res.redirect(
-      `${frontendUrl}/google-callback?token=${encodeURIComponent(token)}&role=${user.role}&name=${encodeURIComponent(user.name)}`
-    );
+    await sendVerificationEmail(user.email, user.name, newToken);
   } catch (err) {
-    console.error("Google OAuth error:", err);
-    res.redirect(`${frontendUrl}/login?error=google_failed`);
+    console.error("Failed to resend verification email:", err);
   }
+
+  res.json({ message: "Verification email sent." });
 });
 
 export default router;

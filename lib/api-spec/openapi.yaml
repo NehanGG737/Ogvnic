@@ -616,12 +616,15 @@ components:
         businessType:
           type: string
           nullable: true
+        emailVerified:
+          type: boolean
       required:
         - id
         - name
         - email
         - role
         - createdAt
+        - emailVerified
 
     CreatorProfile:
       type: object
