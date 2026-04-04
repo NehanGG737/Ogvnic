@@ -130,6 +130,13 @@ export default function CreatorCampaignDetail() {
     enabled: !isNaN(campaignId),
   });
 
+  const { data: socialAccounts = [] } = useQuery<Array<{ id: number; verified: boolean }>>({
+    queryKey: ["creator-social-accounts"],
+    queryFn: () => customFetch("/api/creator/accounts"),
+    staleTime: 60_000,
+  });
+  const hasVerifiedAccount = socialAccounts.some(a => a.verified);
+
   const applyMutation = useMutation({
     mutationFn: () => customFetch(`/api/campaigns/${campaignId}/apply`, { method: "POST" }),
     onSuccess: () => {
@@ -305,7 +312,17 @@ export default function CreatorCampaignDetail() {
             {canApply && (
               <Button
                 className="w-full h-12 text-base font-bold rounded-full"
-                onClick={() => applyMutation.mutate()}
+                onClick={() => {
+                  if (!hasVerifiedAccount) {
+                    toast({
+                      title: "Verification required",
+                      description: "Connect and verify your social account first to apply.",
+                    });
+                    navigate("/creator/accounts");
+                    return;
+                  }
+                  applyMutation.mutate();
+                }}
                 disabled={applyMutation.isPending}
               >
                 {applyMutation.isPending ? "Applying..." : "Apply to Campaign"}

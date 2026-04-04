@@ -340,34 +340,28 @@ export default function Discover() {
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        {/* Verification gate — shown only to creators without a verified account */}
+        {/* Soft verification banner — shown only to unverified creators */}
         {isCreator && !hasVerifiedAccount && (
-          <div className="flex flex-col items-center justify-center py-20 gap-5 text-center">
-            <div className="h-20 w-20 rounded-3xl bg-amber-500/10 flex items-center justify-center text-amber-500">
-              <ShieldCheck className="h-10 w-10" />
+          <div className="flex items-center gap-4 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4">
+            <div className="h-10 w-10 rounded-xl bg-amber-500/15 flex items-center justify-center shrink-0 text-amber-600">
+              <ShieldCheck className="h-5 w-5" />
             </div>
-            <div>
-              <h2 className="text-2xl font-bold">Verify your account first</h2>
-              <p className="text-muted-foreground max-w-sm mt-2">
-                Add your YouTube or Instagram account and get it verified to unlock access to brand campaigns.
+            <div className="flex-1 min-w-0">
+              <p className="font-semibold text-amber-900 text-sm">Verify your account to apply</p>
+              <p className="text-xs text-amber-700 mt-0.5">
+                Connect your YouTube or Instagram and get verified — then you can apply to any campaign below.
               </p>
             </div>
             <Button
-              className="rounded-full font-bold px-8"
+              size="sm"
+              className="shrink-0 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-bold px-4"
               onClick={() => navigate("/creator/accounts")}
             >
-              Add Social Account
+              Verify Now
             </Button>
-            <p className="text-xs text-muted-foreground">
-              Need help?{" "}
-              <a href="mailto:support@ogvnic.com" className="text-primary hover:underline">
-                support@ogvnic.com
-              </a>
-            </p>
           </div>
         )}
 
-        {(!isCreator || hasVerifiedAccount) && (
         <>
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -418,7 +412,17 @@ export default function Discover() {
                 <CampaignCard
                   key={campaign.id}
                   campaign={campaign}
-                  onApply={(id) => applyMutate({ id })}
+                  onApply={(id) => {
+                    if (isCreator && !hasVerifiedAccount) {
+                      toast({
+                        title: "Verification required",
+                        description: "Connect and verify your YouTube or Instagram account to apply.",
+                      });
+                      navigate("/creator/accounts");
+                      return;
+                    }
+                    applyMutate({ id });
+                  }}
                   applying={applyingId === campaign.id}
                   onView={(id) => navigate(`/campaign/${id}`)}
                 />
@@ -441,7 +445,6 @@ export default function Discover() {
           </>
         )}
         </>
-        )}
       </div>
     </DashboardLayout>
   );

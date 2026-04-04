@@ -303,6 +303,13 @@ export default function CreatorDashboard() {
     staleTime: 30_000,
   });
 
+  const { data: socialAccounts = [] } = useQuery<Array<{ id: number; verified: boolean }>>({
+    queryKey: ["creator-social-accounts"],
+    queryFn: () => customFetch("/api/creator/accounts"),
+    staleTime: 60_000,
+  });
+  const hasVerifiedAccount = socialAccounts.some(a => a.verified);
+
   const campaigns: Campaign[] = campaignsResp?.campaigns ?? [];
   const featured = campaigns.slice(0, 4);
   const allCampaigns = contentTypeFilter === "all"
@@ -450,7 +457,14 @@ export default function CreatorDashboard() {
                   <CampaignCard
                     key={c.id}
                     campaign={c}
-                    onApply={(id) => applyMutate(id)}
+                    onApply={(id) => {
+                      if (!hasVerifiedAccount) {
+                        toast({ title: "Verification required", description: "Connect and verify your social account to apply." });
+                        navigate("/creator/accounts");
+                        return;
+                      }
+                      applyMutate(id);
+                    }}
                     applying={applyingId === c.id}
                     onView={(id) => navigate(`/campaign/${id}`)}
                   />
@@ -503,7 +517,14 @@ export default function CreatorDashboard() {
                 <CampaignCard
                   key={c.id}
                   campaign={c}
-                  onApply={(id) => applyMutate(id)}
+                  onApply={(id) => {
+                    if (!hasVerifiedAccount) {
+                      toast({ title: "Verification required", description: "Connect and verify your social account to apply." });
+                      navigate("/creator/accounts");
+                      return;
+                    }
+                    applyMutate(id);
+                  }}
                   applying={applyingId === c.id}
                   onView={(id) => navigate(`/campaign/${id}`)}
                 />
