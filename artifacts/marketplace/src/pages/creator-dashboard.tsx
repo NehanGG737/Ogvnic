@@ -460,7 +460,7 @@ export default function CreatorDashboard() {
                     onApply={(id) => {
                       if (!hasVerifiedAccount) {
                         toast({ title: "Verification required", description: "Connect and verify your social account to apply." });
-                        navigate("/creator/accounts");
+                        navigate("/accounts");
                         return;
                       }
                       applyMutate(id);
@@ -520,7 +520,7 @@ export default function CreatorDashboard() {
                   onApply={(id) => {
                     if (!hasVerifiedAccount) {
                       toast({ title: "Verification required", description: "Connect and verify your social account to apply." });
-                      navigate("/creator/accounts");
+                      navigate("/accounts");
                       return;
                     }
                     applyMutate(id);

@@ -318,7 +318,7 @@ export default function CreatorCampaignDetail() {
                       title: "Verification required",
                       description: "Connect and verify your social account first to apply.",
                     });
-                    navigate("/creator/accounts");
+                    navigate("/accounts");
                     return;
                   }
                   applyMutation.mutate();

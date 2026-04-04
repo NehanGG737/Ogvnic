@@ -355,7 +355,7 @@ export default function Discover() {
             <Button
               size="sm"
               className="shrink-0 rounded-full bg-amber-500 hover:bg-amber-600 text-white font-bold px-4"
-              onClick={() => navigate("/creator/accounts")}
+              onClick={() => navigate("/accounts")}
             >
               Verify Now
             </Button>
@@ -418,7 +418,7 @@ export default function Discover() {
                         title: "Verification required",
                         description: "Connect and verify your YouTube or Instagram account to apply.",
                       });
-                      navigate("/creator/accounts");
+                      navigate("/accounts");
                       return;
                     }
                     applyMutate({ id });
