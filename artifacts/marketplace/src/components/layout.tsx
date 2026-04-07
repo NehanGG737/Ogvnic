@@ -131,29 +131,38 @@ function NotificationBell() {
   );
 }
 
-export function PublicLayout({ children }: { children: React.ReactNode }) {
+export function PublicLayout({ children, dark }: { children: React.ReactNode; dark?: boolean }) {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
 
   return (
-    <div className="min-h-[100dvh] flex flex-col font-sans">
-      <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
+    <div className="min-h-[100dvh] flex flex-col font-sans" style={dark ? { background: "#0a0613" } : undefined}>
+      <header
+        className={`sticky top-0 z-50 w-full backdrop-blur-md ${dark ? "" : "border-b bg-background/80"}`}
+        style={dark ? { background: "rgba(10,6,19,0.85)", borderBottom: "1px solid rgba(255,255,255,0.07)" } : undefined}
+      >
         <div className="container mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
             <img src="/ogvnic-logo.png" alt="OGVNIC" className="h-8 w-8 object-contain" />
-            <span className="font-bold text-xl tracking-tight text-primary">OGVNIC</span>
+            <span className={`font-bold text-xl tracking-tight ${dark ? "text-white" : "text-primary"}`}>OGVNIC</span>
           </Link>
           
           <nav className="hidden md:flex items-center gap-6">
-            <Link href="/login" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+            <Link href="/login" className={`text-sm font-medium transition-colors ${dark ? "text-white/50 hover:text-white" : "text-muted-foreground hover:text-foreground"}`}>
               Log in
             </Link>
             <Link href="/signup">
-              <Button className="rounded-full font-bold px-6">Get Started</Button>
+              {dark ? (
+                <button className="neumorphic-button relative overflow-hidden rounded-full border border-white/10 bg-gradient-to-b from-white/10 to-white/5 px-5 py-2 text-sm font-semibold text-white transition-all duration-300 hover:border-[#9b87f5]/40 hover:shadow-[0_0_16px_rgba(155,135,245,0.3)]">
+                  Get Started
+                </button>
+              ) : (
+                <Button className="rounded-full font-bold px-6">Get Started</Button>
+              )}
             </Link>
           </nav>
           
           <button 
-            className="md:hidden p-2 -mr-2 text-foreground"
+            className={`md:hidden p-2 -mr-2 ${dark ? "text-white/70" : "text-foreground"}`}
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -162,9 +171,14 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
         
         {/* Mobile menu */}
         {isMenuOpen && (
-          <div className="md:hidden border-b bg-background px-4 py-4 flex flex-col gap-4">
+          <div
+            className="md:hidden px-4 py-4 flex flex-col gap-4"
+            style={dark
+              ? { background: "#0d0a1f", borderTop: "1px solid rgba(255,255,255,0.07)" }
+              : { borderBottom: "1px solid var(--border)", background: "var(--background)" }}
+          >
             <Link href="/login">
-              <Button variant="outline" className="w-full justify-center">Log in</Button>
+              <Button variant={dark ? "ghost" : "outline"} className={`w-full justify-center ${dark ? "text-white/70 hover:text-white hover:bg-white/8" : ""}`}>Log in</Button>
             </Link>
             <Link href="/signup">
               <Button className="w-full justify-center">Get Started</Button>
@@ -177,19 +191,24 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       
-      <footer className="border-t bg-card py-10">
+      <footer
+        className="py-10"
+        style={dark
+          ? { background: "#0a0613", borderTop: "1px solid rgba(255,255,255,0.07)" }
+          : { borderTop: "1px solid var(--border)", background: "var(--card)" }}
+      >
         <div className="container mx-auto px-4 md:px-6 flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="flex items-center gap-2 opacity-60">
+          <div className={`flex items-center gap-2 ${dark ? "opacity-50" : "opacity-60"}`}>
             <img src="/ogvnic-logo.png" alt="OGVNIC" className="h-6 w-6 object-contain" />
-            <span className="font-bold text-lg text-primary">OGVNIC</span>
+            <span className={`font-bold text-lg ${dark ? "text-white" : "text-primary"}`}>OGVNIC</span>
           </div>
           <div className="flex flex-col items-center md:items-end gap-1">
-            <p className="text-sm text-muted-foreground text-center md:text-right">
+            <p className={`text-sm text-center md:text-right ${dark ? "text-white/30" : "text-muted-foreground"}`}>
               © {new Date().getFullYear()} OGVNIC. Powering India's creator economy.
             </p>
             <a
               href="mailto:support@ogvnic.com"
-              className="text-sm text-primary hover:underline font-medium"
+              className={`text-sm font-medium hover:underline ${dark ? "text-[#9b87f5]" : "text-primary"}`}
             >
               support@ogvnic.com
             </a>

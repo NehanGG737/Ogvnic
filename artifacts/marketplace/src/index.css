@@ -2,6 +2,16 @@
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
+.neumorphic-button::after {
+  content: '';
+  @apply absolute inset-0 opacity-0 transition-opacity duration-300 rounded-full;
+  background: linear-gradient(135deg, rgba(155, 135, 245, 0.2), transparent);
+}
+
+.neumorphic-button:hover::after {
+  @apply opacity-100;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
