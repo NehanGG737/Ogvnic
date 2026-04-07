@@ -148,7 +148,7 @@ export default function AdminDashboard() {
               {isLoading
                 ? [1,2,3,4].map(i => <Skeleton key={i} className="h-16 rounded-xl" />)
                 : actionItems.map(({ href, label, count, icon: Icon, color, bg }) => (
-                  <Link key={href} href={href}>
+                  <Link key={label} href={href}>
                     <div className={`flex items-center gap-4 p-4 rounded-xl border cursor-pointer transition-colors hover:bg-accent ${count > 0 ? "border-orange-500/30 bg-orange-500/5" : "border-border/50"}`}>
                       <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${bg}`}>
                         <Icon className={`h-5 w-5 ${color}`} />

@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, and, desc, count, sum } from "drizzle-orm";
+import { eq, and, desc, count, sum, lt } from "drizzle-orm";
 import {
   db,
   walletsTable,
@@ -313,13 +313,25 @@ router.post("/admin/withdrawals/:id/mark-paid", requireAuth, async (req, res): P
   res.json({ id: updated.id, status: updated.status });
 });
 
-// GET /api/notifications
+// GET /api/notifications — returns only unread; lazily purges read ones older than 24h
 router.get("/notifications", requireAuth, async (req, res): Promise<void> => {
   const userId = req.user!.userId;
+
+  // Purge read notifications older than 24 hours (lazy cleanup)
+  const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  await db
+    .delete(notificationsTable)
+    .where(
+      and(
+        eq(notificationsTable.read, true),
+        lt(notificationsTable.createdAt, oneDayAgo)
+      )
+    );
+
   const notifications = await db
     .select()
     .from(notificationsTable)
-    .where(eq(notificationsTable.userId, userId))
+    .where(and(eq(notificationsTable.userId, userId), eq(notificationsTable.read, false)))
     .orderBy(desc(notificationsTable.createdAt))
     .limit(30);
 

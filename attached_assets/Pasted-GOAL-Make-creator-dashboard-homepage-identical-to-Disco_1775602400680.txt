@@ -1,0 +1,183 @@
+GOAL:
+Make creator dashboard homepage identical to Discover page UI, fix notification auto-delete system, and optimize performance.
+
+---
+
+1. 🎨 UNIFY CAMPAIGN CARD UI (VERY IMPORTANT)
+
+PROBLEM:
+Homepage and Discover are using different components.
+
+FIX:
+
+- Create ONE reusable component:
+  👉 <CampaignCard />
+
+- Use SAME component in:
+  - Homepage (Featured + All Campaigns)
+  - Discover page
+  - My Campaigns
+
+---
+
+DESIGN (MATCH IMAGE 2 EXACTLY):
+
+Card:
+- background: #111827
+- border-radius: 16px
+- padding: 0 (image full top)
+- overflow: hidden
+
+TOP IMAGE:
+- full width banner
+- height: 140px
+- object-fit: cover
+
+CONTENT:
+- padding: 14px
+
+TEXT:
+- Title: white, semibold
+- Brand name: small + muted
+
+BADGES:
+- Approved (green)
+- Under Review (yellow)
+
+BOTTOM:
+- Progress bar (purple)
+- ₹/1K badge
+- Days left
+- Button (Submit / Apply)
+
+---
+
+IMPORTANT:
+REMOVE old card component completely.
+
+---
+
+2. 🔔 NOTIFICATION SYSTEM FIX
+
+GOAL:
+Notifications disappear after user views them.
+
+---
+
+DATABASE:
+
+notifications table:
+
+- id
+- user_id
+- message
+- is_read (boolean)
+- created_at
+
+---
+
+FETCH:
+
+GET /api/notifications
+
+Return only:
+WHERE is_read = false
+
+---
+
+ON CLICK:
+
+POST /api/notifications/read
+
+Update:
+is_read = true
+
+---
+
+AUTO DELETE:
+
+Add cron or backend cleanup:
+
+DELETE FROM notifications
+WHERE is_read = true
+AND created_at < NOW() - INTERVAL 24 HOURS
+
+---
+
+FRONTEND:
+
+When user clicks notification:
+- Remove from UI instantly
+- Call API
+
+---
+
+3. ⚡ PERFORMANCE FIX (VERY IMPORTANT)
+
+REMOVE:
+
+- Unused components
+- Duplicate campaign fetching
+- Multiple useEffect calls
+
+---
+
+OPTIMIZE:
+
+- Use ONE API call for campaigns
+- Store in state globally
+
+Example:
+
+const [campaigns, setCampaigns] = useState([]);
+
+---
+
+USE MEMO:
+
+Wrap CampaignCard with React.memo
+
+---
+
+LAZY LOAD:
+
+Images:
+loading="lazy"
+
+---
+
+SKELETON:
+
+Replace spinner with skeleton cards
+
+---
+
+4. 🧹 CLEANUP (CRITICAL)
+
+REMOVE:
+
+- Old white card styles
+- Duplicate CSS
+- Inline styles
+
+STANDARDIZE:
+
+- Use global theme only
+- No random colors
+
+---
+
+5. 📱 MOBILE FIX
+
+- Grid → 1 column on mobile
+- Card full width
+- Padding: 16px
+
+---
+
+FINAL RESULT:
+
+- Homepage = Discover page (exact match)
+- Notifications auto disappear
+- No lag
+- Clean, fast, production-ready UI

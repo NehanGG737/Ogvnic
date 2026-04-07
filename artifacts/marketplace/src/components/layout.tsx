@@ -40,16 +40,25 @@ function NotificationBell() {
     staleTime: 15_000,
   });
 
-  const unreadCount = notifications.filter(n => !n.read).length;
+  // API now only returns unread; count = all returned
+  const unreadCount = notifications.length;
 
   const { mutate: markOne } = useMutation({
     mutationFn: (id: number) => customFetch(`/api/notifications/${id}/read`, { method: "PATCH" }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+    onMutate: (id) => {
+      // Instantly remove from UI
+      queryClient.setQueryData<Notification[]>(["notifications"], old =>
+        old ? old.filter(n => n.id !== id) : []
+      );
+    },
   });
 
   const { mutate: markAll } = useMutation({
     mutationFn: () => customFetch("/api/notifications/read-all", { method: "PATCH" }),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["notifications"] }),
+    onMutate: () => {
+      // Instantly clear all from UI
+      queryClient.setQueryData<Notification[]>(["notifications"], []);
+    },
   });
 
   // Close on outside click
@@ -97,30 +106,25 @@ function NotificationBell() {
             {notifications.length === 0 ? (
               <div className="py-8 text-center text-sm text-muted-foreground">
                 <Bell className="h-8 w-8 mx-auto mb-2 opacity-30" />
-                No notifications yet
+                All caught up!
               </div>
             ) : (
               notifications.map(n => (
                 <div
                   key={n.id}
-                  className={`px-4 py-3 flex items-start gap-3 hover:bg-accent/50 transition-colors ${!n.read ? "bg-primary/5" : ""}`}
+                  onClick={() => markOne(n.id)}
+                  className="px-4 py-3 flex items-start gap-3 bg-primary/5 hover:bg-accent/60 transition-colors cursor-pointer"
                 >
-                  <div className={`h-2 w-2 rounded-full mt-1.5 shrink-0 ${!n.read ? "bg-primary" : "bg-transparent"}`} />
+                  <div className="h-2 w-2 rounded-full mt-1.5 shrink-0 bg-primary" />
                   <div className="flex-1 min-w-0">
                     {n.title && (
                       <p className="text-xs font-semibold leading-snug">{n.title}</p>
                     )}
-                    <p className={`text-[11px] leading-snug mt-0.5 ${n.title ? "text-muted-foreground" : "text-foreground text-xs"}`}>{n.message}</p>
+                    <p className={`text-[11px] leading-snug mt-0.5 ${n.title ? "text-muted-foreground" : "text-foreground text-xs"}`}>
+                      {n.message}
+                    </p>
                     <p className="text-[10px] text-muted-foreground mt-1">{formatRelativeTime(n.createdAt)}</p>
                   </div>
-                  {!n.read && (
-                    <button
-                      onClick={(e) => { e.stopPropagation(); markOne(n.id); }}
-                      className="text-[10px] text-primary hover:text-primary/80 shrink-0 mt-0.5"
-                    >
-                      Mark read
-                    </button>
-                  )}
                 </div>
               ))
             )}
