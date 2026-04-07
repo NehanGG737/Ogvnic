@@ -100,7 +100,7 @@ export default function BrandOnboarding() {
         <div className="text-center space-y-2">
           <div className="inline-flex items-center gap-2 font-bold text-2xl">
             <img src="/ogvnic-logo.png" alt="Ogvin" className="h-8 w-8 object-contain" />
-            <span className="text-white font-bold">Ogvin</span>
+            <span className="text-white font-bold">OGVNIC</span>
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight">Set up your brand</h1>
           <p className="text-muted-foreground">Tell us about your business to start running campaigns with Indian creators.</p>
