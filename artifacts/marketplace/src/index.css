@@ -76,72 +76,81 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* LIGHT MODE */
+/* DARK PURPLE THEME (global default) — matches landing page palette */
 :root {
-  --button-outline: rgba(0,0,0, .10);
-  --badge-outline: rgba(0,0,0, .05);
+  --button-outline: rgba(255,255,255, .10);
+  --badge-outline: rgba(255,255,255, .05);
+  --opaque-button-border-intensity: 9;
+  --elevate-1: rgba(255,255,255, .04);
+  --elevate-2: rgba(255,255,255, .09);
 
-  --opaque-button-border-intensity: -8;
-  --elevate-1: rgba(0,0,0, .03);
-  --elevate-2: rgba(0,0,0, .08);
+  /* Base: deep purple-navy matching #0a0613 */
+  --background: 258 52% 5%;
+  --foreground: 0 0% 93%;
+  --border: 258 30% 16%;
 
-  --background: 40 33% 98%;
-  --foreground: 0 0% 10%;
-  --border: 0 0% 85%;
-  --card: 0 0% 100%;
-  --card-foreground: 0 0% 10%;
-  --card-border: 0 0% 90%;
-  
-  --sidebar: 0 0% 98%;
-  --sidebar-foreground: 0 0% 15%;
-  --sidebar-border: 0 0% 85%;
-  --sidebar-primary: 270 80% 55%;
+  /* Cards slightly lighter — ~#0d0a1f */
+  --card: 258 45% 8%;
+  --card-foreground: 0 0% 93%;
+  --card-border: 258 30% 16%;
+
+  /* Sidebar — deepest purple */
+  --sidebar: 258 50% 6%;
+  --sidebar-foreground: 0 0% 88%;
+  --sidebar-border: 258 30% 15%;
+  --sidebar-primary: 255 84% 72%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 270 80% 95%;
-  --sidebar-accent-foreground: 270 80% 40%;
-  --sidebar-ring: 270 80% 55%;
-  
-  --popover: 0 0% 100%;
-  --popover-foreground: 0 0% 10%;
-  --popover-border: 0 0% 90%;
-  
-  --primary: 270 80% 55%;
+  --sidebar-accent: 258 35% 14%;
+  --sidebar-accent-foreground: 0 0% 90%;
+  --sidebar-ring: 255 84% 72%;
+
+  /* Popover */
+  --popover: 258 45% 8%;
+  --popover-foreground: 0 0% 93%;
+  --popover-border: 258 30% 16%;
+
+  /* Primary = #9b87f5 purple */
+  --primary: 255 84% 72%;
   --primary-foreground: 0 0% 100%;
-  
-  --secondary: 0 0% 95%;
-  --secondary-foreground: 0 0% 10%;
-  
-  --muted: 0 0% 92%;
-  --muted-foreground: 0 0% 40%;
-  
-  --accent: 320 80% 55%;
+
+  /* Secondary, muted */
+  --secondary: 258 35% 14%;
+  --secondary-foreground: 0 0% 90%;
+  --muted: 258 35% 12%;
+  --muted-foreground: 0 0% 58%;
+
+  /* Accent = pink */
+  --accent: 320 78% 62%;
   --accent-foreground: 0 0% 100%;
-  
-  --destructive: 0 84% 60%;
+
+  /* Destructive */
+  --destructive: 0 84% 65%;
   --destructive-foreground: 0 0% 100%;
-  
-  --input: 0 0% 85%;
-  --ring: 270 80% 55%;
-  
-  --chart-1: 270 80% 55%;
-  --chart-2: 320 80% 55%;
-  --chart-3: 160 80% 45%;
-  --chart-4: 40 90% 55%;
-  --chart-5: 0 80% 60%;
+
+  /* Input / ring */
+  --input: 258 35% 16%;
+  --ring: 255 84% 72%;
+
+  /* Charts */
+  --chart-1: 255 84% 72%;
+  --chart-2: 320 78% 62%;
+  --chart-3: 160 80% 50%;
+  --chart-4: 40 90% 60%;
+  --chart-5: 0 80% 65%;
 
   --app-font-sans: "Plus Jakarta Sans", "Inter", sans-serif;
   --app-font-serif: Georgia, serif;
   --app-font-mono: Menlo, monospace;
   --radius: 0.75rem;
 
-  --shadow-2xs: 0px 2px 0px 0px rgba(0,0,0,0.02);
-  --shadow-xs: 0px 2px 0px 0px rgba(0,0,0,0.05);
-  --shadow-sm: 0px 2px 0px 0px rgba(0,0,0,0.05), 0px 1px 2px -1px rgba(0,0,0,0.05);
-  --shadow: 0px 2px 0px 0px rgba(0,0,0,0.05), 0px 1px 2px -1px rgba(0,0,0,0.05);
-  --shadow-md: 0px 2px 0px 0px rgba(0,0,0,0.05), 0px 4px 6px -1px rgba(0,0,0,0.05);
-  --shadow-lg: 0px 2px 0px 0px rgba(0,0,0,0.05), 0px 10px 15px -3px rgba(0,0,0,0.05);
-  --shadow-xl: 0px 2px 0px 0px rgba(0,0,0,0.05), 0px 20px 25px -5px rgba(0,0,0,0.05);
-  --shadow-2xl: 0px 2px 0px 0px rgba(0,0,0,0.05);
+  --shadow-2xs: 0px 2px 0px 0px rgba(0,0,0,0.35);
+  --shadow-xs: 0px 2px 0px 0px rgba(0,0,0,0.35);
+  --shadow-sm: 0px 2px 0px 0px rgba(0,0,0,0.35), 0px 1px 2px -1px rgba(0,0,0,0.35);
+  --shadow: 0px 2px 0px 0px rgba(0,0,0,0.35), 0px 1px 2px -1px rgba(0,0,0,0.35);
+  --shadow-md: 0px 2px 0px 0px rgba(0,0,0,0.3), 0px 4px 6px -1px rgba(0,0,0,0.3);
+  --shadow-lg: 0px 2px 0px 0px rgba(0,0,0,0.3), 0px 10px 15px -3px rgba(0,0,0,0.3);
+  --shadow-xl: 0px 2px 0px 0px rgba(0,0,0,0.3), 0px 20px 25px -5px rgba(0,0,0,0.3);
+  --shadow-2xl: 0px 2px 0px 0px rgba(0,0,0,0.3);
   --tracking-normal: 0em;
   --spacing: 0.25rem;
 
@@ -222,8 +231,8 @@
 
   body {
     @apply font-sans antialiased bg-background text-foreground;
-    background-image: radial-gradient(at 0% 0%, hsla(270, 80%, 55%, 0.05) 0px, transparent 50%),
-                      radial-gradient(at 100% 100%, hsla(320, 80%, 55%, 0.05) 0px, transparent 50%);
+    background-image: radial-gradient(at 0% 0%, hsla(255, 84%, 72%, 0.07) 0px, transparent 50%),
+                      radial-gradient(at 100% 100%, hsla(320, 78%, 62%, 0.06) 0px, transparent 50%);
     background-attachment: fixed;
   }
 }

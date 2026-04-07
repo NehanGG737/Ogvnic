@@ -342,13 +342,13 @@ export default function Discover() {
       <div className="space-y-6">
         {/* Soft verification banner — shown only to unverified creators */}
         {isCreator && !hasVerifiedAccount && (
-          <div className="flex items-center gap-4 rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4">
-            <div className="h-10 w-10 rounded-xl bg-amber-500/15 flex items-center justify-center shrink-0 text-amber-600">
+          <div className="flex items-center gap-4 rounded-2xl border border-amber-500/20 bg-amber-500/8 px-5 py-4">
+            <div className="h-10 w-10 rounded-xl bg-amber-500/15 flex items-center justify-center shrink-0 text-amber-400">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-amber-900 text-sm">Verify your account to apply</p>
-              <p className="text-xs text-amber-700 mt-0.5">
+              <p className="font-semibold text-amber-300 text-sm">Verify your account to apply</p>
+              <p className="text-xs text-amber-400/80 mt-0.5">
                 Connect your YouTube or Instagram and get verified — then you can apply to any campaign below.
               </p>
             </div>

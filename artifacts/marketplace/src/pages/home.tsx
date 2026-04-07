@@ -117,7 +117,7 @@ export default function Home() {
     <PublicLayout dark>
       {/* ── HERO ── */}
       <section
-        className="relative w-full overflow-hidden pb-16 pt-32 md:pb-24 md:pt-28 font-light text-white antialiased"
+        className="relative w-full overflow-hidden pb-16 pt-20 sm:pt-24 md:pb-24 md:pt-28 font-light text-white antialiased"
         style={{ background: "linear-gradient(135deg, #0a0613 0%, #150d27 100%)" }}
       >
         {/* Glow blobs */}
