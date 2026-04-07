@@ -117,7 +117,7 @@ function CampaignCard({ campaign, onApply, applying, onView }: {
 
   return (
     <div
-      className="rounded-2xl overflow-hidden border border-border/50 bg-white dark:bg-card shadow-sm cursor-pointer transition-all duration-200 hover:shadow-xl hover:-translate-y-0.5 hover:border-border flex flex-col"
+      className="rounded-2xl overflow-hidden border border-border/50 bg-card shadow-sm cursor-pointer transition-all duration-200 hover:shadow-xl hover:scale-[1.02] hover:border-primary/30 flex flex-col"
       onClick={() => onView(campaign.id)}
     >
       {/* Banner — full width, no overlay */}
@@ -234,7 +234,7 @@ function CampaignCard({ campaign, onApply, applying, onView }: {
           ) : status === "applied" ? (
             <Button
               disabled size="sm" variant="outline"
-              className="w-full gap-1.5 border-amber-400/40 text-amber-600 bg-amber-50 dark:bg-amber-950/20 text-xs"
+              className="w-full gap-1.5 border-amber-400/40 text-amber-400 bg-amber-500/10 text-xs"
             >
               <Clock3 className="h-3.5 w-3.5" /> Under Review
             </Button>

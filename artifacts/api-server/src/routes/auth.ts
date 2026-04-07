@@ -131,9 +131,12 @@ router.get("/auth/me", requireAuth, async (req, res): Promise<void> => {
   let businessType: string | null = null;
   let brandOnboardingCompleted = false;
 
+  let verificationStatus: string | null = null;
+
   if (user.role === "creator") {
     const [profile] = await db.select().from(creatorProfilesTable).where(eq(creatorProfilesTable.userId, user.id));
     niche = profile?.niche ?? null;
+    verificationStatus = profile?.verificationStatus ?? "pending";
   } else if (user.role === "brand") {
     const [profile] = await db.select().from(brandProfilesTable).where(eq(brandProfilesTable.userId, user.id));
     businessType = profile?.businessType ?? null;
@@ -150,6 +153,7 @@ router.get("/auth/me", requireAuth, async (req, res): Promise<void> => {
     niche,
     businessType,
     brandOnboardingCompleted,
+    verificationStatus,
   });
 });
 

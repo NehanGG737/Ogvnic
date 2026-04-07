@@ -31,6 +31,9 @@ import {
   Compass,
   Scissors,
   ChevronDown,
+  ShieldCheck,
+  ShieldAlert,
+  Clock,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -383,12 +386,33 @@ export default function CreatorDashboard() {
     },
   ];
 
+  const verificationStatus = (profile as any)?.verificationStatus ?? "pending";
+
   return (
     <DashboardLayout>
       <div className="space-y-8">
 
-        {/* Header — title only, no subtitle, no button */}
-        <h1 className="text-3xl font-extrabold tracking-tight">Overview</h1>
+        {/* Header + Verification Status */}
+        <div className="flex items-start justify-between gap-4 flex-wrap">
+          <h1 className="text-3xl font-extrabold tracking-tight">Overview</h1>
+          {!profileLoading && (
+            <div className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border text-sm font-medium ${
+              verificationStatus === "approved"
+                ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
+                : verificationStatus === "rejected"
+                ? "bg-red-500/10 border-red-500/20 text-red-400"
+                : "bg-amber-500/10 border-amber-500/20 text-amber-400"
+            }`}>
+              {verificationStatus === "approved" ? (
+                <><ShieldCheck className="h-4 w-4" /> Verified ✔</>
+              ) : verificationStatus === "rejected" ? (
+                <><ShieldAlert className="h-4 w-4" /> Not Verified</>
+              ) : (
+                <><Clock className="h-4 w-4" /> Under Review</>
+              )}
+            </div>
+          )}
+        </div>
 
         {/* ── Quick Actions (above stats) ── */}
         <div className="space-y-3">

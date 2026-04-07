@@ -35,6 +35,7 @@ router.get("/creator/profile", requireAuth, async (req, res): Promise<void> => {
     experienceLevel: profile.experienceLevel ?? null,
     onboardingCompleted: profile.onboardingCompleted,
     upiId: profile.upiId ?? null,
+    verificationStatus: profile.verificationStatus ?? "pending",
   });
 });
 

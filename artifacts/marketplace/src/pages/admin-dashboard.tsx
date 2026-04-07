@@ -17,6 +17,7 @@ type Stats = {
   pendingPayouts: number;
   pendingVerifications: number;
   pendingBrandVerifications: number;
+  pendingCreatorAccounts: number;
 };
 
 function fmt(n: number) {
@@ -41,18 +42,26 @@ export default function AdminDashboard() {
   const actionItems = stats ? [
     {
       href: "/admin/creator-verification",
-      label: "Creator Verifications",
+      label: "Creator Accounts",
+      count: stats.pendingCreatorAccounts,
+      icon: UserCheck,
+      color: "text-blue-500",
+      bg: "bg-blue-500/10",
+    },
+    {
+      href: "/admin/creator-verification",
+      label: "Social Verifications",
       count: stats.pendingVerifications,
       icon: ShieldCheck,
-      color: "text-blue-600",
-      bg: "bg-blue-500/10",
+      color: "text-violet-500",
+      bg: "bg-violet-500/10",
     },
     {
       href: "/admin/brand-verification",
       label: "Brand Verifications",
       count: stats.pendingBrandVerifications,
       icon: Rocket,
-      color: "text-purple-600",
+      color: "text-purple-500",
       bg: "bg-purple-500/10",
     },
     {
@@ -60,7 +69,7 @@ export default function AdminDashboard() {
       label: "Campaign Approvals",
       count: stats.pendingCampaigns,
       icon: Megaphone,
-      color: "text-orange-600",
+      color: "text-orange-500",
       bg: "bg-orange-500/10",
     },
     {
@@ -68,7 +77,7 @@ export default function AdminDashboard() {
       label: "Payout Requests",
       count: stats.pendingPayouts,
       icon: Banknote,
-      color: "text-emerald-600",
+      color: "text-emerald-500",
       bg: "bg-emerald-500/10",
     },
   ] : [];

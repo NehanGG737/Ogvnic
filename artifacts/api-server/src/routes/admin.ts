@@ -35,6 +35,7 @@ router.get("/admin/stats", requireAuth, requireAdmin, async (req, res): Promise<
     [{ total: pendingPayouts }],
     [{ total: pendingVerifications }],
     [{ total: pendingBrandVerifications }],
+    [{ total: pendingCreatorAccounts }],
   ] = await Promise.all([
     db.select({ total: count() }).from(usersTable).where(ne(usersTable.role, "admin")),
     db.select({ total: count() }).from(usersTable).where(eq(usersTable.role, "creator")),
@@ -45,6 +46,7 @@ router.get("/admin/stats", requireAuth, requireAdmin, async (req, res): Promise<
     db.select({ total: count() }).from(withdrawalRequestsTable).where(eq(withdrawalRequestsTable.status, "pending")),
     db.select({ total: count() }).from(socialAccountsTable).where(eq(socialAccountsTable.verified, false)),
     db.select({ total: count() }).from(brandProfilesTable).where(eq(brandProfilesTable.verificationStatus, "pending")),
+    db.select({ total: count() }).from(creatorProfilesTable).where(eq(creatorProfilesTable.verificationStatus, "pending")),
   ]);
 
   res.json({
@@ -57,6 +59,7 @@ router.get("/admin/stats", requireAuth, requireAdmin, async (req, res): Promise<
     pendingPayouts,
     pendingVerifications,
     pendingBrandVerifications,
+    pendingCreatorAccounts,
   });
 });
 
@@ -161,6 +164,73 @@ router.post("/admin/creator-verification/:id/reject", requireAuth, requireAdmin,
     .returning();
   if (!account) { res.status(404).json({ error: "Account not found" }); return; }
   res.json({ deleted: true, id });
+});
+
+// GET /api/admin/creator-accounts — creator account verification (pending/approved/rejected)
+router.get("/admin/creator-accounts", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const page = Math.max(1, parseInt(String(req.query.page ?? "1"), 10));
+  const limit = 20;
+  const offset = (page - 1) * limit;
+  const status = String(req.query.status ?? "pending");
+
+  const [{ total }] = await db
+    .select({ total: count() })
+    .from(creatorProfilesTable)
+    .where(eq(creatorProfilesTable.verificationStatus, status));
+
+  const rows = await db
+    .select({
+      userId: usersTable.id,
+      name: usersTable.name,
+      email: usersTable.email,
+      userStatus: usersTable.status,
+      createdAt: usersTable.createdAt,
+      niche: creatorProfilesTable.niche,
+      niches: creatorProfilesTable.niches,
+      platform: creatorProfilesTable.platform,
+      experienceLevel: creatorProfilesTable.experienceLevel,
+      onboardingCompleted: creatorProfilesTable.onboardingCompleted,
+      creatorStatus: creatorProfilesTable.creatorStatus,
+      verificationStatus: creatorProfilesTable.verificationStatus,
+    })
+    .from(creatorProfilesTable)
+    .innerJoin(usersTable, eq(creatorProfilesTable.userId, usersTable.id))
+    .where(eq(creatorProfilesTable.verificationStatus, status))
+    .orderBy(desc(usersTable.createdAt))
+    .limit(limit)
+    .offset(offset);
+
+  res.json({ creators: rows, total, page, limit });
+});
+
+// POST /api/admin/creator-accounts/:userId/approve
+router.post("/admin/creator-accounts/:userId/approve", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const userId = parseInt(req.params.userId, 10);
+  if (isNaN(userId)) { res.status(400).json({ error: "Invalid userId" }); return; }
+
+  const [profile] = await db
+    .update(creatorProfilesTable)
+    .set({ verificationStatus: "approved" })
+    .where(eq(creatorProfilesTable.userId, userId))
+    .returning();
+
+  if (!profile) { res.status(404).json({ error: "Creator profile not found" }); return; }
+  res.json({ userId, verificationStatus: profile.verificationStatus });
+});
+
+// POST /api/admin/creator-accounts/:userId/reject
+router.post("/admin/creator-accounts/:userId/reject", requireAuth, requireAdmin, async (req, res): Promise<void> => {
+  const userId = parseInt(req.params.userId, 10);
+  if (isNaN(userId)) { res.status(400).json({ error: "Invalid userId" }); return; }
+
+  const [profile] = await db
+    .update(creatorProfilesTable)
+    .set({ verificationStatus: "rejected" })
+    .where(eq(creatorProfilesTable.userId, userId))
+    .returning();
+
+  if (!profile) { res.status(404).json({ error: "Creator profile not found" }); return; }
+  res.json({ userId, verificationStatus: profile.verificationStatus });
 });
 
 // GET /api/admin/brand-verification

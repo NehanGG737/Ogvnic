@@ -14,6 +14,7 @@ export const creatorProfilesTable = pgTable("creator_profiles", {
   onboardingCompleted: boolean("onboarding_completed").notNull().default(false),
   upiId: text("upi_id"),
   creatorStatus: text("creator_status").notNull().default("active"),
+  verificationStatus: text("verification_status").notNull().default("pending"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
