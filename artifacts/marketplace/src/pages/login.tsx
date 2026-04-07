@@ -89,8 +89,8 @@ export default function Login() {
           className="mx-auto w-full max-w-sm lg:w-96"
         >
           <div className="flex items-center gap-2 mb-8">
-            <img src="/ogvnic-logo.png" alt="OGVNIC" className="h-9 w-9 object-contain" />
-            <span className="font-bold text-2xl tracking-tight text-primary">OGVNIC</span>
+            <img src="/ogvnic-logo.png" alt="Ogvin" className="h-9 w-9 object-contain" />
+            <span className="font-bold text-2xl tracking-tight text-white">Ogvin</span>
           </div>
 
           <h2 className="text-3xl font-extrabold tracking-tight text-foreground mb-2">

@@ -49,8 +49,8 @@ export default function VerifyPending() {
         </div>
 
         <div className="flex items-center justify-center gap-2 mb-6">
-          <img src="/ogvnic-logo.png" alt="OGVNIC" className="h-7 w-7 object-contain" />
-          <span className="font-bold text-xl tracking-tight text-primary">OGVNIC</span>
+          <img src="/ogvnic-logo.png" alt="Ogvin" className="h-7 w-7 object-contain" />
+          <span className="font-bold text-xl tracking-tight text-white">Ogvin</span>
         </div>
 
         <h1 className="text-2xl font-extrabold text-foreground mb-3">

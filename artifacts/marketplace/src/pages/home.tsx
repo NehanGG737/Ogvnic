@@ -22,7 +22,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 
-const WHY_OGVNIC = [
+const WHY_OGVIN = [
   {
     icon: ShieldCheck,
     label: "Verified Campaigns",
@@ -448,19 +448,19 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ── WHY OGVNIC ── */}
+      {/* ── WHY OGVIN ── */}
       <section
         className="py-20 md:py-28 border-y border-white/8"
         style={{ background: "#0d0a1f" }}
       >
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center mb-12">
-            <span className="mb-4 inline-block rounded-full border border-[#9b87f5]/30 bg-[#9b87f5]/8 px-3 py-1 text-xs font-semibold tracking-widest text-[#9b87f5] uppercase">Why OGVNIC</span>
+            <span className="mb-4 inline-block rounded-full border border-[#9b87f5]/30 bg-[#9b87f5]/8 px-3 py-1 text-xs font-semibold tracking-widest text-[#9b87f5] uppercase">Why Ogvin</span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-light text-white mt-4">Built for <span className="text-[#9b87f5] font-semibold">real creators</span></h2>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {WHY_OGVNIC.map((f, i) => (
+            {WHY_OGVIN.map((f, i) => (
               <motion.div
                 key={f.label}
                 initial={{ opacity: 0, y: 30 }}
@@ -572,7 +572,7 @@ export default function Home() {
         <div className="container mx-auto px-4 md:px-6">
           <div className="text-center mb-12">
             <span className="mb-4 inline-block rounded-full border border-emerald-500/30 bg-emerald-500/8 px-3 py-1 text-xs font-semibold tracking-widest text-emerald-400 uppercase">Real People, Real Results</span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-light text-white mt-4">Creators <span className="text-[#9b87f5] font-semibold">love OGVNIC</span></h2>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-light text-white mt-4">Creators <span className="text-[#9b87f5] font-semibold">love Ogvin</span></h2>
           </div>
 
           <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
@@ -622,7 +622,7 @@ export default function Home() {
               Ready to turn views into <span className="text-[#9b87f5] font-semibold">₹ earnings?</span>
             </h2>
             <p className="mx-auto mb-10 max-w-lg text-base md:text-lg text-white/45 leading-relaxed">
-              Join thousands of Indian creators and brands already earning on OGVNIC.
+              Join thousands of Indian creators and brands already earning on Ogvin.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link href="/signup">

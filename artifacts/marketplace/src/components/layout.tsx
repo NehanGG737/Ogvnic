@@ -146,8 +146,8 @@ export function PublicLayout({ children, dark }: { children: React.ReactNode; da
       >
         <div className="container mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2">
-            <img src="/ogvnic-logo.png" alt="OGVNIC" className="h-8 w-8 object-contain" />
-            <span className={`font-bold text-xl tracking-tight ${dark ? "text-white" : "text-primary"}`}>OGVNIC</span>
+            <img src="/ogvnic-logo.png" alt="Ogvin" className="h-8 w-8 object-contain" />
+            <span className="font-bold text-xl tracking-tight text-white">Ogvin</span>
           </Link>
           
           <nav className="hidden md:flex items-center gap-6">
@@ -203,12 +203,12 @@ export function PublicLayout({ children, dark }: { children: React.ReactNode; da
       >
         <div className="container mx-auto px-4 md:px-6 flex flex-col md:flex-row justify-between items-center gap-4">
           <div className={`flex items-center gap-2 ${dark ? "opacity-50" : "opacity-60"}`}>
-            <img src="/ogvnic-logo.png" alt="OGVNIC" className="h-6 w-6 object-contain" />
-            <span className={`font-bold text-lg ${dark ? "text-white" : "text-primary"}`}>OGVNIC</span>
+            <img src="/ogvnic-logo.png" alt="Ogvin" className="h-6 w-6 object-contain" />
+            <span className="font-bold text-lg text-white">Ogvin</span>
           </div>
           <div className="flex flex-col items-center md:items-end gap-1">
             <p className={`text-sm text-center md:text-right ${dark ? "text-white/30" : "text-muted-foreground"}`}>
-              © {new Date().getFullYear()} OGVNIC. Powering India's creator economy.
+              © {new Date().getFullYear()} Ogvin. Powering India's creator economy.
             </p>
             <a
               href="mailto:support@ogvnic.com"
@@ -282,8 +282,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-40 w-full border-b bg-card/80 backdrop-blur-md">
         <div className="container mx-auto px-4 md:px-6 h-16 flex items-center justify-between">
           <Link href={dashboardLink} className="flex items-center gap-2">
-            <img src="/ogvnic-logo.png" alt="OGVNIC" className="h-8 w-8 object-contain" />
-            <span className="font-bold text-xl tracking-tight hidden sm:inline-block text-primary">OGVNIC</span>
+            <img src="/ogvnic-logo.png" alt="Ogvin" className="h-8 w-8 object-contain" />
+            <span className="font-bold text-xl tracking-tight hidden sm:inline-block text-white">Ogvin</span>
           </Link>
           
           <div className="flex items-center gap-2">
@@ -377,8 +377,8 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
       {/* Sidebar */}
       <aside className={`fixed md:static inset-y-0 left-0 z-40 w-64 bg-card border-r flex flex-col transition-transform duration-200 ${sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"}`}>
         <div className="h-16 flex items-center gap-2 px-5 border-b shrink-0">
-          <img src="/ogvnic-logo.png" alt="OGVNIC" className="h-7 w-7 object-contain" />
-          <span className="font-bold text-xl text-primary tracking-tight">OGVNIC</span>
+          <img src="/ogvnic-logo.png" alt="Ogvin" className="h-7 w-7 object-contain" />
+          <span className="font-bold text-xl text-white tracking-tight">Ogvin</span>
           <span className="ml-auto text-xs font-semibold bg-primary/10 text-primary px-2 py-0.5 rounded-full">Admin</span>
         </div>
 
@@ -426,8 +426,8 @@ export function AdminLayout({ children }: { children: React.ReactNode }) {
           <button className="p-2 -ml-2" onClick={() => setSidebarOpen(true)}>
             <Menu className="h-5 w-5" />
           </button>
-          <img src="/ogvnic-logo.png" alt="OGVNIC" className="h-6 w-6 object-contain" />
-          <span className="font-bold text-primary">OGVNIC Admin</span>
+          <img src="/ogvnic-logo.png" alt="Ogvin" className="h-6 w-6 object-contain" />
+          <span className="font-bold text-white">Ogvin Admin</span>
         </header>
 
         <main className="flex-1 overflow-y-auto p-4 md:p-8 pb-20">

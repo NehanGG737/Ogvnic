@@ -145,8 +145,9 @@ export default function CreatorOnboarding() {
 
         {/* Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 text-primary font-bold text-xl mb-2">
-            <span>OGVNIC</span>
+          <div className="inline-flex items-center gap-2 font-bold text-xl mb-2">
+            <img src="/ogvnic-logo.png" alt="Ogvin" className="h-7 w-7 object-contain" />
+            <span className="text-white">Ogvin</span>
           </div>
           <h1 className="text-3xl font-extrabold tracking-tight mt-1">Set up your profile</h1>
           <p className="text-muted-foreground mt-1 text-sm">Takes 30 seconds — no fluff.</p>
