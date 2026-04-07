@@ -168,7 +168,7 @@ function SubmitContentDialog({
               <p className="text-xs text-muted-foreground">Must be an instagram.com/reel/ link</p>
             )}
           </div>
-          <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg px-3 py-2 text-xs text-blue-700 flex items-start gap-2">
+          <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg px-3 py-2 text-xs text-blue-400 flex items-start gap-2">
             <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" />
             You can submit multiple videos for the same campaign. Views are verified manually within 12–24 hours.
           </div>
@@ -372,7 +372,7 @@ export default function CreatorApplications() {
         </div>
 
         {/* Manual verification note */}
-        <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl px-4 py-3 text-sm text-blue-700 flex items-start gap-2">
+        <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl px-4 py-3 text-sm text-blue-400 flex items-start gap-2">
           <Info className="h-4 w-4 mt-0.5 shrink-0" />
           📊 Your views are manually verified and updated within 12–24 hours
         </div>

@@ -398,7 +398,7 @@ export default function CreatorDashboard() {
               <button
                 key={label}
                 onClick={() => navigate(path)}
-                className="group text-left rounded-2xl bg-white dark:bg-card border border-border/40 p-5 shadow-sm hover:shadow-xl hover:-translate-y-[3px] hover:border-border/80 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="group text-left rounded-2xl bg-card border border-border/40 p-5 shadow-sm hover:shadow-xl hover:-translate-y-[3px] hover:border-border/80 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 style={{ cursor: "pointer" }}
               >
                 <div className={`h-11 w-11 rounded-full flex items-center justify-center mb-4 ${iconBg} ${iconColor} group-hover:scale-110 transition-transform duration-200`}>

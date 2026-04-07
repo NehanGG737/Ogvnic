@@ -173,13 +173,13 @@ export default function AdminCampaignApproval() {
                         </Button>
                       )}
                       {campaign.status === "active" && (
-                        <Button size="sm" variant="outline" className="gap-1.5 text-blue-600 border-blue-200 hover:bg-blue-50" disabled={isBusy} onClick={() => pause(campaign.id)}>
+                        <Button size="sm" variant="outline" className="gap-1.5 text-blue-500 border-blue-500/30 hover:bg-blue-500/10" disabled={isBusy} onClick={() => pause(campaign.id)}>
                           <PauseCircle className="h-3.5 w-3.5" />
                           Pause
                         </Button>
                       )}
                       {campaign.status !== "rejected" && (
-                        <Button size="sm" variant="outline" className="gap-1.5 text-red-600 border-red-200 hover:bg-red-50" disabled={isBusy} onClick={() => reject(campaign.id)}>
+                        <Button size="sm" variant="outline" className="gap-1.5 text-red-500 border-red-500/30 hover:bg-red-500/10" disabled={isBusy} onClick={() => reject(campaign.id)}>
                           <XCircle className="h-3.5 w-3.5" />
                           Reject
                         </Button>

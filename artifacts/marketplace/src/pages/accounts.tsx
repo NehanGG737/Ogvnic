@@ -97,12 +97,12 @@ function AccountCard({
       </div>
 
       {!account.verified && account.verificationCode && (
-        <div className="w-full sm:col-span-2 mt-1 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg px-4 py-3">
-          <p className="text-xs text-amber-700 dark:text-amber-400 mb-2">
+        <div className="w-full sm:col-span-2 mt-1 bg-amber-500/8 border border-amber-500/20 rounded-lg px-4 py-3">
+          <p className="text-xs text-amber-400 mb-2">
             Add this code to your {account.platform === "instagram" ? "Instagram bio" : "YouTube channel description"} so our team can verify you:
           </p>
           <div className="flex items-center gap-2">
-            <code className="text-sm font-bold tracking-widest text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/40 px-3 py-1 rounded">
+            <code className="text-sm font-bold tracking-widest text-amber-300 bg-amber-500/15 px-3 py-1 rounded">
               {account.verificationCode}
             </code>
             <button
@@ -160,7 +160,7 @@ function PlatformSection({
       </div>
 
       {atLimit && (
-        <p className="text-xs text-amber-600 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2">
+        <p className="text-xs text-amber-400 bg-amber-500/8 border border-amber-500/20 rounded-lg px-3 py-2">
           You can add up to {MAX_PER_PLATFORM} accounts only
         </p>
       )}
@@ -189,7 +189,7 @@ export default function Accounts() {
   const [linkError, setLinkError] = useState("");
 
   const { data: accounts, isLoading } = useGetSocialAccounts({
-    query: { queryKey: getGetSocialAccountsQueryKey() },
+    query: { queryKey: getGetSocialAccountsQueryKey(), refetchInterval: 20000 },
   });
 
   const { mutate: addAccount, isPending: isAdding } = useAddSocialAccount({

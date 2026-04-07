@@ -189,7 +189,7 @@ export default function AdminBrandVerification() {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="gap-1.5 text-red-600 border-red-200 hover:bg-red-50"
+                            className="gap-1.5 text-red-500 border-red-500/30 hover:bg-red-500/10"
                             disabled={isBusy}
                             onClick={() => reject(brand.id)}
                           >
@@ -201,7 +201,7 @@ export default function AdminBrandVerification() {
                       <Button
                         size="sm"
                         variant={brand.isVerified ? "outline" : "default"}
-                        className={`gap-1.5 ${brand.isVerified ? "text-blue-600 border-blue-300 hover:bg-blue-50" : "bg-blue-600 hover:bg-blue-700 text-white"}`}
+                        className={`gap-1.5 ${brand.isVerified ? "text-blue-400 border-blue-500/30 hover:bg-blue-500/10" : "bg-blue-600 hover:bg-blue-700 text-white"}`}
                         disabled={isBusy}
                         onClick={() => toggleVerify(brand.id)}
                       >

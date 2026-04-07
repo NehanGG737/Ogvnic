@@ -146,24 +146,24 @@ export default function AdminCampaigns() {
                     </div>
                     <div className="flex gap-2 shrink-0 flex-wrap">
                       {campaign.status !== "active" && (
-                        <Button size="sm" variant="outline" className="gap-1.5 text-emerald-600 border-emerald-200 hover:bg-emerald-50" disabled={isBusy} onClick={() => approve(campaign.id)}>
+                        <Button size="sm" variant="outline" className="gap-1.5 text-emerald-500 border-emerald-500/30 hover:bg-emerald-500/10" disabled={isBusy} onClick={() => approve(campaign.id)}>
                           <CheckCircle className="h-3.5 w-3.5" />
                           Approve
                         </Button>
                       )}
                       {campaign.status !== "paused" && campaign.status !== "rejected" && (
-                        <Button size="sm" variant="outline" className="gap-1.5 text-amber-600 border-amber-200 hover:bg-amber-50" disabled={isBusy} onClick={() => pause(campaign.id)}>
+                        <Button size="sm" variant="outline" className="gap-1.5 text-amber-500 border-amber-500/30 hover:bg-amber-500/10" disabled={isBusy} onClick={() => pause(campaign.id)}>
                           <PauseCircle className="h-3.5 w-3.5" />
                           Pause
                         </Button>
                       )}
                       {campaign.status !== "rejected" && (
-                        <Button size="sm" variant="outline" className="gap-1.5 text-red-600 border-red-200 hover:bg-red-50" disabled={isBusy} onClick={() => reject(campaign.id)}>
+                        <Button size="sm" variant="outline" className="gap-1.5 text-red-500 border-red-500/30 hover:bg-red-500/10" disabled={isBusy} onClick={() => reject(campaign.id)}>
                           <XCircle className="h-3.5 w-3.5" />
                           Reject
                         </Button>
                       )}
-                      <Button size="sm" variant="outline" className="gap-1.5 text-red-700 border-red-300 hover:bg-red-50" disabled={isBusy} onClick={() => setDeleteId(campaign.id)}>
+                      <Button size="sm" variant="outline" className="gap-1.5 text-red-500 border-red-500/30 hover:bg-red-500/10" disabled={isBusy} onClick={() => setDeleteId(campaign.id)}>
                         <Trash2 className="h-3.5 w-3.5" />
                         Delete
                       </Button>

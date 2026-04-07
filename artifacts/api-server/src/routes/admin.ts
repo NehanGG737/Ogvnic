@@ -105,16 +105,17 @@ router.post("/admin/users/:id/unblock", requireAuth, requireAdmin, async (req, r
   res.json({ id: user.id, status: user.status });
 });
 
-// GET /api/admin/creator-verification — unverified social accounts
+// GET /api/admin/creator-verification — social accounts (verified=false by default, pass ?verified=true for verified list)
 router.get("/admin/creator-verification", requireAuth, requireAdmin, async (req, res): Promise<void> => {
   const page = Math.max(1, parseInt(String(req.query.page ?? "1"), 10));
   const limit = 20;
   const offset = (page - 1) * limit;
+  const showVerified = req.query.verified === "true";
 
   const [{ total }] = await db
     .select({ total: count() })
     .from(socialAccountsTable)
-    .where(eq(socialAccountsTable.verified, false));
+    .where(eq(socialAccountsTable.verified, showVerified));
 
   const rows = await db
     .select({
@@ -131,7 +132,7 @@ router.get("/admin/creator-verification", requireAuth, requireAdmin, async (req,
     })
     .from(socialAccountsTable)
     .innerJoin(usersTable, eq(socialAccountsTable.userId, usersTable.id))
-    .where(eq(socialAccountsTable.verified, false))
+    .where(eq(socialAccountsTable.verified, showVerified))
     .orderBy(desc(socialAccountsTable.createdAt))
     .limit(limit)
     .offset(offset);
